@@ -33,7 +33,7 @@
   },
   "schildi-revenge": {
     "repository": "https://github.com/dweee/schildi-revenge",
-    "revision": "0997c85512b7b561e41984ef220c02995310f02e",
+    "revision": "9a63baaa63b6ee4aa446bfe053be1fb48cd67223",
     "branch": "flakey",
     "packages": [
       "schildi-revenge"

@@ -5,7 +5,7 @@
       url = "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213";
       flake = false;
     };
-    nixpkgs.url = "github:nixos/nixpkgs/58d0d3e9d527ca7263be6a45d1f86eacdc700dab";
+    nixpkgs.url = "github:nixos/nixpkgs/78cc855faf4382e44b781c23bf9f456b924ef0e2";
     nix-zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
       flake = false;
@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/f88aa8dea8f4136a0897fd7baddb3a07481f29f6";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/50f77b992c17416658da7676adf072058a7ad0be";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/3b6d1b4eea11a61a04ba167bc59bf328dfdc6407";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -95,7 +95,7 @@
       flake = false;
     };
     schildi-revenge = {
-      url = "git+https://github.com/dweee/schildi-revenge.git?ref=tested&rev=0997c85512b7b561e41984ef220c02995310f02e&submodules=1";
+      url = "git+https://github.com/dweee/schildi-revenge.git?ref=tested&rev=9a63baaa63b6ee4aa446bfe053be1fb48cd67223&submodules=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     slskd-mcp = {
@@ -124,7 +124,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/a808ce226c30544f4e1b70be86075de67aa27352";
+      url = "github:adriadam10/mkw-recomp/0fe8a5b7e1bb2e557b0232aaf4c876c3021c99a6";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
@@ -274,6 +274,9 @@
             ghidra-kuna = (pkgsFor system).rea-kuna.ghidra-kuna;
             openjdk25 = (pkgsFor system).jdk21;
           };
+        }
+        // nixpkgs.lib.optionalAttrs (self.packages.${system} ? ladybird) {
+          ladybird-sandbox-fontconfig = self.packages.${system}.ladybird.tests.sandbox-fontconfig;
         }
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? hookshot) {
           hookshot-prerequisites = (pkgsFor system).callPackage ./pkgs/hookshot/checks.nix { };

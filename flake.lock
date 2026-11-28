@@ -507,17 +507,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795863992,
-        "narHash": "sha256-xQEMVkB2oE2vS6lREEB/wEhz4+uJsWAKBYZaXubqaxE=",
+        "lastModified": 1795897778,
+        "narHash": "sha256-TTC9M4HAHqZC3QN04F0sGCABpMppiwWsc2qXQrpibzw=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "a808ce226c30544f4e1b70be86075de67aa27352",
+        "rev": "0fe8a5b7e1bb2e557b0232aaf4c876c3021c99a6",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "a808ce226c30544f4e1b70be86075de67aa27352",
+        "rev": "0fe8a5b7e1bb2e557b0232aaf4c876c3021c99a6",
         "type": "github"
       }
     },
@@ -763,17 +763,17 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795546490,
-        "narHash": "sha256-fD1nLSQM8tFob51/thCOr49JIAIjoqybAY27/+hwZQI=",
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "58d0d3e9d527ca7263be6a45d1f86eacdc700dab",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "58d0d3e9d527ca7263be6a45d1f86eacdc700dab",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
         "type": "github"
       }
     },
@@ -910,17 +910,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1795871333,
-        "narHash": "sha256-yVI2kDq6PN2ID5WXnwZT18hRztLHPGh2W/DstHeCDsE=",
+        "lastModified": 1795904777,
+        "narHash": "sha256-zMaRwoIBgcAO2w5TVuQATM/3RHJkkqmJADuY1sCyEts=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "50f77b992c17416658da7676adf072058a7ad0be",
+        "rev": "3b6d1b4eea11a61a04ba167bc59bf328dfdc6407",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "50f77b992c17416658da7676adf072058a7ad0be",
+        "rev": "3b6d1b4eea11a61a04ba167bc59bf328dfdc6407",
         "type": "github"
       }
     },
@@ -1123,18 +1123,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1795751380,
-        "narHash": "sha256-H9yHF+2P0mUFDqMhe4nc2OaVlV+4oCyu3KdCDJXE5Sc=",
+        "lastModified": 1795816390,
+        "narHash": "sha256-HH4rHjKqLwNnxn6FFcdbRP5kZDZ5I5QYldp0YiVmvHA=",
         "ref": "tested",
-        "rev": "0997c85512b7b561e41984ef220c02995310f02e",
-        "revCount": 3759,
+        "rev": "9a63baaa63b6ee4aa446bfe053be1fb48cd67223",
+        "revCount": 3763,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/dweee/schildi-revenge.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "0997c85512b7b561e41984ef220c02995310f02e",
+        "rev": "9a63baaa63b6ee4aa446bfe053be1fb48cd67223",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/dweee/schildi-revenge.git"
