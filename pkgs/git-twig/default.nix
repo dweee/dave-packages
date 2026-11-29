@@ -1,0 +1,53 @@
+{
+  lib,
+  stdenv,
+  rustPlatform,
+  fetchFromGitHub,
+  git,
+  versionCheckHook,
+}:
+rustPlatform.buildRustPackage {
+  pname = "git-twig";
+  version = "0.6.0";
+
+  src = fetchFromGitHub {
+    owner = "leostera";
+    repo = "git-twig";
+    rev = "458b7130b6f024e286d45f5687b3f9cd7a083d47";
+    hash = "sha256-5S8GKjyvskp/UXn7sHE6oM0YPcA/VCyr6YM/0f2j6Hg=";
+  };
+
+  cargoHash = "sha256-0xfBc0LUaaBwnVVzkFd25B4uRdv6XsmGEKjzIVWCK3I=";
+  cargoBuildFlags = [
+    "-p"
+    "git-twig"
+  ];
+  cargoTestFlags = [
+    "-p"
+    "git-twig"
+  ];
+  postPatch = ''
+    substituteInPlace crates/git-twig/tests/cases/staging_cleanup.rs \
+      --replace-fail '"/bin/sh"' '"sh"' --replace-fail '"/bin/cat"' '"cat"'
+  '';
+
+  # Linux sandbox build users cannot exercise setgid inheritance here.
+  checkFlags = lib.optionals stdenv.hostPlatform.isLinux [
+    "--skip=destination_setgid_directories_match_git"
+  ];
+
+  postInstall = ''
+    install -Dm644 crates/git-twig/man/git-twig.1 "$out/share/man/man1/git-twig.1"
+  '';
+
+  nativeCheckInputs = [ git ];
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
+
+  meta = {
+    description = "Copy-on-write Git worktrees";
+    homepage = "https://github.com/leostera/git-twig";
+    license = lib.licenses.mit;
+    mainProgram = "git-twig";
+  };
+}
