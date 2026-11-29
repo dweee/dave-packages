@@ -168,7 +168,7 @@ let
         "github.com/caddyserver/cache-handler@v0.17.0"
         "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
       ];
-      hash = "sha256-D/pLOXEz6n56rLLRhkLBHq0AkBz/VZhW754ym92ctKc=";
+      hash = "sha256-0NDq5hDv9gslxjjiNB2SzJoNjSEni7fMIWK8xKeFH0c=";
     };
     lightning-matrix-client = final.qt6.callPackage ../pkgs/lightning { };
     matrix-tuwunel = final.callPackage ../pkgs/matrix-tuwunel {

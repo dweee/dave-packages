@@ -73,7 +73,9 @@ stdenvNoCC.mkDerivation {
     7z e -y "-o$clangCache" build/dist/dl/LLVM-${clangVersion}-win64.exe bin/clang.exe >/dev/null
     test -s "$clangCache/clang.exe"
     ln -s ${llvm-mingw} build/win/llvm-mingw
-    python3 -I tools/build/windeps.py
+    # windeps.py imports its sibling dist.py, so keep the script directory on
+    # sys.path (-I would drop it) while staying isolated from the environment.
+    python3 -Es tools/build/windeps.py
     python3 -I tools/build/build.py --target windows --dist --runtime-only --jobs "$NIX_BUILD_CORES"
     # Keep Python's environment and user site isolated while allowing the
     # pinned dist.py to import its sibling llvm_clang.py.
