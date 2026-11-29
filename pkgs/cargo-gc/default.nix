@@ -25,10 +25,19 @@ rustPlatform.buildRustPackage {
     "-p"
     "cargo-gc"
   ];
-  # Nix's Cargo hook adds a config file above the test's temporary workspace.
-  checkFlags = [
-    "--skip=config::tests::cargo_reads_the_files_above_the_current_directory_then_its_home"
-  ];
+  postPatch = ''
+    # The fixtures assume Cargo's default target/debug layout.
+    substituteInPlace crates/cargo-gc/tests/cargo_gc.rs \
+      --replace-fail '.env_remove("CARGO_BUILD_BUILD_DIR")' \
+        '.env_remove("CARGO_BUILD_BUILD_DIR").env_remove("CARGO_BUILD_TARGET")'
+
+    # Test the fixture's configuration order independently of the build home.
+    substituteInPlace crates/cargo-gc/src/config.rs \
+      --replace-fail 'files(&member, Some(&home)),' \
+        'files(&member, Some(&home)).into_iter().filter(|path| path.starts_with(&root)).collect::<Vec<_>>(),' \
+      --replace-fail 'files(&member, Some(&root.join(".cargo"))).len()' \
+        'files(&member, Some(&root.join(".cargo"))).iter().filter(|path| path.starts_with(&root)).count()'
+  '';
 
   nativeCheckInputs = [
     cargo
