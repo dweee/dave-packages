@@ -507,17 +507,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795897778,
-        "narHash": "sha256-TTC9M4HAHqZC3QN04F0sGCABpMppiwWsc2qXQrpibzw=",
+        "lastModified": 1795959639,
+        "narHash": "sha256-x3HlbWgXMljVfbJOPALzhxI6EWb/4Q71O12rzDJUOS8=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "0fe8a5b7e1bb2e557b0232aaf4c876c3021c99a6",
+        "rev": "05bb3c5c4be52f421887ad242f4b09db21ec8461",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "0fe8a5b7e1bb2e557b0232aaf4c876c3021c99a6",
+        "rev": "05bb3c5c4be52f421887ad242f4b09db21ec8461",
         "type": "github"
       }
     },
@@ -910,17 +910,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1795921531,
-        "narHash": "sha256-846wsyTD6e3zqNrqTioObqAgJmeSQ1g8VXLAjtoOheQ=",
+        "lastModified": 1795959198,
+        "narHash": "sha256-HunDlGCH5bjca3BHwRWYAEysLtHazGhqteeKXWH04Pk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e3f7560bd7d0afc77fcac3f033d46adaebd91be4",
+        "rev": "d9479961b0aad699cf4ab2f6b5b4d8751dabeaea",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "e3f7560bd7d0afc77fcac3f033d46adaebd91be4",
+        "rev": "d9479961b0aad699cf4ab2f6b5b4d8751dabeaea",
         "type": "github"
       }
     },
@@ -1102,17 +1102,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795860178,
-        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "lastModified": 1795946696,
+        "narHash": "sha256-B/eSq/sL/JDRiuIJ9gm/SbcbWR+e637Rq1VoD1mBy84=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "rev": "2218bb2a9ebb59adb5280d7be8e67ac792d26a01",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "rev": "2218bb2a9ebb59adb5280d7be8e67ac792d26a01",
         "type": "github"
       }
     },
