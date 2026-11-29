@@ -1,0 +1,18 @@
+--- a/crates/git-twig/src/compact.rs
++++ b/crates/git-twig/src/compact.rs
+@@ -519,6 +519,15 @@
+         // Stands in for an indexer that opens a file Twig has just closed.
+         let opener = File::open(root.join("probe"))?;
+         let busy = retire(&parent, c"probe").expect_err("open files are busy");
++        // Some macOS kernels reject AT_NODELETEBUSY. The production probe
++        // refuses offline compaction in this case, preserving the file.
++        if busy.raw_os_error() == Some(libc::EINVAL) {
++            assert_eq!(fs::read(root.join("probe"))?, b"probe");
++            drop(opener);
++            fs::remove_file(root.join("probe"))?;
++            fs::remove_dir(&root)?;
++            return Ok(());
++        }
+         assert_eq!(busy.raw_os_error(), Some(libc::EBUSY));
+         let closer = std::thread::spawn(move || {
+             std::thread::sleep(std::time::Duration::from_millis(200));

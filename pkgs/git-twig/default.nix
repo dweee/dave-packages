@@ -26,6 +26,8 @@ rustPlatform.buildRustPackage {
     "-p"
     "git-twig"
   ];
+  patches = lib.optionals stdenv.hostPlatform.isDarwin [ ./darwin-compaction-probe.patch ];
+
   postPatch = ''
     substituteInPlace crates/git-twig/tests/cases/staging_cleanup.rs \
       --replace-fail '"/bin/sh"' '"sh"' --replace-fail '"/bin/cat"' '"cat"'
