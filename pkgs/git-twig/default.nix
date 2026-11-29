@@ -31,6 +31,17 @@ rustPlatform.buildRustPackage {
   postPatch = ''
     substituteInPlace crates/git-twig/tests/cases/staging_cleanup.rs \
       --replace-fail '"/bin/sh"' '"sh"' --replace-fail '"/bin/cat"' '"cat"'
+  ''
+  + lib.optionalString stdenv.hostPlatform.isDarwin ''
+    # The affected tests need Darwin ACL, flags, and extended attribute tools.
+    for fixture in adopt adopt_compact staging_cleanup; do
+      substituteInPlace "crates/git-twig/tests/cases/$fixture.rs" \
+        --replace-quiet 'command("chmod",' 'command("/bin/chmod",' \
+        --replace-quiet 'command("ls",' 'command("/bin/ls",' \
+        --replace-quiet 'command("xattr",' 'command("/usr/bin/xattr",' \
+        --replace-quiet 'command("chflags",' 'command("/usr/bin/chflags",' \
+        --replace-quiet 'command("touch",' 'command("/usr/bin/touch",'
+    done
   '';
 
   # Linux sandbox build users cannot exercise setgid inheritance here.

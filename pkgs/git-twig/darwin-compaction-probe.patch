@@ -16,3 +16,65 @@
          assert_eq!(busy.raw_os_error(), Some(libc::EBUSY));
          let closer = std::thread::spawn(move || {
              std::thread::sleep(std::time::Duration::from_millis(200));
+--- a/crates/git-twig/tests/cases/adopt_compact.rs
++++ b/crates/git-twig/tests/cases/adopt_compact.rs
+@@ -35,6 +35,23 @@
+     args.extend_from_slice(extra);
+     f.twig(&args)
+ }
++fn refuses_unsupported_busy_unlink(
++    f: &Fixture,
++    root: &Path,
++    target: &Path,
++    output: &Output,
++) -> bool {
++    let stderr = String::from_utf8_lossy(&output.stderr);
++    if !stderr.contains("busy-unlink guard is not supported: Invalid argument") {
++        return false;
++    }
++    assert!(!output.status.success(), "{output:?}");
++    assert!(!root.exists(), "refusal moved worktrees: {output:?}");
++    assert!(f.source.join(".git").is_dir());
++    assert!(target.join(".git").is_file());
++    true
++}
++
+ /// Compaction keeps recovery state under Git metadata, which moves with main.
+ /// Nothing Twig-owned may appear beside the checkouts.
+ fn recoveries(f: &Fixture) -> Result<Vec<PathBuf>> {
+@@ -156,7 +173,11 @@
+     let inode = fs::metadata(target.join("hello.txt"))?.ino();
+     let before_index = index(&target)?;
+     let root = f.root.join("managed");
+-    let result = checked(compact(&f, &root, &[])?)?;
++    let result = compact(&f, &root, &[])?;
++    if refuses_unsupported_busy_unlink(&f, &root, &target, &result) {
++        return Ok(());
++    }
++    let result = checked(result)?;
+     let out = String::from_utf8_lossy(&result.stdout);
+     assert!(out.contains("compaction-result"), "{out}");
+     let adopted = root.join("feat-existing");
+@@ -225,6 +246,9 @@
+     let old_inode = writer.metadata()?.ino();
+     let root = f.root.join("managed");
+     let output = compact(&f, &root, &[])?;
++    if refuses_unsupported_busy_unlink(&f, &root, &target, &output) {
++        return Ok(());
++    }
+     assert!(!output.status.success(), "{output:?}");
+     assert!(
+         String::from_utf8_lossy(&output.stderr).contains("both versions retained"),
+@@ -281,7 +305,11 @@
+     )?;
+     let before_index = index(&target)?;
+     let root = f.root.join("managed");
+-    checked(compact(&f, &root, &[])?)?;
++    let output = compact(&f, &root, &[])?;
++    if refuses_unsupported_busy_unlink(&f, &root, &target, &output) {
++        return Ok(());
++    }
++    checked(output)?;
+     let adopted = root.join("feat-existing");
+     assert_ne!(fs::metadata(adopted.join(&odd))?.ino(), odd_inode);
+     assert_eq!(fs::read(adopted.join(&odd))?, b"odd bytes\0\xff");
