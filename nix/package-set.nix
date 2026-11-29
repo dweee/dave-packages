@@ -36,6 +36,8 @@ let
     + "-${inputs.mkw-recomp-src.shortRev}";
   definitions = {
     inherit (fixes) remmina;
+    git-twig = final.callPackage ../pkgs/git-twig { };
+    cargo-gc = final.callPackage ../pkgs/cargo-gc { };
     llama-cpp-inkling = import ../pkgs/llama-cpp-inkling {
       pkgs = prev;
       upstream = inputs.llama-cpp-inkling;
