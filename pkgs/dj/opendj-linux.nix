@@ -3,9 +3,9 @@
   stdenv,
   fetchurl,
   autoPatchelfHook,
-  makeWrapper,
   alsa-lib,
   fontconfig,
+  libglvnd,
   libxkbcommon,
   libxcb,
   libx11,
@@ -15,27 +15,38 @@
   vulkan-loader,
   wayland,
   udev,
+  version,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "opendj";
-  version = "0.9.6";
+  inherit version;
 
   src = fetchurl {
     url = "https://github.com/openwave-studio/opendj/releases/download/v${finalAttrs.version}/opendj-${finalAttrs.version}-linux-x86_64.tar.gz";
     hash = "sha256-XOEZJRpPH9mX7LvGAFh9K/Lz2zILnc3rSbgHT3U16gA=";
   };
 
-  nativeBuildInputs = [
-    autoPatchelfHook
-    makeWrapper
-  ];
+  nativeBuildInputs = [ autoPatchelfHook ];
   buildInputs = [
     alsa-lib
     fontconfig
     libxkbcommon
     stdenv.cc.cc.lib
     udev
+  ];
+
+  # The renderer and window backends load these libraries at runtime.
+  runtimeDependencies = map lib.getLib [
+    libglvnd
+    libx11
+    libxcb
+    libxcursor
+    libxi
+    libxkbcommon
+    libxrandr
+    vulkan-loader
+    wayland
   ];
 
   dontBuild = true;
@@ -47,18 +58,6 @@ stdenv.mkDerivation (finalAttrs: {
     cp -r bin share "$out/"
     cp LICENSE NOTICE "$out/share/doc/opendj/"
     mv "$out/share/opendj/70-opendj-hid-controllers.rules" "$out/lib/udev/rules.d/"
-    wrapProgram "$out/bin/opendj" --prefix LD_LIBRARY_PATH : ${
-      lib.makeLibraryPath [
-        libx11
-        libxcb
-        libxcursor
-        libxi
-        libxkbcommon
-        libxrandr
-        vulkan-loader
-        wayland
-      ]
-    }
     runHook postInstall
   '';
 

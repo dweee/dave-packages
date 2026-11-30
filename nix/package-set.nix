@@ -35,7 +35,8 @@ let
     )
     + "-${inputs.mkw-recomp-src.shortRev}";
   macosDjApp = final.callPackage ../pkgs/dj/macos-app.nix { };
-  rbxportVersion = "1.11.0";
+  rbxportVersion = (lib.importJSON "${inputs.rbxport}/src-tauri/tauri.conf.json").version;
+  opendjVersion = "0.9.6";
   definitions = {
     baken = final.callPackage ../pkgs/dj/baken.nix { };
     mixxx =
@@ -56,7 +57,7 @@ let
       if prev.stdenv.hostPlatform.isDarwin then
         macosDjApp rec {
           pname = "opendj";
-          version = "0.9.6";
+          version = opendjVersion;
           url = "https://github.com/openwave-studio/opendj/releases/download/v${version}/openDJ-${version}-macos.zip";
           hash = "sha256-qMp5FEgqoUx/quxgQeYrdG3UpmgLiV50tiKW5HNkEKA=";
           appName = "openDJ";
@@ -65,7 +66,7 @@ let
           license = lib.licenses.gpl3Only;
         }
       else
-        final.callPackage ../pkgs/dj/opendj-linux.nix { };
+        final.callPackage ../pkgs/dj/opendj-linux.nix { version = opendjVersion; };
     rbxport =
       if prev.stdenv.hostPlatform.isDarwin then
         macosDjApp rec {

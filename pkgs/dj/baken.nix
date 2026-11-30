@@ -30,6 +30,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     pkg-config
   ];
 
+  # Supply SQLite explicitly for the link on both Linux and macOS.
   buildInputs = [ sqlite ];
   env = {
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
