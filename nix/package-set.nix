@@ -34,7 +34,61 @@ let
       ) (lib.splitString "\n" (builtins.readFile "${inputs.mkw-recomp-src}/CHANGELOG.md"))
     )
     + "-${inputs.mkw-recomp-src.shortRev}";
+  macosDjApp = final.callPackage ../pkgs/dj/macos-app.nix { };
+  rbxportVersion = "1.11.0";
   definitions = {
+    baken = final.callPackage ../pkgs/dj/baken.nix { };
+    mixxx =
+      if prev.stdenv.hostPlatform.isDarwin then
+        macosDjApp rec {
+          pname = "mixxx";
+          version = "2.5.6";
+          url = "https://downloads.mixxx.org/releases/${version}/mixxx-${version}-macosarm.dmg";
+          hash = "sha256-9yTNiwBIpglj8RaUrL/7JDionBz3MhF1WawwMfhIbic=";
+          appName = "Mixxx";
+          description = "Digital DJ mixing software";
+          homepage = "https://mixxx.org";
+          license = lib.licenses.gpl2Plus;
+        }
+      else
+        prev.mixxx;
+    opendj =
+      if prev.stdenv.hostPlatform.isDarwin then
+        macosDjApp rec {
+          pname = "opendj";
+          version = "0.9.6";
+          url = "https://github.com/openwave-studio/opendj/releases/download/v${version}/openDJ-${version}-macos.zip";
+          hash = "sha256-qMp5FEgqoUx/quxgQeYrdG3UpmgLiV50tiKW5HNkEKA=";
+          appName = "openDJ";
+          description = "Digital DJ mixing software with stems and library import";
+          homepage = "https://github.com/openwave-studio/opendj";
+          license = lib.licenses.gpl3Only;
+        }
+      else
+        final.callPackage ../pkgs/dj/opendj-linux.nix { };
+    rbxport =
+      if prev.stdenv.hostPlatform.isDarwin then
+        macosDjApp rec {
+          pname = "rbxport";
+          version = rbxportVersion;
+          url = "https://download.rbxport.com/rbxport-${version}-darwin-aarch64.dmg";
+          hash = "sha256-e8S5uXS1YIwwEFT2ONWiu8q4a2eDcwEabkOvUdhPuHM=";
+          appName = "rbxport";
+          description = "Rekordbox-compatible export-mode library manager";
+          homepage = "https://rbxport.com";
+          license = lib.licenses.gpl2Plus;
+        }
+      else
+        # The flake at tag v1.11.0 still pins the 1.10.0 AppImage. Reuse its
+        # NixOS launcher with the matching 1.11.0 release artifact.
+        (inputs.rbxport.packages.${system}.default.override {
+          appimage = final.fetchurl {
+            url = "https://download.rbxport.com/rbxport-${rbxportVersion}-linux-x86_64.AppImage";
+            hash = "sha256-OlbUHQThnD6DwWFyCqAImtd0tahVNBQe5z5JavDJRJ4=";
+          };
+        }).overrideAttrs
+          { version = rbxportVersion; };
+
     inherit (fixes) remmina;
     git-twig = final.callPackage ../pkgs/git-twig { };
     cargo-gc = final.callPackage ../pkgs/cargo-gc { };

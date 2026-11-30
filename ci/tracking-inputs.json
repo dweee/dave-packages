@@ -85,6 +85,9 @@
     "pyproject-nix": {
       "source": "github:pyproject-nix/pyproject.nix"
     },
+    "rbxport": {
+      "source": "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13"
+    },
     "rekordbox-mcp": {
       "source": "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested"
     },

@@ -124,6 +124,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | --- | --- | --- | --- |
 | apfs-dedupe | yes | - | - |
 | applesauce | yes | - | - |
+| baken | yes | yes | yes |
 | bitwig-theme-editor | yes | yes | yes |
 | byparr | - | yes | yes |
 | cartographer | - | yes | - |
@@ -153,7 +154,9 @@ GitHub OIDC; no cache credential is stored in the repository.
 | kopuz | yes | yes | yes |
 | lg-webos-dashboard | yes | yes | yes |
 | mermaid-filter | yes | yes | yes |
+| mixxx | yes | yes | yes |
 | modcheck | - | yes | yes |
+| opendj | yes | yes | - |
 | openghub | - | yes | yes |
 | paceman-tracker | - | yes | yes |
 | paneru | yes | - | - |
@@ -161,6 +164,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | photogimp | - | yes | yes |
 | prowlarr-mcp | yes | yes | yes |
 | pyrekordbox | yes | yes | yes |
+| rbxport | yes | yes | - |
 | rea | yes | yes | yes |
 | rea-kuna | yes | yes | yes |
 | rekordbox-mcp | yes | - | - |
@@ -193,3 +197,5 @@ using the plugin graph from PR #134. YAAS follows upstream master at the exact
 2026-11-15 revision; its maintained updater refreshes the nested Cargo hash and
 checks the generated Flutter lock. Native builds and tested-channel promotion
 remain required before fleet adoption.
+
+See the [DJ performance and rekordbox export guide](pkgs/dj/README.md) for compatibility and opt-in modules.

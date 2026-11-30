@@ -137,6 +137,10 @@
       url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
       flake = false;
     };
+    rbxport = {
+      url = "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     gdb-mcp = {
       url = "github:birdeclipse/gdb-mcp/8ea9afb62a94e3942e50ee5d850c7cad2c7df6b7";
       flake = false;
@@ -200,6 +204,29 @@
       pkgsFor = system: pkgsBySystem.${system};
     in
     {
+      nixosModules.dj = import ./pkgs/dj/module.nix {
+        inherit (self) packages;
+        packageTarget = [
+          "environment"
+          "systemPackages"
+        ];
+        installUdevRules = true;
+      };
+      darwinModules.dj = import ./pkgs/dj/module.nix {
+        inherit (self) packages;
+        packageTarget = [
+          "environment"
+          "systemPackages"
+        ];
+      };
+      homeManagerModules.dj = import ./pkgs/dj/module.nix {
+        inherit (self) packages;
+        packageTarget = [
+          "home"
+          "packages"
+        ];
+      };
+
       overlays.default = overlay;
       overlays.freebsd-desktop = import ./nix/freebsd-desktop.nix;
       overlays.freebsd-server = import ./nix/freebsd-server.nix;
