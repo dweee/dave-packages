@@ -446,6 +446,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.hyprland-omamobile",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.infrared",
         "visibility": "public"
       },
@@ -567,6 +571,18 @@
       },
       {
         "attribute": "packages.x86_64-linux.mopidy-youtube",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.omamobile-owl-widgets",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.omamobile-shell",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.omarchy-omamobile",
         "visibility": "public"
       },
       {
@@ -844,6 +860,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.hyprland-omamobile",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.infrared",
         "visibility": "public"
       },
@@ -961,6 +981,18 @@
       },
       {
         "attribute": "packages.aarch64-linux.mopidy-youtube",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.omamobile-owl-widgets",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.omamobile-shell",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.omarchy-omamobile",
         "visibility": "public"
       },
       {
