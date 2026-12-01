@@ -28,6 +28,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.baken",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.bitwig-theme-editor",
         "visibility": "public"
       },
@@ -112,6 +116,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.mixxx",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.mlx-audio-separator",
         "visibility": "public"
       },
@@ -172,6 +180,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.opendj",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.paneru",
         "visibility": "public"
       },
@@ -201,6 +213,10 @@
       },
       {
         "attribute": "packages.aarch64-darwin.qobuzify",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-darwin.rbxport",
         "visibility": "public"
       },
       {
@@ -319,6 +335,10 @@
     "x86_64-linux": [
       {
         "attribute": "packages.x86_64-linux.atuin",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.baken",
         "visibility": "public"
       },
       {
@@ -482,6 +502,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.mixxx",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.modcheck",
         "visibility": "public"
       },
@@ -546,6 +570,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.opendj",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.openghub",
         "visibility": "public"
       },
@@ -595,6 +623,10 @@
       },
       {
         "attribute": "packages.x86_64-linux.qobuzify",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.rbxport",
         "visibility": "public"
       },
       {
@@ -736,6 +768,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.baken",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.bitwig-theme-editor",
         "visibility": "public"
       },
@@ -853,6 +889,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.mermaid-filter",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.mixxx",
         "visibility": "public"
       },
       {

@@ -253,6 +253,24 @@
         "type": "github"
       }
     },
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems_4"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
     "gdb-mcp": {
       "flake": false,
       "locked": {
@@ -972,6 +990,28 @@
         "type": "github"
       }
     },
+    "rbxport": {
+      "inputs": {
+        "flake-utils": "flake-utils",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795822347,
+        "narHash": "sha256-VZxQ33xR3V0iLMXFbIo598MsGFaWmnBjigK5aGPu+Q0=",
+        "owner": "chrisle",
+        "repo": "rbxport",
+        "rev": "243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13",
+        "type": "github"
+      },
+      "original": {
+        "owner": "chrisle",
+        "repo": "rbxport",
+        "rev": "243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13",
+        "type": "github"
+      }
+    },
     "rekordbox-mcp": {
       "inputs": {
         "nixpkgs": [
@@ -1024,6 +1064,7 @@
         "pumpkin-nixpkgs": "pumpkin-nixpkgs",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix",
+        "rbxport": "rbxport",
         "rekordbox-mcp": "rekordbox-mcp",
         "rust-overlay": "rust-overlay_3",
         "schildi-revenge": "schildi-revenge",
@@ -1200,6 +1241,21 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default-linux",
+        "type": "github"
+      }
+    },
+    "systems_4": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
         "type": "github"
       }
     },
