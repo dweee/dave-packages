@@ -90,7 +90,7 @@ let
         }).overrideAttrs
           { version = rbxportVersion; };
 
-    inherit (fixes) remmina;
+    inherit (fixes) remmina squeekboard;
     git-twig = final.callPackage ../pkgs/git-twig { };
     cargo-gc = final.callPackage ../pkgs/cargo-gc { };
     llama-cpp-inkling = import ../pkgs/llama-cpp-inkling {
@@ -312,6 +312,17 @@ let
     ghidra-kuna = final.callPackage ../pkgs/ghidra-kuna { };
     rea-kuna = final.callPackage ../pkgs/rea-kuna { };
     gdb-mcp = final.callPackage ../pkgs/gdb-mcp { src = inputs.gdb-mcp; };
+    # Omamobile on NixOS (pkgs/omamobile/README.md).
+    omamobile-shell = final.callPackage ../pkgs/omamobile/shell.nix { };
+    omamobile-owl-widgets = final.callPackage ../pkgs/omamobile/owl-widgets.nix { };
+    hyprland-omamobile = final.callPackage ../pkgs/omamobile/hyprland.nix { };
+    omarchy-omamobile = final.callPackage ../pkgs/omamobile/omarchy.nix {
+      omarchy = final.callPackage ../pkgs/omamobile/nixarchy-omarchy.nix {
+        hyprland = final.hyprland-omamobile;
+        nixarchySource = inputs.nixarchy-src;
+        omarchySource = inputs.omarchy-src;
+      };
+    };
     rekordbox-mcp = inputs.rekordbox-mcp.packages.${system}.rekordbox-mcp;
     paneru = inputs.paneru.packages.${system}.paneru;
     paneru-lua = inputs.paneru.packages.${system}.paneru-lua;
