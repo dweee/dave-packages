@@ -8,6 +8,7 @@
 # package set's Hyprland and QuickShell instead.
 {
   lib,
+  stdenv,
   newScope,
   nix-update,
   quickshell,
@@ -40,6 +41,15 @@ let
     ] app
     // {
       omasnap = callPackage "${nixarchySource}/pkgs/apps/omasnap.nix" { tesseract = ocr; };
+      # One easing golden differs in the last bit on aarch64 (fused
+      # multiply-add): OutExpo at p=0.03, 0x...b308 vs 0x...b30c. The test
+      # demands bit equality with Python's x86 output; the curve is the same.
+      ttfx = (app "ttfx").overrideAttrs (
+        old:
+        lib.optionalAttrs stdenv.hostPlatform.isAarch64 {
+          checkFlags = (old.checkFlags or [ ]) ++ [ "--skip=easing_matches_python_bit_exactly" ];
+        }
+      );
     };
   # nixarchy's floor (flake.nix): quickshell 0.3.2's WlSessionLock::unlock()
   # never emits lockStateChanged, so every lock after the first is a no-op;
