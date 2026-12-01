@@ -29,54 +29,14 @@ buildNpmPackage rec {
   postInstall = ''
     wrapProgram $out/bin/mermaid-filter \
       --set-default PUPPETEER_SKIP_DOWNLOAD true \
-      --run 'if [ -z "$PUPPETEER_EXECUTABLE_PATH" ]; then \
-        if command -v mdfind >/dev/null 2>&1; then \
-          for bid in \
-            com.google.Chrome \
-            com.google.Chrome.canary \
-            com.microsoft.Edge \
-            org.chromium.Chromium \
-            com.brave.Browser \
-            com.vivaldi.Vivaldi \
-            company.thebrowser.Browser \
-            com.operasoftware.Opera \
-            ru.yandex.desktop.yandex-browser; do \
-            app=$(mdfind "kMDItemCFBundleIdentifier == '$bid'" | head -n1); \
-            if [ -n "$app" ] && [ -d "$app" ]; then \
-              name=$(basename "$app" .app); \
-              cand="$app/Contents/MacOS/$name"; \
-              if [ -x "$cand" ]; then export PUPPETEER_EXECUTABLE_PATH="$cand"; break; fi; \
-            fi; \
-          done; \
-        fi; \
-        if [ -z "$PUPPETEER_EXECUTABLE_PATH" ]; then \
-          for c in \
-            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-            "/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary" \
-            "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
-            "/Applications/Chromium.app/Contents/MacOS/Chromium" \
-            "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
-            "/Applications/Vivaldi.app/Contents/MacOS/Vivaldi" \
-            "/Applications/Arc.app/Contents/MacOS/Arc" \
-            "/Applications/Opera.app/Contents/MacOS/Opera"; do \
-            if [ -x "$c" ]; then export PUPPETEER_EXECUTABLE_PATH="$c"; break; fi; \
-          done; \
-        fi; \
-        if [ -z "$PUPPETEER_EXECUTABLE_PATH" ]; then \
-          for c in \
-            "$HOME/Applications/Home Manager Apps/Brave Browser.app/Contents/MacOS/Brave Browser" \
-            "$HOME/Applications/Home Manager Apps/Google Chrome.app/Contents/MacOS/Google Chrome" \
-            "$HOME/Applications/Home Manager Apps/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
-            "$HOME/Applications/Home Manager Apps/Chromium.app/Contents/MacOS/Chromium"; do \
-            if [ -x "$c" ]; then export PUPPETEER_EXECUTABLE_PATH="$c"; break; fi; \
-          done; \
-        fi; \
-        if [ -z "$PUPPETEER_EXECUTABLE_PATH" ]; then \
-          for c in chromium chromium-browser google-chrome google-chrome-stable; do \
-            if command -v "$c" >/dev/null 2>&1; then export PUPPETEER_EXECUTABLE_PATH="$(command -v "$c")"; break; fi; \
-          done; \
-        fi; \
-      fi'
+      --run 'source ${./find-browser.sh}'
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    bash ${./test-browser.sh} "$out/bin/mermaid-filter"
+    runHook postInstallCheck
   '';
 
   meta = with lib; {
