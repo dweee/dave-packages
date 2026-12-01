@@ -174,6 +174,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | slskd-mcp | yes | yes | yes |
 | sof-tplg-adl-rt1019 | - | yes | - |
 | spank | yes | - | - |
+| squeekboard | - | yes | yes |
 | tabrix | yes | yes | yes |
 | tabrix-extension | yes | yes | yes |
 | tokscale | yes | yes | yes |
