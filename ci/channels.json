@@ -1137,5 +1137,13 @@
     "release-channels.yml",
     "darwin-actions.yml",
     "others-actions.yml"
+  ],
+  "releasePushPaths": [
+    "flake.nix",
+    "flake.lock",
+    "ci/channels.json",
+    "ci/release-channel.py",
+    "ci/channel-tool-hashes.json",
+    ".github/workflows/release-channels.yml"
   ]
 }

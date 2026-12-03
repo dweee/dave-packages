@@ -3,6 +3,13 @@ name: Dave packages cache only
   push:
     branches:
     - main
+    paths-ignore:
+    - flake.nix
+    - flake.lock
+    - ci/channels.json
+    - ci/release-channel.py
+    - ci/channel-tool-hashes.json
+    - .github/workflows/release-channels.yml
   workflow_dispatch:
     inputs:
       package:
