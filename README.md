@@ -75,6 +75,13 @@ Nix build, apply the catalog overlay, allow the unfree package
 `pkgs.mkw-recomp.override { withNvidiaTools = true; }`. Public builds use the
 default package without those tools in its closure.
 
+## Omamobile
+
+`nixosModules.omarchy-mobile` adds Omamobile's phone shell as a NixOS session:
+Omarchy 4.5 from nixarchy's recipe with Omamobile's Omarchy patches, Hyprland
+with its patches, the omamobile-shell plugins and squeekboard layouts. See
+[the package notes](pkgs/omamobile/README.md).
+
 ## FreeBSD overlays
 
 `overlays.freebsd-desktop` and `overlays.freebsd-server` apply only to FreeBSD
@@ -124,6 +131,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | --- | --- | --- | --- |
 | apfs-dedupe | yes | - | - |
 | applesauce | yes | - | - |
+| baken | yes | yes | yes |
 | bitwig-theme-editor | yes | yes | yes |
 | byparr | - | yes | yes |
 | cartographer | - | yes | - |
@@ -147,13 +155,19 @@ GitHub OIDC; no cache credential is stored in the repository.
 | horizon-server-git | yes | yes | yes |
 | horizon-server-unstable | yes | yes | yes |
 | horizon-unstable | yes | yes | yes |
+| hyprland-omamobile | - | yes | yes |
 | infrared | yes | yes | yes |
 | jellarr | - | yes | yes |
 | kuna | yes | yes | yes |
 | kopuz | yes | yes | yes |
 | lg-webos-dashboard | yes | yes | yes |
 | mermaid-filter | yes | yes | yes |
+| mixxx | yes | yes | yes |
 | modcheck | - | yes | yes |
+| omamobile-owl-widgets | - | yes | yes |
+| omamobile-shell | - | yes | yes |
+| omarchy-omamobile | - | yes | yes |
+| opendj | yes | yes | - |
 | openghub | - | yes | yes |
 | paceman-tracker | - | yes | yes |
 | paneru | yes | - | - |
@@ -161,6 +175,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | photogimp | - | yes | yes |
 | prowlarr-mcp | yes | yes | yes |
 | pyrekordbox | yes | yes | yes |
+| rbxport | yes | yes | - |
 | rea | yes | yes | yes |
 | rea-kuna | yes | yes | yes |
 | rekordbox-mcp | yes | - | - |
@@ -170,6 +185,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | slskd-mcp | yes | yes | yes |
 | sof-tplg-adl-rt1019 | - | yes | - |
 | spank | yes | - | - |
+| squeekboard | - | yes | yes |
 | tabrix | yes | yes | yes |
 | tabrix-extension | yes | yes | yes |
 | tokscale | yes | yes | yes |
@@ -193,3 +209,5 @@ using the plugin graph from PR #134. YAAS follows upstream master at the exact
 2026-11-15 revision; its maintained updater refreshes the nested Cargo hash and
 checks the generated Flutter lock. Native builds and tested-channel promotion
 remain required before fleet adoption.
+
+See the [DJ performance and rekordbox export guide](pkgs/dj/README.md) for compatibility and opt-in modules.

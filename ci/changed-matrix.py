@@ -68,12 +68,36 @@ def metadata_only(paths):
                for path in paths)
 
 
-def changed(family, package, base, head):
+def release_push_paths():
+    policy_path = ROOT / 'ci/channels.json'
+    if not policy_path.exists():
+        return set()
+    return set(json.loads(policy_path.read_text()).get('releasePushPaths', []))
+
+
+def build_only_targets():
+    path = ROOT / 'nix/build-only-packages.json'
+    if not path.exists():
+        return set()
+    data = json.loads(path.read_text())
+    return {(system, name) for system, names in data.items() for name in names}
+
+
+def changed(family, package, base, head, *, build_only_on_release_push=False):
     jobs = load_matrix(family, package)['include']
     if not base or set(base) == {'0'}:
         return {'include': jobs}  # Initial push has no previous tree.
     paths = subprocess.check_output(['git', 'diff', '--name-only', base, head, '--'],
                                     cwd=ROOT, text=True).splitlines()
+    if build_only_on_release_push and paths:
+        release_paths = release_push_paths()
+        if release_paths and all(path in release_paths for path in paths):
+            # release-channels.yml covers all release targets on these pushes;
+            # keep only build-only packages excluded from release channels.
+            build_only = build_only_targets()
+            jobs = [j for j in jobs if (j['system'], j['package']) in build_only]
+            if not jobs:
+                return {'include': []}
     if metadata_only(paths):
         before = inventory_at(base, family)
         return {'include': [j for j in jobs if (j['system'], j['package']) not in before]}
@@ -130,7 +154,8 @@ def main():
         result = changed(args.family, package, event['pull_request']['base']['sha'],
                          os.environ['GITHUB_SHA'])
     elif kind == 'push':
-        result = changed(args.family, package, event['before'], event['after'])
+        result = changed(args.family, package, event['before'], event['after'],
+                         build_only_on_release_push=(args.family != 'cache-only'))
     else:
         raise ValueError('Unsupported event: ' + kind)
     print(json.dumps(result, separators=(',', ':')))

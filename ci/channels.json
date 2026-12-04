@@ -28,6 +28,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.baken",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.bitwig-theme-editor",
         "visibility": "public"
       },
@@ -112,6 +116,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.mixxx",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.mlx-audio-separator",
         "visibility": "public"
       },
@@ -172,6 +180,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.opendj",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.paneru",
         "visibility": "public"
       },
@@ -201,6 +213,10 @@
       },
       {
         "attribute": "packages.aarch64-darwin.qobuzify",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-darwin.rbxport",
         "visibility": "public"
       },
       {
@@ -322,6 +338,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.baken",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.cargo-gc",
         "visibility": "public"
       },
@@ -426,6 +446,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.hyprland-omamobile",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.infrared",
         "visibility": "public"
       },
@@ -479,6 +503,10 @@
       },
       {
         "attribute": "packages.x86_64-linux.mermaid-filter",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.mixxx",
         "visibility": "public"
       },
       {
@@ -546,6 +574,22 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.omamobile-owl-widgets",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.omamobile-shell",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.omarchy-omamobile",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.opendj",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.openghub",
         "visibility": "public"
       },
@@ -598,6 +642,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.rbxport",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.rea",
         "visibility": "public"
       },
@@ -635,6 +683,10 @@
       },
       {
         "attribute": "packages.x86_64-linux.spotatui",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.squeekboard",
         "visibility": "public"
       },
       {
@@ -736,6 +788,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.baken",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.bitwig-theme-editor",
         "visibility": "public"
       },
@@ -804,6 +860,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.hyprland-omamobile",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.infrared",
         "visibility": "public"
       },
@@ -853,6 +913,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.mermaid-filter",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.mixxx",
         "visibility": "public"
       },
       {
@@ -920,6 +984,18 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.omamobile-owl-widgets",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.omamobile-shell",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.omarchy-omamobile",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.openghub",
         "visibility": "public"
       },
@@ -973,6 +1049,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.slskd-mcp",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.squeekboard",
         "visibility": "public"
       },
       {
@@ -1057,5 +1137,13 @@
     "release-channels.yml",
     "darwin-actions.yml",
     "others-actions.yml"
+  ],
+  "releasePushPaths": [
+    "flake.nix",
+    "flake.lock",
+    "ci/channels.json",
+    "ci/release-channel.py",
+    "ci/channel-tool-hashes.json",
+    ".github/workflows/release-channels.yml"
   ]
 }

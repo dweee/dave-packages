@@ -137,8 +137,22 @@
       url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
       flake = false;
     };
+    rbxport = {
+      url = "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     gdb-mcp = {
       url = "github:birdeclipse/gdb-mcp/8ea9afb62a94e3942e50ee5d850c7cad2c7df6b7";
+      flake = false;
+    };
+    # Omarchy for omarchy-omamobile: nixarchy's package recipes at its tag
+    # v4.5.0-4 (not its flake or modules) and the Omarchy release they vendor.
+    nixarchy-src = {
+      url = "github:olafkfreund/nixarchy/199b3f69a41c695f2a7ab3cdb38b822b34b19748";
+      flake = false;
+    };
+    omarchy-src = {
+      url = "github:basecamp/omarchy/ac2690cd7be4f47e4a255f5e2e78d904d436b068";
       flake = false;
     };
   };
@@ -200,6 +214,29 @@
       pkgsFor = system: pkgsBySystem.${system};
     in
     {
+      nixosModules.dj = import ./pkgs/dj/module.nix {
+        inherit (self) packages;
+        packageTarget = [
+          "environment"
+          "systemPackages"
+        ];
+        installUdevRules = true;
+      };
+      darwinModules.dj = import ./pkgs/dj/module.nix {
+        inherit (self) packages;
+        packageTarget = [
+          "environment"
+          "systemPackages"
+        ];
+      };
+      homeManagerModules.dj = import ./pkgs/dj/module.nix {
+        inherit (self) packages;
+        packageTarget = [
+          "home"
+          "packages"
+        ];
+      };
+
       overlays.default = overlay;
       overlays.freebsd-desktop = import ./nix/freebsd-desktop.nix;
       overlays.freebsd-server = import ./nix/freebsd-server.nix;
@@ -250,6 +287,8 @@
       darwinModules.handy = handyModule "programs" ./pkgs/handy/modules/darwin.nix;
       homeManagerModules.handy = handyModule "services" ./pkgs/handy/modules/home-manager.nix;
       nixosModules.patchbay = patchbayModule ./pkgs/patchbay/modules/system.nix;
+      # Omamobile's phone session on Omarchy and Hyprland (pkgs/omamobile/README.md).
+      nixosModules.omarchy-mobile = import ./pkgs/omamobile/module.nix { inherit self; };
       darwinModules.patchbay = patchbayModule ./pkgs/patchbay/modules/system.nix;
       homeManagerModules.patchbay = patchbayModule ./pkgs/patchbay/modules/home-manager.nix;
       # Every Horizon channel and variant, built as `packages` are.
