@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "6e30aac5b5e3ef6ea73215f875792cb4df0abd04",
+    "revision": "fd6146ada725aa4a614f3563cb306522defaee05",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -12,7 +12,7 @@
   },
   "tabrix": {
     "repository": "https://github.com/dweee/tabrix",
-    "revision": "4e49d5f549ee2112b39eb15d1d7a07596d98d796",
+    "revision": "e78887b61da6524ad952d7a080e11b008e205b9f",
     "branch": "flakey",
     "packages": [
       "tabrix",
@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "b508c391bf59a83e63a50423cab8981322e32272",
+    "revision": "608488ca625f7e0ade66e0cb949f46bacf5bcb89",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"
@@ -33,7 +33,7 @@
   },
   "schildi-revenge": {
     "repository": "https://github.com/dweee/schildi-revenge",
-    "revision": "9a63baaa63b6ee4aa446bfe053be1fb48cd67223",
+    "revision": "0633d5e8c0149f28a333fd7d8a5c2da8e1f6c8ba",
     "branch": "flakey",
     "packages": [
       "schildi-revenge"
