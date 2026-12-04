@@ -3,6 +3,13 @@ name: Dave packages darwin
   push:
     branches:
     - main
+    paths-ignore:
+    - flake.nix
+    - flake.lock
+    - ci/channels.json
+    - ci/release-channel.py
+    - ci/channel-tool-hashes.json
+    - .github/workflows/release-channels.yml
   pull_request: null
   workflow_dispatch:
     inputs:
