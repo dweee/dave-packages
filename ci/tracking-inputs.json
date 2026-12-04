@@ -52,6 +52,9 @@
     "nix-zed-extensions": {
       "source": "github:SwornSystems/nix-zed-extensions"
     },
+    "nixarchy-src": {
+      "source": "github:olafkfreund/nixarchy/199b3f69a41c695f2a7ab3cdb38b822b34b19748"
+    },
     "nixos-avf": {
       "source": "github:nix-community/nixos-avf"
     },
@@ -60,6 +63,9 @@
     },
     "nixpkgs": {
       "source": "github:nixos/nixpkgs/nixos-unstable"
+    },
+    "omarchy-src": {
+      "source": "github:basecamp/omarchy/ac2690cd7be4f47e4a255f5e2e78d904d436b068"
     },
     "paneru": {
       "source": "git+https://github.com/dweee/paneru.git?ref=tested"
