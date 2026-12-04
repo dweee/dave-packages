@@ -50,7 +50,10 @@
       "source": "github:xddxdd/nix-cachyos-kernel"
     },
     "nix-zed-extensions": {
-      "source": "github:SwornSystems/nix-zed-extensions"
+      "source": "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd"
+    },
+    "nixarchy-src": {
+      "source": "github:olafkfreund/nixarchy/199b3f69a41c695f2a7ab3cdb38b822b34b19748"
     },
     "nixos-avf": {
       "source": "github:nix-community/nixos-avf"
@@ -60,6 +63,9 @@
     },
     "nixpkgs": {
       "source": "github:nixos/nixpkgs/nixos-unstable"
+    },
+    "omarchy-src": {
+      "source": "github:basecamp/omarchy/ac2690cd7be4f47e4a255f5e2e78d904d436b068"
     },
     "paneru": {
       "source": "git+https://github.com/dweee/paneru.git?ref=tested"
