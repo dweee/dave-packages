@@ -254,11 +254,11 @@ class EventRoutingTests(unittest.TestCase):
 
     def test_push_compares_before_and_after(self):
         compare, _, _, _ = self.run_main('push', {'before': 'old', 'after': 'new'}, family='darwin', package='all')
-        compare.assert_called_once_with('darwin', 'all', 'old', 'new')
+        compare.assert_called_once_with('darwin', 'all', 'old', 'new', build_only_on_release_push=True)
 
     def test_push_and_pull_request_treat_the_dispatch_sentinel_as_everything(self):
         compare, _, _, _ = self.run_main('push', {'before': 'old', 'after': 'new'}, package='changed')
-        compare.assert_called_once_with('others', 'all', 'old', 'new')
+        compare.assert_called_once_with('others', 'all', 'old', 'new', build_only_on_release_push=True)
         compare, _, _, _ = self.run_main('pull_request', {'pull_request': {'base': {'sha': 'base-sha'}}},
                                          package='changed')
         compare.assert_called_once_with('others', 'all', 'base-sha', 'merge-sha')
@@ -331,6 +331,55 @@ class WorkflowWiringTests(unittest.TestCase):
             self.assertIn('python3 ci/test-retain-build-outputs.py', text)
         others = (ROOT / '.github/workflows/others-actions.yml').read_text()
         self.assertIn('run: python3 ci/test-caddy-source.py', others)
+
+    def test_main_pushes_split_between_changed_matrix_and_release_channels(self):
+        expected_paths = [
+            'flake.nix',
+            'flake.lock',
+            'ci/channels.json',
+            'ci/release-channel.py',
+            'ci/channel-tool-hashes.json',
+            '.github/workflows/release-channels.yml',
+        ]
+        policy = json.loads((ROOT / 'ci/channels.json').read_text())
+        self.assertEqual(policy['releasePushPaths'], expected_paths)
+        self.assertNotIn('releaseCron', policy)
+        release = (ROOT / '.github/workflows/release-channels.yml').read_text()
+        paths_block = '    paths:\n' + ''.join(f'    - {p}\n' for p in expected_paths)
+        self.assertIn(paths_block, release)
+        self.assertIn('  - cron: 23 1 * * *\n', release)
+        darwin_job = release.split('  build_aarch64_darwin:\n', 1)[1].split('  retain_aarch64_darwin:\n', 1)[0]
+        det_part, intel_part = darwin_job.split('nixbuild/nix-quick-install-action', 1)
+        self.assertIn('max-jobs = 1\n          cores = 0\n', det_part)
+        self.assertIn('max-jobs = 1\n          cores = 1\n', intel_part)
+        ignore_block = '    paths-ignore:\n' + ''.join(f'    - {p}\n' for p in expected_paths)
+        for wf in ('darwin-actions.yml', 'cache-only.yml'):
+            text = (ROOT / '.github/workflows' / wf).read_text()
+            self.assertIn(ignore_block, text, wf)
+        # Ensure darwin-actions and cache-only do not skip any build-only packages.
+        build_only = json.loads((ROOT / 'nix/build-only-packages.json').read_text())
+        self.assertFalse(any(sys.endswith('-darwin') for sys in build_only))
+        others = (ROOT / '.github/workflows/others-actions.yml').read_text()
+        self.assertNotIn('paths-ignore:', others)
+        self.assertIn('  pull_request: null\n', others)
+
+    def test_release_push_filters_others_to_build_only_packages(self):
+        jobs = [
+            {'system': 'x86_64-linux', 'package': 'mkw-recomp-windows', 'runner': 'ubuntu-24.04'},
+            {'system': 'x86_64-linux', 'package': 'regular-pkg', 'runner': 'ubuntu-24.04'},
+        ]
+        with patch.object(changed, 'load_matrix', return_value={'include': jobs}), \
+             patch.object(changed, 'release_push_paths', return_value={'flake.lock'}), \
+             patch.object(changed, 'build_only_targets', return_value={('x86_64-linux', 'mkw-recomp-windows')}), \
+             patch.object(changed.subprocess, 'check_output', return_value='flake.lock\n'), \
+             patch.object(changed.subprocess, 'run'), \
+             patch.object(changed, 'evaluate', side_effect=[
+                 {('x86_64-linux', 'mkw-recomp-windows'): '/nix/store/a.drv'},
+                 {('x86_64-linux', 'mkw-recomp-windows'): '/nix/store/b.drv'},
+             ]) as ev:
+            res = changed.changed('others', 'all', '1' * 40, '2' * 40, build_only_on_release_push=True)
+        self.assertEqual(res['include'], [jobs[0]])
+        self.assertEqual(ev.call_args_list[0].args[1], [jobs[0]])
 
 if __name__ == '__main__':
     unittest.main()
