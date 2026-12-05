@@ -90,7 +90,8 @@ let
         }).overrideAttrs
           { version = rbxportVersion; };
 
-    inherit (fixes) remmina squeekboard;
+    inherit (fixes) remmina;
+    inherit (prev) squeekboard;
     git-twig = final.callPackage ../pkgs/git-twig { };
     cargo-gc = final.callPackage ../pkgs/cargo-gc { };
     llama-cpp-inkling = import ../pkgs/llama-cpp-inkling {
