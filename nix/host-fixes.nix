@@ -1,16 +1,4 @@
 final: prev: {
-  # Current Rust rejects squeekboard 1.43.1's `extern "C" { fn close(fd: i32); }`
-  # (as nixpkgs' patch 82c754a leaves it): invalid_runtime_symbol_definitions,
-  # libc's close returns int. Used by pkgs/omamobile (Omamobile's keyboard).
-  squeekboard = prev.squeekboard.overrideAttrs (
-    old:
-    prev.lib.optionalAttrs (old.version == "1.43.1") {
-      postPatch = (old.postPatch or "") + ''
-        substituteInPlace src/vkeyboard.rs --replace-fail 'fn close(fd: i32);' 'fn close(fd: i32) -> i32;'
-      '';
-    }
-  );
-
   # 1.4.44 calls the Wayland macro even when GTK uses the Quartz backend.
   remmina = prev.remmina.overrideAttrs (
     old:

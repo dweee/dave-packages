@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "d7a0167d329b598b65a203351ab0184e92ab7bf0",
+    "revision": "3d831a84459795ca653e4c39751fcdf5c0212bb2",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -12,7 +12,7 @@
   },
   "tabrix": {
     "repository": "https://github.com/dweee/tabrix",
-    "revision": "d247b03664254b787a5d478adcf8883da358dac9",
+    "revision": "e78887b61da6524ad952d7a080e11b008e205b9f",
     "branch": "flakey",
     "packages": [
       "tabrix",
@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "9e4562e2150048b44f4b2d96d435a2b77f4f01a3",
+    "revision": "608488ca625f7e0ade66e0cb949f46bacf5bcb89",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"
@@ -31,19 +31,9 @@
     "ci_owner": "application fork",
     "private": false
   },
-  "schildi-revenge": {
-    "repository": "https://github.com/dweee/schildi-revenge",
-    "revision": "f79fee114e2fe66dfa180c346f8d1d195f13310b",
-    "branch": "flakey",
-    "packages": [
-      "schildi-revenge"
-    ],
-    "ci_owner": "application fork",
-    "private": false
-  },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "bea841651333ca481313532cbe740e6c460a554d",
+    "revision": "5774303ca54c503dc692ab6ffafc18a1955fa81b",
     "branch": "flakey",
     "packages": [
       "kopuz"
