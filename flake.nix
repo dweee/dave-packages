@@ -78,7 +78,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=fd6146ada725aa4a614f3563cb306522defaee05";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=3d831a84459795ca653e4c39751fcdf5c0212bb2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
