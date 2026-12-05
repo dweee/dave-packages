@@ -104,10 +104,18 @@ runtime checks are maintained separately.
 ## Package ownership
 
 The catalog owns portable recipes and small patches. Application source and
-larger changes live in the Kopuz, Paneru, Tabrix, Rekordbox MCP and SchildiChat Revenge
+larger changes live in the Kopuz, Paneru, Tabrix and Rekordbox MCP
 forks. `nix/forks.json` and `flake.lock` record their exact source revisions.
 Each application fork owns its build workflows; the catalog excludes those
 packages from its CI matrix. Fork inputs use public GitHub sources.
+
+SchildiChat Revenge is parked: it is neither built nor exported here, and it has no
+flake input or `nix/forks.json` entry. The code stays in the
+`git+https://github.com/dweee/schildi-revenge.git` fork (last pinned revision
+`0633d5e8c0149f28a333fd7d8a5c2da8e1f6c8ba`). To re-enable, restore the flake input
+(`ref=tested&submodules=1`, `nixpkgs.follows`), the `package-set.nix` export, the
+`forks.json` entry, the `platforms.json`/`channels.json` targets and the
+`tracking-inputs.json` entry.
 
 HA-MCP uses the upstream release from nixpkgs, with local compatibility patches
 and bundled skills in `pkgs/ha-mcp`. The listener-order patch includes the
@@ -180,7 +188,6 @@ GitHub OIDC; no cache credential is stored in the repository.
 | rea-kuna | yes | yes | yes |
 | rekordbox-mcp | yes | - | - |
 | sable-desktop | - | yes | yes |
-| schildi-revenge | yes | yes | yes |
 | slopbro | yes | yes | yes |
 | slskd-mcp | yes | yes | yes |
 | sof-tplg-adl-rt1019 | - | yes | - |

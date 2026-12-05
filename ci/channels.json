@@ -240,10 +240,6 @@
         "visibility": "public"
       },
       {
-        "attribute": "packages.aarch64-darwin.schildi-revenge",
-        "visibility": "public"
-      },
-      {
         "attribute": "packages.aarch64-darwin.slopbro",
         "visibility": "public"
       },
@@ -666,10 +662,6 @@
         "visibility": "public"
       },
       {
-        "attribute": "packages.x86_64-linux.schildi-revenge",
-        "visibility": "public"
-      },
-      {
         "attribute": "packages.x86_64-linux.slopbro",
         "visibility": "public"
       },
@@ -1037,10 +1029,6 @@
       },
       {
         "attribute": "packages.aarch64-linux.sable-desktop",
-        "visibility": "public"
-      },
-      {
-        "attribute": "packages.aarch64-linux.schildi-revenge",
         "visibility": "public"
       },
       {
