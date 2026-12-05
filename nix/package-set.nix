@@ -291,7 +291,6 @@ let
       inherit (final.linuxPackages) kernel;
       kernelModuleMakeFlags = final.linuxPackages.kernelModuleMakeFlags;
     };
-    schildi-revenge = inputs.schildi-revenge.packages.${system}.schildi-revenge;
     slskd-mcp = final.callPackage ../pkgs/slskd-mcp {
       pythonPackages = import ../pkgs/mcp-nixos/python.nix {
         pkgs = final;

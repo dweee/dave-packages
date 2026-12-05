@@ -31,16 +31,6 @@
     "ci_owner": "application fork",
     "private": false
   },
-  "schildi-revenge": {
-    "repository": "https://github.com/dweee/schildi-revenge",
-    "revision": "0633d5e8c0149f28a333fd7d8a5c2da8e1f6c8ba",
-    "branch": "flakey",
-    "packages": [
-      "schildi-revenge"
-    ],
-    "ci_owner": "application fork",
-    "private": false
-  },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
     "revision": "5774303ca54c503dc692ab6ffafc18a1955fa81b",

@@ -94,10 +94,6 @@
       url = "github:Noelo-Lab/kuna/9ce03fa874c298db4dc284da1bed54c6b7348d8f";
       flake = false;
     };
-    schildi-revenge = {
-      url = "git+https://github.com/dweee/schildi-revenge.git?ref=tested&rev=0633d5e8c0149f28a333fd7d8a5c2da8e1f6c8ba&submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     slskd-mcp = {
       url = "github:abl030/slskd-mcp/08e4373f41fddcceff8ea3240323e0c6258a373e";
       flake = false;
