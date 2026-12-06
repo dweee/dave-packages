@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/1928353e39033deab9c4e158c48ece41258878ce";
+      url = "github:oxalica/rust-overlay/3634862b2b099c01fad1fad1be7896458f22a279";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/0324824d391a4e41433870897588d2e97cd8b812";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/caef57096475df28d7bf6010649af0edfcf149de";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,9 +68,9 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/324d4d9198e8c91734cc2fa47786937877e7042d";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/478b9f7d63f69c4db8a502626db02bd6c457cfbc";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/577bc862f3874459327c8b4cdf40c276c7e3f496";
+      url = "github:nix-darwin/nix-darwin/63721512e2c96f940a270931d83ed79cc5e57497";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
@@ -112,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=6b06f7303ae63a4d74c61e33a018f71ecd9dcf56&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=a0f1cf1dd7781eabaf3651c675736fbc9f194039&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -120,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/596e5bbbafbd50dc69ade9545571711d0ae0eda8";
+      url = "github:adriadam10/mkw-recomp/165829b72fd8468cc8ce7472e03259419a65ef80";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
