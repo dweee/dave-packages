@@ -5,7 +5,7 @@
       url = "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213";
       flake = false;
     };
-    nixpkgs.url = "github:nixos/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
+    nixpkgs.url = "github:nixos/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
     nix-zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
       flake = false;
@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/67021b279bfffe654a0201ede805748a255ae5a7";
+      url = "github:oxalica/rust-overlay/1928353e39033deab9c4e158c48ece41258878ce";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/35aae783da597ade51b29ffaac0db4e659a56702";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/0324824d391a4e41433870897588d2e97cd8b812";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,42 +68,38 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/7c2981ca35651aa3aae60531a9c605a3750cc889";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/324d4d9198e8c91734cc2fa47786937877e7042d";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/663d8b962a11cda261b6e9f14e03911fac94baf0";
+      url = "github:nix-darwin/nix-darwin/577bc862f3874459327c8b4cdf40c276c7e3f496";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=bea841651333ca481313532cbe740e6c460a554d";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=5774303ca54c503dc692ab6ffafc18a1955fa81b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=d7a0167d329b598b65a203351ab0184e92ab7bf0";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=3d831a84459795ca653e4c39751fcdf5c0212bb2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
-      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=d247b03664254b787a5d478adcf8883da358dac9";
+      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=e78887b61da6524ad952d7a080e11b008e205b9f";
     };
     rekordbox-mcp = {
-      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=9e4562e2150048b44f4b2d96d435a2b77f4f01a3";
+      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=608488ca625f7e0ade66e0cb949f46bacf5bcb89";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
       url = "github:Noelo-Lab/kuna/9ce03fa874c298db4dc284da1bed54c6b7348d8f";
       flake = false;
     };
-    schildi-revenge = {
-      url = "git+https://github.com/dweee/schildi-revenge.git?ref=tested&rev=f79fee114e2fe66dfa180c346f8d1d195f13310b&submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     slskd-mcp = {
       url = "github:abl030/slskd-mcp/08e4373f41fddcceff8ea3240323e0c6258a373e";
       flake = false;
     };
     prowlarr-mcp = {
-      url = "github:arr-mcps/prowlarr-mcp/e83c2300b157e87850c3bac056be6985ab245c3b";
+      url = "github:arr-mcps/prowlarr-mcp/7f7ead51f5184be9710f8ec7a921c69a651c1b41";
       flake = false;
     };
     ghidra-mcp = {
@@ -116,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=6e41ad0495e9bb6e7c85817392ffc9a6711c38f9&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=6b06f7303ae63a4d74c61e33a018f71ecd9dcf56&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -124,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/674af978c80be2c4d97533866a646425421926a7";
+      url = "github:adriadam10/mkw-recomp/596e5bbbafbd50dc69ade9545571711d0ae0eda8";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
@@ -317,6 +313,9 @@
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? ladybird) {
           ladybird-sandbox-fontconfig = self.packages.${system}.ladybird.tests.sandbox-fontconfig;
         }
+        // nixpkgs.lib.optionalAttrs (self.packages.${system} ? omarchy-omamobile) {
+          omamobile-series = (pkgsFor system).callPackage ./pkgs/omamobile/series-check.nix { };
+        }
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? hookshot) {
           hookshot-prerequisites = (pkgsFor system).callPackage ./pkgs/hookshot/checks.nix { };
         }
@@ -375,17 +374,7 @@
             pkgs.git
             pkgs.gh
             pkgs.python3
-            # nix-update 1.16 reads metadata.path with legacy Nix commands.
-            # Nix 2.35 metadata may name a Git source that is not materialized;
-            # prefetch copies it before nix-instantiate/nix-build consume it.
-            (pkgs.nix-update.overrideAttrs (old: {
-              postPatch = (old.postPatch or "") + ''
-                substituteInPlace nix_update/options.py \
-                  --replace-fail '["nix", "flake", "metadata", "--json"]' \
-                  '["nix", "flake", "prefetch", "--json", "."]' \
-                  --replace-fail 'metadata.get("path")' 'metadata.get("storePath")'
-              '';
-            }))
+            pkgs.nix-update
             pkgs.nix-prefetch-git
             pkgs.yq-go
           ];

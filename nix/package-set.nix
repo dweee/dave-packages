@@ -90,7 +90,8 @@ let
         }).overrideAttrs
           { version = rbxportVersion; };
 
-    inherit (fixes) remmina squeekboard;
+    inherit (fixes) remmina;
+    inherit (prev) squeekboard;
     git-twig = final.callPackage ../pkgs/git-twig { };
     cargo-gc = final.callPackage ../pkgs/cargo-gc { };
     llama-cpp-inkling = import ../pkgs/llama-cpp-inkling {
@@ -223,7 +224,7 @@ let
         "github.com/caddyserver/cache-handler@v0.17.0"
         "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
       ];
-      hash = "sha256-D/pLOXEz6n56rLLRhkLBHq0AkBz/VZhW754ym92ctKc=";
+      hash = "sha256-0NDq5hDv9gslxjjiNB2SzJoNjSEni7fMIWK8xKeFH0c=";
     };
     lightning-matrix-client = final.qt6.callPackage ../pkgs/lightning { };
     matrix-tuwunel = final.callPackage ../pkgs/matrix-tuwunel {
@@ -291,7 +292,6 @@ let
       inherit (final.linuxPackages) kernel;
       kernelModuleMakeFlags = final.linuxPackages.kernelModuleMakeFlags;
     };
-    schildi-revenge = inputs.schildi-revenge.packages.${system}.schildi-revenge;
     slskd-mcp = final.callPackage ../pkgs/slskd-mcp {
       pythonPackages = import ../pkgs/mcp-nixos/python.nix {
         pkgs = final;

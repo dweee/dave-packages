@@ -50,8 +50,7 @@ source selections, but only this bounded recovery set is pinned and actively
 rechecked; cache uptime is still monitored separately.
 
 Every six hours, the updater resolves `tracking-inputs.json`, uses Nix to write
-the lock, pins Git sources exactly in flake.nix and evaluates. Every nonlocal direct input
-must be listed; an entry whose source names an exact revision holds that pin. Changed pins go
+the lock, pins Git sources exactly in flake.nix and evaluates. Changed pins go
 to one `automation/input-updates` branch and PR per repository, updated in place.
 On Forgejo that PR squash-merges itself once the required checks pass
 (`"inputAutoMerge": false` in channels.json turns this off).
@@ -106,11 +105,15 @@ Required repository configuration:
 - Every job reads and publishes through the public HTTPS Niks3 URL. The aarch64
   Linux retention job runs on braco, which executes one job at a time: it queues
   behind other repositories' aarch64 jobs.
-- Schedules keep their cadence (release channels nightly, input updates every six
-  hours) but start at a per-repository offset derived from a SHA-256 of
-  `owner/name`: release channels at a minute of the UTC day (00:00-23:59), input updates at a
-  minute in each six-hour slot starting at hour 0-5 UTC. The offset is stable, so
-  repositories no longer fire in the same minute.
+- Schedules keep their cadence (release channels nightly unless overridden by
+  optional `releaseCron`, input updates every six hours) and start at a
+  per-repository offset derived from a SHA-256 of `owner/name`: release
+  channels at a minute of the UTC day (00:00-23:59), input updates at a
+  minute in each six-hour slot starting at hour 0-5 UTC. The offset is stable,
+  so repositories no longer fire in the same minute. Optional
+  `releasePushPaths` restricts `release-channels.yml` push triggers to matching
+  paths (for example `flake.nix`, `flake.lock`, and `ci/channels.json` when
+  changed-package workflows cover leaf merges).
 - On Forgejo, `UPDATE_TOKEN` belongs to the restricted `flakey-updater` account. A
   restricted account has no implicit repository access (the API answers 404), so
   the owner must grant it write access to this repository once, with an admin
