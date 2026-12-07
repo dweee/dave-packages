@@ -20,11 +20,19 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "omamobile-owl-widgets";
-  version = lib.fileContents "${omamobileSource}/packages/omamobile-owl-widgets/version";
+  # Listed, not read from the fetched source (no import from derivation);
+  # postPatch fails the build if packages/omamobile-owl-widgets/version disagrees.
+  version = "0.1.3";
   src = omamobileSource;
   sourceRoot = "${omamobileSource.name}/packages/omamobile-owl-widgets";
 
   nativeBuildInputs = [ python3 ];
+  postPatch = ''
+    if [ "$(cat version)" != "$version" ]; then
+      echo "omamobile-owl-widgets: version in this recipe ($version) differs from the source ($(cat version))" >&2
+      exit 1
+    fi
+  '';
   dontConfigure = true;
   dontBuild = true;
 
