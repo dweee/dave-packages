@@ -313,6 +313,9 @@
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? ladybird) {
           ladybird-sandbox-fontconfig = self.packages.${system}.ladybird.tests.sandbox-fontconfig;
         }
+        // nixpkgs.lib.optionalAttrs (self.packages.${system} ? omarchy-omamobile) {
+          omamobile-series = (pkgsFor system).callPackage ./pkgs/omamobile/series-check.nix { };
+        }
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? hookshot) {
           hookshot-prerequisites = (pkgsFor system).callPackage ./pkgs/hookshot/checks.nix { };
         }
