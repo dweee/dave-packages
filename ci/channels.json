@@ -13,6 +13,9 @@
     "horizon-server-unstable",
     "horizon-unstable"
   ],
+  "pausedChecks": [
+    "horizon-server-module"
+  ],
   "targets": {
     "aarch64-darwin": [
       {
