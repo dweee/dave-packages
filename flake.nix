@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/3634862b2b099c01fad1fad1be7896458f22a279";
+      url = "github:oxalica/rust-overlay/d1fd66043cfadc7c1ab50a42772ca4db7a4aa2c0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/300bae71132bafa9129482de1f63f66e7dd22543";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/18f8aef6254175b63c2898223b96425b6d2014bc";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +68,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/478b9f7d63f69c4db8a502626db02bd6c457cfbc";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/f1f1afcb06e6b9bb4cbda17dc00450a29f74af2f";
     darwin = {
       url = "github:nix-darwin/nix-darwin/47d60cdb05938286ffaa99a5a8bdb88fff23b983";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -120,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/03b81237a77d2bcc22ca66416e5dbc98d8168c08";
+      url = "github:adriadam10/mkw-recomp/8f91f0c10f7f463b13acd6ad1c1afa9d61a195a7";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
@@ -313,6 +313,9 @@
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? ladybird) {
           ladybird-sandbox-fontconfig = self.packages.${system}.ladybird.tests.sandbox-fontconfig;
         }
+        // nixpkgs.lib.optionalAttrs (self.packages.${system} ? omarchy-omamobile) {
+          omamobile-series = (pkgsFor system).callPackage ./pkgs/omamobile/series-check.nix { };
+        }
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? hookshot) {
           hookshot-prerequisites = (pkgsFor system).callPackage ./pkgs/hookshot/checks.nix { };
         }
@@ -371,17 +374,7 @@
             pkgs.git
             pkgs.gh
             pkgs.python3
-            # nix-update 1.16 reads metadata.path with legacy Nix commands.
-            # Nix 2.35 metadata may name a Git source that is not materialized;
-            # prefetch copies it before nix-instantiate/nix-build consume it.
-            (pkgs.nix-update.overrideAttrs (old: {
-              postPatch = (old.postPatch or "") + ''
-                substituteInPlace nix_update/options.py \
-                  --replace-fail '["nix", "flake", "metadata", "--json"]' \
-                  '["nix", "flake", "prefetch", "--json", "."]' \
-                  --replace-fail 'metadata.get("path")' 'metadata.get("storePath")'
-              '';
-            }))
+            pkgs.nix-update
             pkgs.nix-prefetch-git
             pkgs.yq-go
           ];

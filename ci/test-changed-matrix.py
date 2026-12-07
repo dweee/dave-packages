@@ -349,9 +349,8 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn(paths_block, release)
         self.assertIn('  - cron: 23 1 * * *\n', release)
         darwin_job = release.split('  build_aarch64_darwin:\n', 1)[1].split('  retain_aarch64_darwin:\n', 1)[0]
-        det_part, intel_part = darwin_job.split('nixbuild/nix-quick-install-action', 1)
-        self.assertIn('max-jobs = 1\n          cores = 0\n', det_part)
-        self.assertIn('max-jobs = 1\n          cores = 1\n', intel_part)
+        self.assertIn('max-jobs = 1\n          cores = 0\n', darwin_job)
+        self.assertNotIn('nixbuild/nix-quick-install-action', darwin_job)
         ignore_block = '    paths-ignore:\n' + ''.join(f'    - {p}\n' for p in expected_paths)
         for wf in ('darwin-actions.yml', 'cache-only.yml'):
             text = (ROOT / '.github/workflows' / wf).read_text()
