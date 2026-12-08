@@ -88,7 +88,9 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "omamobile-shell";
-  version = lib.fileContents "${omamobileSource}/packages/omamobile-shell/version";
+  # Listed, not read from the fetched source (no import from derivation);
+  # postPatch fails the build if packages/omamobile-shell/version disagrees.
+  version = "0.2.163";
   src = omamobileSource;
   sourceRoot = "${omamobileSource.name}/packages/omamobile-shell";
 
@@ -99,6 +101,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     bash
   ];
 
+  postPatch = ''
+    if [ "$(cat version)" != "$version" ]; then
+      echo "omamobile-shell: version in this recipe ($version) differs from the source ($(cat version))" >&2
+      exit 1
+    fi
+  '';
   dontConfigure = true;
   dontBuild = true;
 
