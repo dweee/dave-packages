@@ -525,17 +525,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796659352,
-        "narHash": "sha256-9wTvCvQnXnEbTpWYjEQ8ESgsXOAKf4aR8MWnyAhs9us=",
+        "lastModified": 1796662151,
+        "narHash": "sha256-imw4HfHw0hnJ3pq6wyo4+Yo/rfkd8V2UWaMqTfPnJGM=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "8f91f0c10f7f463b13acd6ad1c1afa9d61a195a7",
+        "rev": "fc21023db7aca9b370589b4a96eba0762b7d21d1",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "8f91f0c10f7f463b13acd6ad1c1afa9d61a195a7",
+        "rev": "fc21023db7aca9b370589b4a96eba0762b7d21d1",
         "type": "github"
       }
     },
@@ -874,17 +874,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1796445095,
-        "narHash": "sha256-S1xBKeheibcQ/PCGq/B3uXvAhPCwNJB0kGK31mM4qOo=",
+        "lastModified": 1796658520,
+        "narHash": "sha256-He402oUX4+5G3kn6oMMU/BcrdtMXQUYHsXHxdc+2zGs=",
         "ref": "tested",
-        "rev": "3d831a84459795ca653e4c39751fcdf5c0212bb2",
-        "revCount": 1275,
+        "rev": "c0b81b1f86646f94c4383dba9a70a0ebefe0f91b",
+        "revCount": 1277,
         "type": "git",
         "url": "https://github.com/dweee/paneru.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "3d831a84459795ca653e4c39751fcdf5c0212bb2",
+        "rev": "c0b81b1f86646f94c4383dba9a70a0ebefe0f91b",
         "type": "git",
         "url": "https://github.com/dweee/paneru.git"
       }
@@ -962,17 +962,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1796658674,
-        "narHash": "sha256-WbB3gsWUvwzfZ+3A1zuXZEWpYTldq4D+xCyEoA1w09Q=",
+        "lastModified": 1796704060,
+        "narHash": "sha256-s/4mYnDjabGOHfgFX+ov3u20QDKboCM/1g4dSJpc14w=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "18f8aef6254175b63c2898223b96425b6d2014bc",
+        "rev": "6747c388b8d044e1770a4674427190ae566b363e",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "18f8aef6254175b63c2898223b96425b6d2014bc",
+        "rev": "6747c388b8d044e1770a4674427190ae566b363e",
         "type": "github"
       }
     },
@@ -1275,17 +1275,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796376900,
-        "narHash": "sha256-aD3LN4+LVpi3EoAG+JnNYCE8kjlXseE0VrtzALtfBF0=",
+        "lastModified": 1796656651,
+        "narHash": "sha256-U9mLXW4jXp6upEcgFaDpZe+zeQ/r2sWIo/eA8jKzbTs=",
         "ref": "tested",
-        "rev": "e78887b61da6524ad952d7a080e11b008e205b9f",
-        "revCount": 1836,
+        "rev": "1906d01bcaa7b3c30fb04262abf0a2411daf96c8",
+        "revCount": 1838,
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "e78887b61da6524ad952d7a080e11b008e205b9f",
+        "rev": "1906d01bcaa7b3c30fb04262abf0a2411daf96c8",
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       }
@@ -1378,18 +1378,18 @@
     "wiicompiled": {
       "flake": false,
       "locked": {
-        "lastModified": 1796430831,
-        "narHash": "sha256-EJ2BaCYPhufvHXwudLqWn/RpDYvgckyu6Ih5EP8yEfY=",
+        "lastModified": 1796664008,
+        "narHash": "sha256-wb5IBtldvqQn4q9/WOKXRzjeEcXuqB9KP4JalLxiWVg=",
         "ref": "main",
-        "rev": "a0f1cf1dd7781eabaf3651c675736fbc9f194039",
-        "revCount": 246,
+        "rev": "38a3fee1d61fdb6f838d17db4487446135a93008",
+        "revCount": 247,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
       },
       "original": {
         "ref": "main",
-        "rev": "a0f1cf1dd7781eabaf3651c675736fbc9f194039",
+        "rev": "38a3fee1d61fdb6f838d17db4487446135a93008",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"

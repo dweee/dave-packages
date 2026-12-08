@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/d1fd66043cfadc7c1ab50a42772ca4db7a4aa2c0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/18f8aef6254175b63c2898223b96425b6d2014bc";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/6747c388b8d044e1770a4674427190ae566b363e";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -78,13 +78,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=3d831a84459795ca653e4c39751fcdf5c0212bb2";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=c0b81b1f86646f94c4383dba9a70a0ebefe0f91b";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
-      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=e78887b61da6524ad952d7a080e11b008e205b9f";
+      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=1906d01bcaa7b3c30fb04262abf0a2411daf96c8";
     };
     rekordbox-mcp = {
       url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=608488ca625f7e0ade66e0cb949f46bacf5bcb89";
@@ -112,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=a0f1cf1dd7781eabaf3651c675736fbc9f194039&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=38a3fee1d61fdb6f838d17db4487446135a93008&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -120,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/8f91f0c10f7f463b13acd6ad1c1afa9d61a195a7";
+      url = "github:adriadam10/mkw-recomp/fc21023db7aca9b370589b4a96eba0762b7d21d1";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
