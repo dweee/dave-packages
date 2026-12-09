@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "3d831a84459795ca653e4c39751fcdf5c0212bb2",
+    "revision": "c0b81b1f86646f94c4383dba9a70a0ebefe0f91b",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -12,7 +12,7 @@
   },
   "tabrix": {
     "repository": "https://github.com/dweee/tabrix",
-    "revision": "e78887b61da6524ad952d7a080e11b008e205b9f",
+    "revision": "49abcee51f68e2428a7479739b1078892ab4038b",
     "branch": "flakey",
     "packages": [
       "tabrix",
