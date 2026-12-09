@@ -962,17 +962,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1796766330,
-        "narHash": "sha256-rGDsaT2XSK9DrR8GjNa6Q2NNrujEvOyDtfDMED70VOk=",
+        "lastModified": 1796781902,
+        "narHash": "sha256-hMt9vVQRpnSIWLv8w0gzeyr/6zZK6T4ynJm58m/szrs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "08fda6c71edba85b4fdd9d283392dbc61a42587b",
+        "rev": "8616f9a970b33ab38f44cbd1fc5b3cc7b965e34c",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "08fda6c71edba85b4fdd9d283392dbc61a42587b",
+        "rev": "8616f9a970b33ab38f44cbd1fc5b3cc7b965e34c",
         "type": "github"
       }
     },
@@ -1275,17 +1275,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1796656651,
-        "narHash": "sha256-U9mLXW4jXp6upEcgFaDpZe+zeQ/r2sWIo/eA8jKzbTs=",
+        "lastModified": 1796781063,
+        "narHash": "sha256-8RY3rJqGqwA/luUhiYvDRx281yaA+RsTGNB3Lg7lEJk=",
         "ref": "tested",
-        "rev": "1906d01bcaa7b3c30fb04262abf0a2411daf96c8",
-        "revCount": 1838,
+        "rev": "49abcee51f68e2428a7479739b1078892ab4038b",
+        "revCount": 1840,
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "1906d01bcaa7b3c30fb04262abf0a2411daf96c8",
+        "rev": "49abcee51f68e2428a7479739b1078892ab4038b",
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       }

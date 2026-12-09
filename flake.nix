@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/00937cecb042acd8f76a06824f4af5c2fad1b043";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/08fda6c71edba85b4fdd9d283392dbc61a42587b";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/8616f9a970b33ab38f44cbd1fc5b3cc7b965e34c";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -84,7 +84,7 @@
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
-      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=1906d01bcaa7b3c30fb04262abf0a2411daf96c8";
+      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=49abcee51f68e2428a7479739b1078892ab4038b";
     };
     rekordbox-mcp = {
       url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=608488ca625f7e0ade66e0cb949f46bacf5bcb89";
