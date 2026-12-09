@@ -5,7 +5,7 @@
       url = "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213";
       flake = false;
     };
-    nixpkgs.url = "github:nixos/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
+    nixpkgs.url = "github:nixos/nixpkgs/f13cc2263db2091fb4650f8029eb334455cbde33";
     nix-zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
       flake = false;
@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/00937cecb042acd8f76a06824f4af5c2fad1b043";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/8616f9a970b33ab38f44cbd1fc5b3cc7b965e34c";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/2520b693f50641f6213032041e3107bb4f372c10";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +68,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/b99bd631a41cd2a3fed010a305826ade1b664b72";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/b1a0c978e67b5f91f017e675e1c3a95745c439a0";
     darwin = {
       url = "github:nix-darwin/nix-darwin/47d60cdb05938286ffaa99a5a8bdb88fff23b983";
       inputs.nixpkgs.follows = "nixpkgs";
