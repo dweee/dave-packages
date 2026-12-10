@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "c0b81b1f86646f94c4383dba9a70a0ebefe0f91b",
+    "revision": "9a16761554826f502f86f8f902d08b4625506848",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -33,7 +33,7 @@
   },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "5774303ca54c503dc692ab6ffafc18a1955fa81b",
+    "revision": "24814f92cee2f997af381b4a1cc1b5ad8db67b6d",
     "branch": "flakey",
     "packages": [
       "kopuz"
