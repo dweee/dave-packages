@@ -12,7 +12,7 @@
   },
   "tabrix": {
     "repository": "https://github.com/dweee/tabrix",
-    "revision": "49abcee51f68e2428a7479739b1078892ab4038b",
+    "revision": "658aead72079f8c40ea5bbd9e3c9ab59750df415",
     "branch": "flakey",
     "packages": [
       "tabrix",
