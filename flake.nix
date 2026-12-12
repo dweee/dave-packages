@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/33323a2a71411c41414a6cd8e761ec76e436a2cc";
+      url = "github:oxalica/rust-overlay/50e7fb59e4cb12a3371e42eebfb392fe9ffc963d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/95f7aeeb6b9080cc833fc9621b264f451ecaad22";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/10234d437b4f78c2d73527937de07f4b4b04666b";
     audio = {
       url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -70,7 +70,7 @@
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/3d687517b720f69d39df163722954e86126fb60f";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/6aeca6d08f214472307be8f701f398307e2d0567";
+      url = "github:nix-darwin/nix-darwin/7204741c725648d4b954553c856139a7569a379f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
@@ -120,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/d09d7430aa2d05dbfdbe46acc821e069252ba837";
+      url = "github:adriadam10/mkw-recomp/5675ef1598637ced4f81ca9067e44956a81991ea";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
