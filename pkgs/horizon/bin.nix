@@ -70,7 +70,8 @@ stdenv.mkDerivation {
       server = "horizon-server-bin";
     }
     .${kind};
-  inherit (pin) version;
+  # An archive from an older Nightly, for a platform the newest has none for, says which.
+  version = asset.version or pin.version;
 
   src = fetchurl { inherit (asset) url hash; };
   sourceRoot = ".";
@@ -159,7 +160,7 @@ stdenv.mkDerivation {
       }
       .${kind};
     homepage = "https://playhorizon.dev";
-    license = lib.licenses.mit;
+    license = lib.licenses.lgpl3Plus;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     mainProgram =
       {
