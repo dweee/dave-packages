@@ -9,14 +9,14 @@
 }: let
   unwrapped = matrix-tuwunel.overrideAttrs (final: old: {
     # The redirect patch follows upstream's v2 media router and storage features.
-    version = "2.0.0";
+    version = "2.1.0";
     src = fetchFromGitHub {
       owner = "matrix-construct";
       repo = "tuwunel";
       tag = "v${final.version}";
-      hash = "sha256-klBp0a9ad+TTNr5t3CDhCpM/t5Ndqw3FIxVvm6kMmvA=";
+      hash = "sha256-2qhzCXy6b6vc4Tz9GFszX1rxObZ3j7KsSKjY1TNLOvU=";
     };
-    cargoHash = "sha256-f7864AwkfSnYLYuFjHLXGKmf+vZoSp4cm+ROIzXBeBw=";
+    cargoHash = "sha256-IaODAYhUSXbp6zMxc2oDtCXvkF6t4Uo20DR/kFuHjQM=";
     # Without "email" Tuwunel refuses to start once smtp.connection_uri is set.
     cargoBuildFeatures = old.cargoBuildFeatures ++ ["email" "s3_storage"];
     cargoCheckFeatures = old.cargoCheckFeatures ++ ["email" "s3_storage"];
@@ -32,7 +32,7 @@
       (old.checkFlags or [])
       ++ [
         # Races its accepted-event lookup against the outlier copy and fails at
-        # random: a cached mapping can lose to the pool's disk read (v2.0.0).
+        # random: a cached mapping can lose to the pool's disk read (v2.1.0).
         "--skip=integrity::tests::mappings::joined_members_read_an_outlier_copy_found_before_a_damaged_mapping"
       ];
     patches =
