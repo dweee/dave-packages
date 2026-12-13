@@ -259,6 +259,7 @@ let
     wiicompiled-setup-unwrapped = wii.wiicompiled-setup.setupUnwrapped;
 
     kopuz = inputs.kopuz.packages.${system}.kopuz;
+    sonora = inputs.sonora.packages.${system}.sonora;
     applesauce = final.callPackage ../pkgs/applesauce { };
     apfs-dedupe = final.callPackage ../pkgs/apfs-dedupe { };
     spank = final.callPackage ../pkgs/spank { };

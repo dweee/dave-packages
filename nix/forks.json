@@ -40,5 +40,15 @@
     ],
     "ci_owner": "application fork",
     "private": false
+  },
+  "sonora": {
+    "repository": "https://github.com/dweee/sonora",
+    "revision": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
+    "branch": "flakey",
+    "packages": [
+      "sonora"
+    ],
+    "ci_owner": "application fork",
+    "private": false
   }
 }
