@@ -94,10 +94,10 @@
   },
   "game": {
     "head": {
-      "cargoHash": "sha256-ot1//gEmhoIoKjY/et2badtc2v7xNb19IOi7ER9DRDs=",
-      "hash": "sha256-gB9yvjImArnRqXtW+QOPxor6z/7DxKvQg6gvOHuZpHc=",
-      "rev": "0948b37191564f2a6603a3dad8484b253c538247",
-      "version": "0-unstable-2026-12-13"
+      "cargoHash": "sha256-v8qVtzGGMBc38Nx614HT2aqy4dN8dtEjDkYb/ZWATQo=",
+      "hash": "sha256-V4nOLiMgbWjK5+jq/Utla8tBNmWLA1Py86pSN9ViGgo=",
+      "rev": "d9d51e873915f3897c870f2ef2ea2e9e025f2ce1",
+      "version": "0-unstable-2026-12-12"
     },
     "stable": {
       "cargoHash": "sha256-rTQ4rlAcLrakXWG/v9J2zqfzum1MecYriEH/kHjtDeo=",
@@ -120,10 +120,10 @@
   },
   "launcher": {
     "head": {
-      "cargoHash": "sha256-vT6OPikEgU4Nv3lbi5BXZAbZ6Q5hZHzPW+bqPC/hYv4=",
-      "hash": "sha256-gB9yvjImArnRqXtW+QOPxor6z/7DxKvQg6gvOHuZpHc=",
-      "rev": "0948b37191564f2a6603a3dad8484b253c538247",
-      "version": "0.2.109-unstable-2026-12-13"
+      "cargoHash": "sha256-BMZ+9kUZ8l/M91F5cbcVEG873P8dSZnZDi5K02I/a2U=",
+      "hash": "sha256-V4nOLiMgbWjK5+jq/Utla8tBNmWLA1Py86pSN9ViGgo=",
+      "rev": "d9d51e873915f3897c870f2ef2ea2e9e025f2ce1",
+      "version": "0.2.109-unstable-2026-12-12"
     },
     "stable": {
       "cargoHash": "sha256-1vQAE/6eWh0nUghMjUboQ8vKmAeZSs09jfxzpfadDIw=",
@@ -139,5 +139,5 @@
     "rev": "e59da9094f0c2fdda6c627fe9eff22dec6a906f0",
     "version": "0.6.0-unstable-2026-11-09"
   },
-  "updated": "2026-12-13"
+  "updated": "2026-12-12"
 }
