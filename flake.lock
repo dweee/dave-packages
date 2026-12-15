@@ -291,17 +291,17 @@
     "ghidra-mcp": {
       "flake": false,
       "locked": {
-        "lastModified": 1795559893,
-        "narHash": "sha256-uhPKAeVDScyYABKFvCBM94OTs8fvAzVcNl/3JpE0qwk=",
+        "lastModified": 1797313738,
+        "narHash": "sha256-1hhJi8t5QJoI3SwMTdWoxKfnobthrMdrGBx8+Fwflus=",
         "owner": "bethington",
         "repo": "ghidra-mcp",
-        "rev": "5bcb9e98b0cb135cbf7521494d1134f6877caf33",
+        "rev": "34486bfd6dc3ef9479ed6ea265762ae29c12dae3",
         "type": "github"
       },
       "original": {
         "owner": "bethington",
         "repo": "ghidra-mcp",
-        "rev": "5bcb9e98b0cb135cbf7521494d1134f6877caf33",
+        "rev": "34486bfd6dc3ef9479ed6ea265762ae29c12dae3",
         "type": "github"
       }
     },
@@ -892,17 +892,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797080757,
-        "narHash": "sha256-0Inhlbz8AlB3vAY2zl5RaC6ux/S4Di1K+66ogfJD+9g=",
+        "lastModified": 1797294255,
+        "narHash": "sha256-Nmj3Ko6Wb0ITIhHffwboSPnnBGrEVnAD7nfLGSzXG64=",
         "ref": "tested",
-        "rev": "eb3a4aaa08ab2524b4d9c3a29f6710446bb774a2",
-        "revCount": 1324,
+        "rev": "6aa255a9d18215ab5fdd1f84e9e08191e3341dd2",
+        "revCount": 1328,
         "type": "git",
         "url": "https://github.com/dweee/paneru.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "eb3a4aaa08ab2524b4d9c3a29f6710446bb774a2",
+        "rev": "6aa255a9d18215ab5fdd1f84e9e08191e3341dd2",
         "type": "git",
         "url": "https://github.com/dweee/paneru.git"
       }
@@ -980,17 +980,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797304184,
-        "narHash": "sha256-NTD6VCnzKuWywWVf9HbeU6YHIUEFKoIWNmUaufYrwms=",
+        "lastModified": 1797320547,
+        "narHash": "sha256-+kC8BCsB8q9xNohv+TnBilpoRaemjSsEv/d0XnXNjVw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "aa8cca26f7c020d456b6d448452892e127cf9228",
+        "rev": "239d445641e61408372b6cbd4c0db064abd4793b",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "aa8cca26f7c020d456b6d448452892e127cf9228",
+        "rev": "239d445641e61408372b6cbd4c0db064abd4793b",
         "type": "github"
       }
     },
@@ -1396,18 +1396,18 @@
     "wiicompiled": {
       "flake": false,
       "locked": {
-        "lastModified": 1797286672,
-        "narHash": "sha256-Z7sWIrFJ5hXuiM1Cs7wv/Vtbfapj22qVbf7O+TInBTc=",
+        "lastModified": 1797321233,
+        "narHash": "sha256-KgZCe+uEIhu46ctQowc/Zjn0ErzWhlQEFIbEKg7ODvU=",
         "ref": "main",
-        "rev": "11b38cc2394fff3d12326d6ecb488cb64446dca3",
-        "revCount": 311,
+        "rev": "502984b0eaeeacee0fc43b292130d52dc9761870",
+        "revCount": 315,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
       },
       "original": {
         "ref": "main",
-        "rev": "11b38cc2394fff3d12326d6ecb488cb64446dca3",
+        "rev": "502984b0eaeeacee0fc43b292130d52dc9761870",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"

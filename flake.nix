@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/4740c1e9f7ac4f135d7944780e1e891f5605a9cd";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/aa8cca26f7c020d456b6d448452892e127cf9228";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/239d445641e61408372b6cbd4c0db064abd4793b";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -78,7 +78,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=eb3a4aaa08ab2524b4d9c3a29f6710446bb774a2";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=6aa255a9d18215ab5fdd1f84e9e08191e3341dd2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
@@ -103,7 +103,7 @@
       flake = false;
     };
     ghidra-mcp = {
-      url = "github:bethington/ghidra-mcp/5bcb9e98b0cb135cbf7521494d1134f6877caf33";
+      url = "github:bethington/ghidra-mcp/34486bfd6dc3ef9479ed6ea265762ae29c12dae3";
       flake = false;
     };
     # Jellarr's own flake: consumers take its NixOS module from this same pin.
@@ -112,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=11b38cc2394fff3d12326d6ecb488cb64446dca3&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=502984b0eaeeacee0fc43b292130d52dc9761870&submodules=1";
       flake = false;
     };
     hookshot-src = {
