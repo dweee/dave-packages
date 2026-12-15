@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "c0b81b1f86646f94c4383dba9a70a0ebefe0f91b",
+    "revision": "eb3a4aaa08ab2524b4d9c3a29f6710446bb774a2",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -12,7 +12,7 @@
   },
   "tabrix": {
     "repository": "https://github.com/dweee/tabrix",
-    "revision": "49abcee51f68e2428a7479739b1078892ab4038b",
+    "revision": "2d175c9d0973332678522dfbedb66558569ae51d",
     "branch": "flakey",
     "packages": [
       "tabrix",
@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "608488ca625f7e0ade66e0cb949f46bacf5bcb89",
+    "revision": "f73566d64a1a870f74d9c110253fc839adf6c946",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"
@@ -33,7 +33,7 @@
   },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "5774303ca54c503dc692ab6ffafc18a1955fa81b",
+    "revision": "26b63423f73a4b87345dfcec837fa23e405e2e03",
     "branch": "flakey",
     "packages": [
       "kopuz"
