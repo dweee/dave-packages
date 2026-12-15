@@ -25,13 +25,13 @@
   zstd,
 }: let
   pname = "yaas";
-  version = "0-unstable-2026-11-18";
+  version = "0-unstable-2026-12-14";
 
   src = fetchFromGitHub {
     owner = "skrimix";
     repo = "yaas";
-    rev = "1cb671ae3d55d17b8d17cde63e682eb94281c11d";
-    hash = "sha256-fhJLq3rqJQi0DUy1eMwJEANUw1QKnNY/yB2vmGa0bso=";
+    rev = "09aad16e6a47d67837355aa3b67a0e5bb9a51ce5";
+    hash = "sha256-StmIhWA8u0cELexqTiA+gfv6cHTsNa3YTfjC/3jSSa0=";
   };
 
   rustDep = rustPlatform.buildRustPackage {
