@@ -21,20 +21,25 @@ Microsoft.
 
 The channels:
 
-- **stable** (no suffix): the newest dated Nightly, `nightly-YYYY-MM-DD`. Since 2026-10-28 the
-  game ships only Nightlies; the launcher keeps semver releases.
-- **unstable**: the rolling `nightly` release, which can include pull requests the team picked
-  before they merged.
-- **head** (`-git`): main's newest commit.
+- **stable** (no suffix): the newest Nightly in Horizon's signed releases list. Since
+  2026-10-28 the game ships only Nightlies; the launcher keeps semver releases.
+- **unstable**: the same Nightly. The signed list offers dated Nightlies only (no rolling
+  `nightly` tag), so this channel stays for the modules' `channel = "unstable"` and follows stable.
+- **head** (`-git`): main's newest commit on GitHub.
 
-Source builds pin a Nightly's source commit, which upstream keeps for good as the tag
-`nightly-source/<date>-<short>`, and set `HORIZON_VERSION`/`HORIZON_NIGHTLY` as upstream's
-release builds do, so the game and `--version` say which Nightly they are. Dated Nightly
-releases (their prebuilt archives) are deleted after seven days: the `-bin` pins stay
-fetchable only while the updater keeps them current, or from a binary cache. The rolling Nightly's
-archives are replaced in place by the next Nightly, so its prebuilt packages
-(`channels.unstable.{game-bin,server-bin}`, the modules' `channel = "unstable"; variant = "bin"`)
-are not in the catalog's package outputs or CI; prefer the source build for that channel.
+Nightlies and the launcher's prebuilt archives come from the signed releases list upstream's
+launchers and servers read since 2026-12-07: `https://dl.playhorizon.dev/dist/releases.json`
+(`DIST_BASES` in `crates/horizon-addresses`; docs/security.md, "Signed lists"). It pins every
+offered tag's files and each Nightly's source archive by SHA-256. Source builds of a Nightly
+fetch that archive by its digest (`dl.playhorizon.dev/objects/<sha256>`), which upstream keeps
+for native-mod builds, so they don't depend on GitHub or on a `nightly-source/*` tag. They set
+`HORIZON_VERSION`/`HORIZON_NIGHTLY`/`HORIZON_GAME_BUILD_ID` as upstream's release builds do, so
+the game and `--version` say which Nightly they are. The launcher and head builds fetch their
+commit from GitHub. A tag's prebuilt files stay fetchable only while the list offers it: the
+`-bin` pins need the updater to keep them current, or a binary cache. For a platform the newest
+Nightly has no archive for (macOS, for the Nightlies built off GitHub in December 2026), the
+`-bin` package takes the newest listed Nightly that has one, as upstream's launcher does, and its
+version says which.
 
 `legacyPackages.<system>.horizonPackages` holds every channel and variant:
 `channels.<stable|unstable|head>.{launcher, game, server, game-bin, server-bin}`.
@@ -132,8 +137,9 @@ who reaches it join under any name. A public server should stay in online mode.
 ## Updates
 
 `update.py` pins all three channels in `sources.json`: source revisions and hashes, the vendored
-crates' hashes, the launcher and Nightly archives from upstream's `SHA256SUMS`, and the
-horizon-mixins commit the launcher uses. `.github/workflows/package-updates.yml` runs it every
+crates' hashes, the launcher and Nightly archives and the Nightly source archive from the
+signed releases list, and the horizon-mixins commit the launcher uses. The list's signatures are
+for upstream's clients to check; here every file is fixed by the SHA-256 the list pins. `.github/workflows/package-updates.yml` runs it every
 six hours with the other maintained handlers and reuses one guarded review PR;
 `horizon-updates.yml` is a manual entry point to that same workflow. Publication requires
 the repository automation identity (`UPDATE_TOKEN` when the workflow token cannot open PRs); `update.py --check` reports candidates to the version monitor.
@@ -147,7 +153,7 @@ python3 pkgs/horizon/update.py --check            # report only
 The publisher preserves existing PR ancestry and active checks, never closes older PRs
 automatically, and dispatches the normal native checks only as needed. Snapshot flags
 `--write-snapshot FILE`, `--snapshot FILE` and `--apply` let preparation replay one
-frozen API/raw-content selection. This keeps expiring Nightly pins current; it does
+frozen list/API/raw-content selection. This keeps expiring Nightly pins current; it does
 not provide permanent retention of upstream assets.
 
 ## Toward nixpkgs

@@ -16,6 +16,7 @@
   libGL,
   libxkbcommon,
   openssl,
+  udev,
   vulkan-loader,
   wayland,
   libx11,
@@ -73,6 +74,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     freetype
     libxkbcommon
     libxcb
+    # gilrs: a controller drives the launcher (Steam Deck Game Mode).
+    udev
     wayland
   ];
 
@@ -124,7 +127,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     '';
     homepage = "https://playhorizon.dev";
     changelog = "https://github.com/horizon-rust/horizon/releases";
-    license = lib.licenses.mit;
+    license = lib.licenses.lgpl3Plus;
     mainProgram = "horizon-launcher";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Pin Horizon's three channels in sources.json.
 
-  stable    the game: the newest dated Nightly (nightly-YYYY-MM-DD); the launcher: the newest launcher@X.Y.Z
-  unstable  the game: the rolling `nightly` release; the launcher: as stable (it has one release line)
-  head      both: main's newest commit
+  stable    the game: the newest Nightly in Horizon's signed releases list; the launcher: its newest launcher@X.Y.Z
+  unstable  the game: as stable (the list has no rolling `nightly` tag); the launcher: as stable
+  head      both: main's newest commit on GitHub
 
-Source builds pin the Nightly's source commit, which upstream keeps for good as nightly-source/<date>-<short>.
-The prebuilt (-bin) packages pin release assets by the SHA256SUMS upstream publishes; dated Nightlies are
-deleted after seven days, so those pins only stay fetchable while this keeps running.
+Nightlies and the launcher's prebuilt archives come from the signed releases list upstream's
+launchers and servers read (https://dl.playhorizon.dev/dist/releases.json, crates/horizon-addresses
+DIST_BASES): it pins every offered tag's files and every Nightly's source archive by SHA-256.
+Nightly source builds fetch that archive by its digest from the list's `objects`, which upstream
+keeps for native-mod builds; the launcher and head builds fetch the commit from GitHub. A tag's
+files stay fetchable only while the list offers it, so the -bin pins need this to keep running.
 
   update.py [--check] [--channel stable|unstable|head ...] [--system SYSTEM]
 
@@ -33,8 +36,10 @@ MIXINS = 'horizon-rust/horizon-mixins'
 REPLAY = None
 CAPTURE = None
 FAKE = 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+DIST = 'https://dl.playhorizon.dev/{tag}/{file}'
 LAUNCHER_TAG = re.compile(r'^launcher@(\d+)\.(\d+)\.(\d+)$')
-DATED = re.compile(r'^nightly-(\d{4}-\d{2}-\d{2})$')
+NIGHTLY = re.compile(r'^nightly-(\d{4}-\d{2}-\d{2})-([0-9a-f]{7,40})$')
+SOURCE_ARCHIVE = 'horizon-source.tar.gz'
 LAUNCHER_ASSETS = {
     'x86_64-linux': 'horizon-launcher-linux-x86_64.tar.gz',
     'aarch64-darwin': 'horizon-launcher-macos-arm64.zip',
@@ -74,14 +79,23 @@ def api(path):
     return fetch('https://api.github.com/repos/' + path)
 
 
+def fill(base, tag, file):
+    """crates/horizon-release-sign dist::fill: each part percent-encoded, '@' and '+' kept."""
+    def component(text):
+        return ''.join(c if re.fullmatch(r'[A-Za-z0-9._@+-]', c) else f'%{ord(c):02X}' for c in text)
+    return base.replace('{tag}', component(tag)).replace('{file}', component(file))
+
+
 def releases():
-    found = []
-    for page in range(1, 6):
-        batch = api(f'{REPO}/releases?per_page=100&page={page}')
-        found += batch
-        if len(batch) < 100:
-            break
-    return found
+    """The payload of the signed releases list (format 2). Its signatures are upstream clients'
+    to check; every file pinned from it is fixed by its SHA-256 here."""
+    envelope = fetch(fill(DIST, 'dist', 'releases.json'))
+    payload = json.loads(base64.b64decode(envelope['payload'], validate=True))
+    if payload.get('format') != 2 or payload.get('role') != 'releases':
+        raise ValueError('Unsupported Horizon releases list')
+    if not payload.get('bases') or not all(b.startswith('https://dl.playhorizon.dev/') for b in payload['bases']):
+        raise ValueError('Unexpected Horizon release bases')
+    return payload
 
 
 def commit(repo, ref):
@@ -94,24 +108,11 @@ def sri(hex_digest):
     return 'sha256-' + base64.b64encode(bytes.fromhex(hex_digest)).decode()
 
 
-def asset_pins(release, names):
-    """{system: {url, hash}} from the release's SHA256SUMS, for the assets it has."""
-    sums = {}
-    for asset in release['assets']:
-        if asset['name'] == 'SHA256SUMS':
-            text = fetch(asset['browser_download_url'], raw=True).decode()
-            for line in text.splitlines():
-                digest, _, name = line.strip().partition('  ')
-                sums[name.lstrip('*')] = digest
-    tag = release['tag_name']
-    pins = {}
-    for system, name in names.items():
-        if name in sums:
-            pins[system] = {
-                'url': f'https://github.com/{REPO}/releases/download/{tag.replace("@", "%40")}/{name}',
-                'hash': sri(sums[name]),
-            }
-    return pins
+def asset_pins(listed, tag, names):
+    """{system: {url, hash}} for the files the list pins for `tag`, from its first base."""
+    files = {f['name']: f['sha256'] for f in tag['files']}
+    return {system: {'url': fill(listed['bases'][0], tag['tag'], name), 'hash': sri(files[name])}
+            for system, name in names.items() if name in files}
 
 
 def nix(*args):
@@ -143,11 +144,13 @@ def cargo_hash(kind, pin, system):
     return match.group(1)
 
 
-def source_pin(kind, current, rev, version, system, repo=REPO, **extra):
-    """A source pin: the hashes are kept when the revision is the one already pinned."""
-    if current and current.get('rev') == rev and current.get('cargoHash'):
+def source_pin(kind, current, rev, version, system, repo=REPO, archive=None, **extra):
+    """A source pin: the hashes are kept when the revision and the archive are the ones already
+    pinned. `archive` ({url, hash}) is a source tarball the list pins; otherwise GitHub's."""
+    if (current and current.get('rev') == rev and current.get('cargoHash')
+            and current.get('url') == (archive or {}).get('url')):
         return {**current, 'version': version, **extra}
-    pin = {'version': version, 'rev': rev, 'hash': source_hash(repo, rev), **extra}
+    pin = {'version': version, 'rev': rev, **(archive or {'hash': source_hash(repo, rev)}), **extra}
     pin['cargoHash'] = cargo_hash(kind, pin, system)
     return pin
 
@@ -167,33 +170,54 @@ def mixins_rev(rev):
     raise ValueError('Unsupported Horizon mixins revision declaration')
 
 
-def nightly_source(release):
-    match = re.search(r'Source: commit ([0-9a-f]{40})', release.get('body') or '')
-    if match:
-        return match.group(1)
-    return commit(REPO, release['tag_name'])[0]
+def nightly_assets(listed, names):
+    """The newest Nightly's archives, and for a platform it has none for, the newest listed
+    Nightly's that has one (as upstream's launcher offers), labelled with that Nightly's version."""
+    found = {}
+    for number, tag in enumerate(nightlies(listed)):
+        date = NIGHTLY.match(tag['tag']).group(1)
+        for system, pin in asset_pins(listed, tag, names).items():
+            if system not in found:
+                found[system] = pin if number == 0 else {**pin, 'version': f'0-unstable-{date}'}
+    return found
+
+
+def nightlies(listed):
+    """The list's Nightlies, newest first: the newest date wins, then the first listed."""
+    found = [(NIGHTLY.match(t['tag']).group(1), -i, t) for i, t in enumerate(listed['tags']) if NIGHTLY.match(t['tag'])]
+    return [t for _, _, t in sorted(found, key=lambda f: f[:2], reverse=True)]
+
+
+def full_rev(listed, short):
+    """A Nightly's source commit: the list's `horizon@<commit>` object, else GitHub's."""
+    revs = [k.removeprefix('horizon@') for k in listed.get('objects', {}) if k.startswith('horizon@')]
+    found = [r for r in revs if r.startswith(short)]
+    if len(found) == 1:
+        return found[0]
+    return commit(REPO, short)[0]
 
 
 def resolve(old, channels, system, check):
-    everything = releases()
-    launchers = [r for r in everything if LAUNCHER_TAG.match(r['tag_name']) and not r['draft']
-                 and not r['prerelease']]
-    launcher = max(launchers, key=lambda r: tuple(map(int, LAUNCHER_TAG.match(r['tag_name']).groups())))
-    dated = max((r for r in everything if DATED.match(r['tag_name']) and not r['draft']),
-                key=lambda r: r['tag_name'])
-    rolling = next(r for r in everything if r['tag_name'] == 'nightly')
+    listed = releases()
+    launchers = [t for t in listed['tags'] if LAUNCHER_TAG.match(t['tag'])]
+    launcher = max(launchers, key=lambda t: tuple(map(int, LAUNCHER_TAG.match(t['tag']).groups())))
+    newest = nightlies(listed)[0]
     head, head_date = commit(REPO, 'main')
-    launcher_version = launcher['tag_name'].removeprefix('launcher@')
+    launcher_version = launcher['tag'].removeprefix('launcher@')
 
-    def game(release):
-        date = re.search(r'(\d{4}-\d{2}-\d{2})', release['name']).group(1)
-        rev = nightly_source(release)
-        return rev, date, {'release': f'nightly-{date}', 'nightly': f'{date} {rev[:7]}'}
+    def game(tag):
+        date, short = NIGHTLY.match(tag['tag']).groups()
+        rev = full_rev(listed, short)
+        source = listed.get('objects', {}).get(f'horizon@{rev}')
+        if not source:
+            raise ValueError(f'The releases list has no source archive for {tag["tag"]}')
+        archive = {'url': fill(listed['bases'][0], 'objects', source['sha256']), 'hash': sri(source['sha256'])}
+        return rev, date, {'release': f'nightly-{date}', 'nightly': f'{date} {rev[:7]}', 'archive': archive}
 
     wanted = {
-        'stable': {'launcher': (commit(REPO, launcher['tag_name'])[0], launcher_version, {'release': launcher_version}),
-                   'game': game(dated), 'bin': dated},
-        'unstable': {'game': game(rolling), 'bin': rolling},
+        'stable': {'launcher': (commit(REPO, launcher['tag'])[0], launcher_version, {'release': launcher_version}),
+                   'game': game(newest), 'bin': newest},
+        'unstable': {'game': game(newest), 'bin': newest},
         'head': {'launcher': (head, f'{launcher_version}-unstable-{head_date}', {}),
                  'game': (head, head_date, {})},
     }
@@ -206,24 +230,24 @@ def resolve(old, channels, system, check):
             rev, label, extra = wanted[channel][kind]
             current = old.get(kind, {}).get(channel)
             version = label if kind == 'launcher' else f'0-unstable-{label}'
-            if current and current.get('rev') == rev:
+            if current and current.get('rev') == rev and current.get('url') == extra.get('archive', {}).get('url'):
                 continue
             changes.append(f'{kind} {channel}: {(current or {}).get("version")} -> {version} ({rev[:7]})')
             if not check:
                 new.setdefault(kind, {})[channel] = source_pin('game' if kind == 'game' else 'launcher',
                                                                current, rev, version, system, **extra)
         if 'bin' in wanted[channel]:
-            release = wanted[channel]['bin']
-            rev, date, _ = game(release)
-            pins = {'version': f'0-unstable-{date}', 'tag': release['tag_name'], 'rev': rev,
-                    'game': asset_pins(release, GAME_ASSETS), 'server': asset_pins(release, SERVER_ASSETS)}
+            tag = wanted[channel]['bin']
+            rev, date, _ = game(tag)
+            pins = {'version': f'0-unstable-{date}', 'tag': tag['tag'], 'rev': rev,
+                    'game': nightly_assets(listed, GAME_ASSETS), 'server': nightly_assets(listed, SERVER_ASSETS)}
             if old.get('bin', {}).get(channel) != pins:
                 changes.append(f'bin {channel}: {old.get("bin", {}).get(channel, {}).get("version")} -> '
                                f'{pins["version"]} ({rev[:7]})')
                 new.setdefault('bin', {})[channel] = pins
     # The launcher's prebuilt release and the horizon-mixins its native-mod builds use.
     if 'stable' in channels:
-        pins = {'version': launcher_version, 'assets': asset_pins(launcher, LAUNCHER_ASSETS)}
+        pins = {'version': launcher_version, 'assets': asset_pins(listed, launcher, LAUNCHER_ASSETS)}
         if old.get('bin', {}).get('launcher') != pins:
             changes.append(f'bin launcher: {old.get("bin", {}).get("launcher", {}).get("version")} -> '
                            f'{launcher_version}')

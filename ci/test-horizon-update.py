@@ -20,29 +20,49 @@ HASH = 'sha256-' + 'A' * 43 + '='
 
 class Horizon(unittest.TestCase):
     def fixtures(self):
-        releases = [
-            {'tag_name': 'launcher@1.2.3', 'draft': False, 'prerelease': False},
-            {'tag_name': 'nightly-2026-11-07', 'name': 'Nightly 2026-11-07', 'draft': False,
-             'body': 'Source: commit ' + 'b' * 40},
-            {'tag_name': 'nightly', 'name': 'Nightly 2026-11-08', 'draft': False,
-             'body': 'Source: commit ' + 'c' * 40},
-        ]
+        listed = {
+            'format': 2, 'role': 'releases', 'bases': ['https://dl.playhorizon.dev/{tag}/{file}'],
+            'tags': [
+                {'tag': 'launcher@1.2.3', 'files': []},
+                {'tag': 'launcher@1.2.10', 'files': []},
+                {'tag': 'nightly-2026-11-07-bbbbbbb', 'files': []},
+                {'tag': 'sdk-' + 'c' * 40, 'files': []},
+                {'tag': 'nightly-2026-11-08-ccccccc', 'files': []},
+                {'tag': 'nightly-2026-11-08-0000000', 'files': []},
+            ],
+            'objects': {
+                'horizon@' + 'b' * 40: {'sha256': '11' * 32},
+                'horizon@' + 'c' * 40: {'sha256': '22' * 32},
+                'horizon-mixins@' + 'e' * 40: {'sha256': '33' * 32},
+            },
+        }
         def commit(repo, ref):
             return ('e' * 40 if repo == u.MIXINS else 'a' * 40 if ref.startswith('launcher@') else 'd' * 40, '2026-11-12')
-        return releases, commit
+        return listed, commit
 
     def test_real_resolver_apply_all_channels_then_frozen_noop(self):
-        releases, commit = self.fixtures()
-        with patch.object(u, 'releases', return_value=releases), patch.object(u, 'commit', side_effect=commit), \
-             patch.object(u, 'asset_pins', return_value={}), patch.object(u, 'mixins_rev', return_value='e' * 40) as mixins, \
-             patch.object(u, 'source_hash', return_value=HASH), patch.object(u, 'cargo_hash', return_value=HASH) as cargo:
+        listed, commit = self.fixtures()
+        with patch.object(u, 'releases', return_value=listed), patch.object(u, 'commit', side_effect=commit), \
+             patch.object(u, 'mixins_rev', return_value='e' * 40) as mixins, \
+             patch.object(u, 'source_hash', return_value=HASH) as source, patch.object(u, 'cargo_hash', return_value=HASH) as cargo:
             new, changes = u.resolve({}, ['stable', 'unstable', 'head'], 'x86_64-linux', False)
             self.assertTrue(changes)
-            self.assertEqual(new['game']['stable']['rev'], 'b' * 40)
-            self.assertEqual(new['game']['unstable']['rev'], 'c' * 40)
+            # The newest date wins; on a tie, the first listed.
+            for channel in ('stable', 'unstable'):
+                pin = new['game'][channel]
+                self.assertEqual(pin['rev'], 'c' * 40)
+                self.assertEqual(pin['url'], 'https://dl.playhorizon.dev/objects/' + '22' * 32)
+                self.assertEqual(pin['hash'], u.sri('22' * 32))
+                self.assertEqual(pin['release'], 'nightly-2026-11-08')
+                self.assertEqual(pin['nightly'], '2026-11-08 ccccccc')
+                self.assertEqual(new['bin'][channel]['tag'], 'nightly-2026-11-08-ccccccc')
             self.assertEqual(new['game']['head']['rev'], 'd' * 40)
+            self.assertNotIn('url', new['game']['head'])
             self.assertEqual(new['launcher']['stable']['rev'], 'a' * 40)
+            self.assertEqual(new['launcher']['stable']['version'], '1.2.10')
             self.assertEqual(new['mixins']['rev'], 'e' * 40)
+            # Only GitHub's commits are prefetched: the Nightly archive's digest comes from the list.
+            self.assertEqual({call.args[1] for call in source.call_args_list}, {'a' * 40, 'd' * 40, 'e' * 40})
             cargo.reset_mock()
             again, changes = u.resolve(new, ['stable', 'unstable', 'head'], 'x86_64-linux', False)
             self.assertEqual(again, new)
@@ -50,15 +70,43 @@ class Horizon(unittest.TestCase):
             cargo.assert_not_called()
             self.assertEqual(mixins.call_args.args, ('a' * 40,))
 
+    def test_a_github_pinned_nightly_moves_to_the_list_archive(self):
+        listed, commit = self.fixtures()
+        old = {'game': {'stable': {'rev': 'c' * 40, 'hash': HASH, 'cargoHash': HASH, 'version': 'x'}}}
+        with patch.object(u, 'releases', return_value=listed), patch.object(u, 'commit', side_effect=commit), \
+             patch.object(u, 'mixins_rev', return_value='e' * 40), \
+             patch.object(u, 'source_hash', return_value=HASH), patch.object(u, 'cargo_hash', return_value=HASH) as cargo:
+            new, changes = u.resolve(old, ['stable'], 'x86_64-linux', False)
+        self.assertIn('url', new['game']['stable'])
+        self.assertTrue(any(c.startswith('game stable') for c in changes))
+        cargo.assert_called()
+
     def test_check_uses_selected_new_launcher_for_mixins(self):
-        releases, commit = self.fixtures()
+        listed, commit = self.fixtures()
         old = {'launcher': {'stable': {'rev': 'f' * 40}}}
-        with patch.object(u, 'releases', return_value=releases), patch.object(u, 'commit', side_effect=commit), \
-             patch.object(u, 'asset_pins', return_value={}), patch.object(u, 'mixins_rev', return_value='e' * 40) as mixins, \
+        with patch.object(u, 'releases', return_value=listed), patch.object(u, 'commit', side_effect=commit), \
+             patch.object(u, 'mixins_rev', return_value='e' * 40) as mixins, \
              patch.object(u, 'source_hash', side_effect=AssertionError('check must not hash')):
             u.resolve(old, ['stable'], 'x86_64-linux', True)
             mixins.assert_called_once_with('a' * 40)
             self.assertEqual(old['launcher']['stable']['rev'], 'f' * 40)
+
+    def test_releases_list_is_decoded_and_checked(self):
+        payload = {'format': 2, 'role': 'releases', 'bases': ['https://dl.playhorizon.dev/{tag}/{file}'], 'tags': []}
+        envelope = lambda p: {'payload': base64.b64encode(json.dumps(p).encode()).decode(), 'signatures': []}
+        with patch.object(u, 'fetch', return_value=envelope(payload)) as fetch:
+            self.assertEqual(u.releases(), payload)
+        self.assertEqual(fetch.call_args.args[0], 'https://dl.playhorizon.dev/dist/releases.json')
+        for bad in [{**payload, 'role': 'registry'}, {**payload, 'format': 1},
+                    {**payload, 'bases': ['https://example.invalid/{tag}/{file}']}]:
+            with self.subTest(bad=bad), patch.object(u, 'fetch', return_value=envelope(bad)):
+                with self.assertRaises(ValueError):
+                    u.releases()
+
+    def test_fill_matches_upstream_encoding(self):
+        self.assertEqual(u.fill(u.DIST, 'launcher@0.2.109', 'horizon-launcher-macos-arm64.zip'),
+                         'https://dl.playhorizon.dev/launcher@0.2.109/horizon-launcher-macos-arm64.zip')
+        self.assertEqual(u.fill(u.DIST, 'a/b', 'c d'), 'https://dl.playhorizon.dev/a%2Fb/c%20d')
 
     def test_snapshot_replay_never_falls_back_to_network(self):
         url = 'https://api.github.com/repos/' + u.REPO + '/commits/main'
@@ -92,54 +140,52 @@ class Horizon(unittest.TestCase):
                     u.mixins_rev(revision)
 
     def test_binary_assets_keep_only_published_supported_pairs(self):
-        asset = {'name': 'SHA256SUMS', 'browser_download_url': 'https://example.invalid/sums'}
-        with patch.object(u, 'fetch', return_value=('00' * 32 + '  horizon-linux-x86_64.tar.gz\n').encode()):
-            pins = u.asset_pins({'tag_name': 'nightly-2026-11-07', 'assets': [asset]}, u.GAME_ASSETS)
+        listed, _ = self.fixtures()
+        tag = {'tag': 'nightly-2026-11-07-bbbbbbb', 'files': [{'name': 'horizon-linux-x86_64.tar.gz', 'sha256': '00' * 32}]}
+        pins = u.asset_pins(listed, tag, u.GAME_ASSETS)
         self.assertEqual(set(pins), {'x86_64-linux'})
+        self.assertEqual(pins['x86_64-linux']['url'],
+                         'https://dl.playhorizon.dev/nightly-2026-11-07-bbbbbbb/horizon-linux-x86_64.tar.gz')
         self.assertNotIn('aarch64-linux', pins)
+
+    def test_a_platform_missing_from_the_newest_nightly_uses_the_newest_that_has_it(self):
+        listed, _ = self.fixtures()
+        linux = {'name': 'horizon-linux-x86_64.tar.gz', 'sha256': '01' * 32}
+        mac = {'name': 'horizon-macos-arm64.zip', 'sha256': '02' * 32}
+        listed['tags'][2]['files'] = [linux, mac]
+        listed['tags'][4]['files'] = [linux]
+        pins = u.nightly_assets(listed, u.GAME_ASSETS)
+        self.assertNotIn('version', pins['x86_64-linux'])
+        self.assertIn('nightly-2026-11-08-ccccccc', pins['x86_64-linux']['url'])
+        self.assertEqual(pins['aarch64-darwin']['version'], '0-unstable-2026-11-07')
+        self.assertIn('nightly-2026-11-07-bbbbbbb', pins['aarch64-darwin']['url'])
+        self.assertNotIn('x86_64-darwin', pins)
 
     def test_publisher_accepts_data_and_rejects_injected_sources(self):
         content = json.loads((ROOT / 'pkgs/horizon/sources.json').read_text())
         self.assertEqual(pub.normalized('pkgs/horizon/sources.json', json.dumps(content).encode()), '<generated Horizon pins>')
-        for change in ['unexpected', 'private-url', 'unsupported-platform']:
+        for change in ['unexpected', 'private-url', 'old-github-url', 'private-source', 'head-archive', 'unsupported-platform']:
             bad = copy.deepcopy(content)
             if change == 'unexpected': bad['script'] = 'executable'
             elif change == 'private-url': bad['bin']['stable']['game']['x86_64-linux']['url'] = 'https://git.monke.fail/private'
+            elif change == 'old-github-url':
+                bad['bin']['stable']['game']['x86_64-linux']['url'] = 'https://github.com/horizon-rust/horizon/releases/download/nightly/horizon-linux-x86_64.tar.gz'
+            elif change == 'private-source': bad['game']['stable']['url'] = 'https://git.monke.fail/private.tar.gz'
+            elif change == 'head-archive': bad['game']['head']['url'] = bad['game']['stable']['url']
             else: bad['bin']['stable']['game']['aarch64-linux'] = bad['bin']['stable']['game']['x86_64-linux']
             with self.subTest(change=change), self.assertRaises(ValueError):
                 pub.normalized('pkgs/horizon/sources.json', json.dumps(bad).encode())
 
-    def test_horizon_is_paused_without_removing_package_outputs(self):
-        platforms = json.loads((ROOT / 'nix/platforms.json').read_text())
-        horizon = {name for names in platforms.values() for name in names
-                   if name == 'horizon' or name.startswith('horizon-')}
-        self.assertIn('horizon', horizon)
-        rules = pub.channel.policy()
-        self.assertEqual(set(rules['pausedPackages']), horizon)
-        self.assertFalse(horizon & {
-            target['attribute'].rsplit('.', 1)[-1]
-            for targets in rules['targets'].values() for target in targets
-        })
-        for family in ('others', 'darwin'):
-            native = json.loads(subprocess.check_output(
-                ['python3', 'ci/matrix.py', family], cwd=ROOT, text=True))
-            self.assertTrue(native['include'])
-            self.assertFalse(horizon & {job['package'] for job in native['include']})
-        policy, _, allowed = pub.configuration()
-        self.assertNotIn('horizon', policy['handlers'])
-        self.assertNotIn('pkgs/horizon/sources.json', allowed)
-        monitor = json.loads((ROOT / 'ci/update-monitor.json').read_text())
-        self.assertFalse(any('pkgs/horizon/update.py' in command for command in monitor['checks']))
-
-    def test_manual_horizon_workflow_reports_pause(self):
+    def test_workflows_reuse_guarded_publisher_without_legacy_closures(self):
         caller = (ROOT / '.github/workflows/horizon-updates.yml').read_text()
         workflow = (ROOT / '.github/workflows/package-updates.yml').read_text()
-        self.assertIn('Horizon updates are paused', caller)
-        self.assertIn('permissions: {}', caller)
-        self.assertNotIn('uses:', caller)
+        self.assertIn('uses: ./.github/workflows/package-updates.yml', caller)
+        self.assertNotIn('gh pr close', caller)
+        self.assertNotIn('automation/horizon-', caller)
         self.assertIn('workflow_call:', workflow)
         self.assertIn('ci/package-updates.py publish', workflow)
         self.assertIn('ci/public-closure.py', workflow)
+        self.assertIn('legacyPackages.$system.horizonPackages.packages', workflow)
 
 
 if __name__ == '__main__': unittest.main()

@@ -13,6 +13,7 @@
   stdenv,
   rustPlatform,
   fetchFromGitHub,
+  fetchurl,
   pkg-config,
   makeWrapper,
   wrapFolder,
@@ -68,11 +69,20 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   __structuredAttrs = true;
 
-  src = fetchFromGitHub {
-    owner = "horizon-rust";
-    repo = "horizon";
-    inherit (pin) rev hash;
-  };
+  # A Nightly's source archive, pinned by Horizon's signed releases list
+  # (`url`), else the commit from GitHub (head).
+  src =
+    if pin ? url then
+      fetchurl {
+        name = "horizon-source-${builtins.substring 0 7 pin.rev}.tar.gz";
+        inherit (pin) url hash;
+      }
+    else
+      fetchFromGitHub {
+        owner = "horizon-rust";
+        repo = "horizon";
+        inherit (pin) rev hash;
+      };
 
   inherit (pin) cargoHash;
 
@@ -212,7 +222,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     '';
     homepage = "https://playhorizon.dev";
     changelog = "https://github.com/horizon-rust/horizon/releases";
-    license = lib.licenses.mit;
+    license = lib.licenses.lgpl3Plus;
     mainProgram = if headless then "horizon-server" else "horizon-client";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

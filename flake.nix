@@ -56,38 +56,38 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/50e7fb59e4cb12a3371e42eebfb392fe9ffc963d";
+      url = "github:oxalica/rust-overlay/4740c1e9f7ac4f135d7944780e1e891f5605a9cd";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/10234d437b4f78c2d73527937de07f4b4b04666b";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/aa8cca26f7c020d456b6d448452892e127cf9228";
     audio = {
-      url = "github:polygon/audio.nix/3da0962c21f0de2559fb5185a9fd4e10fc9ae326";
+      url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-avf = {
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/3d687517b720f69d39df163722954e86126fb60f";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/bd6bee82c917133a4992ed83e11306806a46a274";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/7204741c725648d4b954553c856139a7569a379f";
+      url = "github:nix-darwin/nix-darwin/ae70586711ad0be3f5a17b542809c9bc190f207a";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=24814f92cee2f997af381b4a1cc1b5ad8db67b6d";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=26b63423f73a4b87345dfcec837fa23e405e2e03";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=9a16761554826f502f86f8f902d08b4625506848";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=eb3a4aaa08ab2524b4d9c3a29f6710446bb774a2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
-      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=658aead72079f8c40ea5bbd9e3c9ab59750df415";
+      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=2d175c9d0973332678522dfbedb66558569ae51d";
     };
     rekordbox-mcp = {
-      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=608488ca625f7e0ade66e0cb949f46bacf5bcb89";
+      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=f73566d64a1a870f74d9c110253fc839adf6c946";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
@@ -112,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=1abf1bc300e3b3805e95d8ffd78e1691dc99844d&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=11b38cc2394fff3d12326d6ecb488cb64446dca3&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -120,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/5675ef1598637ced4f81ca9067e44956a81991ea";
+      url = "github:adriadam10/mkw-recomp/63c127bc12665c753c1c69ea284b5a2639f0df80";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.

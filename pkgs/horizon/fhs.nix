@@ -45,6 +45,9 @@ buildFHSEnv {
       zlib
       xdg-utils
       stdenv.cc.cc.lib
+      # The launcher's GameMode switch runs the game through gamemoderun
+      # (launcher/src/launch.rs); it still needs the host's gamemoded.
+      gamemode
     ])
     ++ lib.optionals withNativeModToolchain (
       with pkgs;

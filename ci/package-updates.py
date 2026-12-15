@@ -120,10 +120,16 @@ def normalized(path, content):
                 raise ValueError("Incomplete Horizon source channels")
         for pin in [*value["launcher"].values(), *value["game"].values(), value["mixins"]]:
             if (not {"version", "rev", "hash", "cargoHash"} <= set(pin)
-                    or not set(pin) <= {"version", "rev", "hash", "cargoHash", "release", "nightly"}
+                    or not set(pin) <= {"version", "rev", "hash", "cargoHash", "release", "nightly", "url"}
                     or not SHA.fullmatch(pin["rev"]) or not SRI.fullmatch(pin["hash"])
                     or not SRI.fullmatch(pin["cargoHash"])):
                 raise ValueError("Invalid Horizon source pin")
+        # Nightly source archives come by digest from the signed releases list's objects.
+        for pin in [value["game"]["stable"], value["game"]["unstable"]]:
+            if "url" in pin and not re.fullmatch(r"https://dl\.playhorizon\.dev/objects/[0-9a-f]{64}", pin["url"]):
+                raise ValueError("Invalid Horizon source archive")
+        if any("url" in pin for pin in [*value["launcher"].values(), value["game"]["head"], value["mixins"]]):
+            raise ValueError("Invalid Horizon source archive")
         if set(value["bin"]) != {"stable", "unstable", "launcher"}:
             raise ValueError("Unexpected Horizon binary channels")
         for label in ["stable", "unstable"]:
@@ -138,8 +144,10 @@ def normalized(path, content):
             if not set(assets) <= {"x86_64-linux", "aarch64-darwin", "x86_64-darwin"}:
                 raise ValueError("Unsupported Horizon binary platform")
             for asset in assets.values():
-                if (set(asset) != {"url", "hash"} or not SRI.fullmatch(asset["hash"])
-                        or not re.fullmatch(r"https://github.com/horizon-rust/horizon/releases/download/[^/]+/horizon-[A-Za-z0-9_.-]+", asset["url"])):
+                if (not {"url", "hash"} <= set(asset) <= {"url", "hash", "version"}
+                        or not DATED.fullmatch(asset.get("version", "0-unstable-2000-01-01"))
+                        or not SRI.fullmatch(asset["hash"])
+                        or not re.fullmatch(r"https://dl\.playhorizon\.dev/[A-Za-z0-9_.@+-]+/horizon-[A-Za-z0-9_.-]+", asset["url"])):
                     raise ValueError("Invalid Horizon binary asset")
         return "<generated Horizon pins>"
     raise ValueError("Unclassified generated pin path")

@@ -43,9 +43,9 @@ Spicetify inherits the exclusion. This unfree package is exposed through
 
 `horizon` (the game), `horizon-server` (its dedicated server, aarch64 Linux
 included) and `horizon-launcher` build from source in three channels: no suffix
-for the newest dated Nightly, `-unstable` for the rolling Nightly and `-git` for
-upstream main. `-bin` packages wrap upstream's prebuilt x86 Linux and macOS
-archives. `nixosModules.horizon`, `darwinModules.horizon` and
+and `-unstable` for the newest Nightly in Horizon's signed releases list
+(`dl.playhorizon.dev`), and `-git` for upstream main. `-bin` packages wrap the
+prebuilt x86 Linux and macOS archives that list pins. `nixosModules.horizon`, `darwinModules.horizon` and
 `homeManagerModules.horizon` configure the launcher, the game and a declarative
 server, with content mods, datapacks and native mods. See
 [the package notes](pkgs/horizon/README.md).
