@@ -22,6 +22,14 @@ let
   };
   cachyos = (prev.extend inputs.nix-cachyos-kernel.overlays.pinned).cachyosKernels;
   horizon = final.callPackage ../pkgs/horizon { };
+  audioPackage =
+    recipe: args:
+    let
+      path = "${inputs.audio}/${recipe}";
+    in
+    final.callPackage path (
+      builtins.intersectAttrs (builtins.functionArgs (import path)) ({ pcre = final.pcre2; } // args)
+    );
   hookshotVersion = (lib.importJSON "${inputs.hookshot-src}/.release-please-manifest.json").".";
   mkwVersion =
     lib.head (
@@ -147,21 +155,20 @@ let
       pkgs = final;
       upstream = inputs.mcp-nixos;
     };
-    # nixpkgs removed `pcre`; the audio.nix recipes still take it as an argument.
-    chow-phaser = final.callPackage "${inputs.audio}/chow/chow-phaser.nix" { pcre = final.pcre2; };
+    # nixpkgs removed `pcre`; the audio.nix recipes take it as an argument until
+    # they drop it (chow-phaser already has), so pass pcre2 only to the recipes
+    # that still declare it. Passing an argument a recipe lacks is an error.
+    chow-phaser = audioPackage "chow/chow-phaser.nix" { };
     chow-centaur = final.callPackage "${inputs.audio}/chow/chow-centaur.nix" { };
     chow-kick =
-      (final.callPackage "${inputs.audio}/chow/chow-kick.nix" {
-        pcre = final.pcre2;
-        gtk2-x11 = null;
-      }).overrideAttrs
+      (audioPackage "chow/chow-kick.nix" { gtk2-x11 = null; }).overrideAttrs
         (old: {
           patches = (old.patches or [ ]) ++ [ ../pkgs/chow/rectangle-dimensions.patch ];
           # The pinned chowdsp_wdf subproject still declares CMake 3.1 policies.
           cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
         });
     chow-tape-model =
-      (final.callPackage "${inputs.audio}/chow/chow-tape-model.nix" { pcre = final.pcre2; }).overrideAttrs
+      (audioPackage "chow/chow-tape-model.nix" { }).overrideAttrs
         (old: {
           # The bundled RTNeural still declares CMake 3.1 policies.
           cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
@@ -172,13 +179,13 @@ let
           '';
         });
     chow-multitool =
-      (final.callPackage "${inputs.audio}/chow/chow-multitool.nix" { pcre = final.pcre2; }).overrideAttrs
+      (audioPackage "chow/chow-multitool.nix" { }).overrideAttrs
         (old: {
           patches = (old.patches or [ ]) ++ [ ../pkgs/chow/rectangle-dimensions.patch ];
           cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
         });
-    papu = final.callPackage "${inputs.audio}/vst/papu.nix" { pcre = final.pcre2; };
-    paulxstretch = final.callPackage "${inputs.audio}/vst/paulxstretch.nix" { pcre = final.pcre2; };
+    papu = audioPackage "vst/papu.nix" { };
+    paulxstretch = audioPackage "vst/paulxstretch.nix" { };
 
     inherit (fixes) redlib dorion rustdesk-flutter;
     jellarr = final.callPackage ../pkgs/jellarr { src = inputs.jellarr; };
