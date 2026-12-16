@@ -1,15 +1,15 @@
 diff --git a/include/CursorTracker/CursorTrackerDrm.hpp b/include/CursorTracker/CursorTrackerDrm.hpp
-index f2e1a78..c8e3c0d 100644
+index 6b7ef62..61a6181 100644
 --- a/include/CursorTracker/CursorTrackerDrm.hpp
 +++ b/include/CursorTracker/CursorTrackerDrm.hpp
 @@ -21,6 +21,7 @@ namespace gsr {
-         bool update_gpu(int drm_fd);
-     private:
-         std::vector<int> drm_fds; // One for every gpu, the monitor that the cursor is on can be connected to any gpu
-+        std::vector<int> drm_card_indices; // The N in /dev/dri/cardN for every entry in |drm_fds|
-         int latest_drm_fd = -1; // The gpu that the monitor that the cursor is on is connected to
-         mgl::vec2i latest_cursor_position; // Position of the cursor within the monitor
-         int latest_crtc_id = -1;
+ 
+     struct DrmGpu {
+         int fd = -1;
++        int card_index = -1; // The N in /dev/dri/cardN
+         std::unordered_map<uint32_t, DrmPropertyKind> property_kinds;
+     };
+ 
 diff --git a/include/CursorTracker/CursorTrackerKwin.hpp b/include/CursorTracker/CursorTrackerKwin.hpp
 new file mode 100644
 index 0000000..1fc0016
@@ -43,10 +43,10 @@ index 0000000..1fc0016
 +    };
 +}
 diff --git a/meson.build b/meson.build
-index bfac165..4f0cd2c 100644
+index e4aa23e..572af01 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -43,6 +43,7 @@ src = [
+@@ -63,6 +63,7 @@ src = [
      'src/CursorTracker/CursorTrackerHyprland.cpp',
      'src/CursorTracker/CursorTrackerNiri.cpp',
      'src/CursorTracker/CursorTrackerSway.cpp',
@@ -54,8 +54,37 @@ index bfac165..4f0cd2c 100644
      'src/RegionSelector/RegionSelectorX11.cpp',
      'src/RegionSelector/RegionSelectorWayland.cpp',
      'src/DesktopEnvironment/DesktopEnvironmentX11.cpp',
+diff --git a/src/App.cpp b/src/App.cpp
+index 134d488..708d5a5 100644
+--- a/src/App.cpp
++++ b/src/App.cpp
+@@ -17,6 +17,7 @@
+ #include "../include/GlobalHotkeys/GlobalHotkeysLinux.hpp"
+ #include "../include/CursorTracker/CursorTrackerX11.hpp"
+ #include "../include/CursorTracker/CursorTrackerDrm.hpp"
++#include "../include/CursorTracker/CursorTrackerKwin.hpp"
+ #include "../include/CursorTracker/CursorTrackerHyprland.hpp"
+ #include "../include/CursorTracker/CursorTrackerNiri.hpp"
+ #include "../include/CursorTracker/CursorTrackerSway.hpp"
+@@ -474,6 +475,7 @@ namespace gsr {
+             const bool is_hyprland = xdg_current_desktop && strstr(xdg_current_desktop, "Hyprland");
+             const bool is_niri = xdg_current_desktop && strstr(xdg_current_desktop, "niri");
+             const bool is_sway = xdg_current_desktop && strstr(xdg_current_desktop, "sway");
++            const bool is_kde = xdg_current_desktop && strstr(xdg_current_desktop, "KDE");
+ 
+             if(is_hyprland && CursorTrackerHyprland::is_supported())
+                 cursor_tracker = std::make_unique<CursorTrackerHyprland>();
+@@ -481,6 +483,8 @@ namespace gsr {
+                 cursor_tracker = std::make_unique<CursorTrackerNiri>();
+             else if(is_sway && CursorTrackerSway::is_supported())
+                 cursor_tracker = std::make_unique<CursorTrackerSway>();
++            else if((is_kwin || is_kde) && CursorTrackerKwin::is_supported())
++                cursor_tracker = std::make_unique<CursorTrackerKwin>(wayland_dpy);
+             else
+                 cursor_tracker = std::make_unique<CursorTrackerDrm>(wayland_dpy);
+ 
 diff --git a/src/CursorTracker/CursorTrackerDrm.cpp b/src/CursorTracker/CursorTrackerDrm.cpp
-index e71b377..cbb24bb 100644
+index 6362214..ea49c6d 100644
 --- a/src/CursorTracker/CursorTrackerDrm.cpp
 +++ b/src/CursorTracker/CursorTrackerDrm.cpp
 @@ -5,6 +5,7 @@
@@ -66,7 +95,7 @@ index e71b377..cbb24bb 100644
  #include <xf86drm.h>
  #include <xf86drmMode.h>
  
-@@ -56,6 +57,32 @@ namespace gsr {
+@@ -55,6 +56,32 @@ namespace gsr {
      }
  
      // A drm device that doesn't do hardware accelerated rendering (llvmpipe for example) has no render node
@@ -99,30 +128,26 @@ index e71b377..cbb24bb 100644
      static bool drm_fd_is_hardware_accelerated_gpu(int drm_fd) {
          drmVersion *ver = drmGetVersion(drm_fd);
          if(!ver)
-@@ -290,6 +317,7 @@ namespace gsr {
-             drmSetClientCap(drm_fd, DRM_CLIENT_CAP_UNIVERSAL_PLANES, 1);
-             drmSetClientCap(drm_fd, DRM_CLIENT_CAP_ATOMIC, 1);
-             drm_fds.push_back(drm_fd);
-+            drm_card_indices.push_back(i);
+@@ -281,6 +308,7 @@ namespace gsr {
+ 
+             DrmGpu gpu;
+             gpu.fd = drm_fd;
++            gpu.card_index = i;
+             gpus.push_back(std::move(gpu));
          }
  
-         if(drm_fds.empty())
-@@ -303,8 +331,13 @@ namespace gsr {
-     }
+@@ -296,6 +324,11 @@ namespace gsr {
  
      void CursorTrackerDrm::update() {
--        for(const int drm_fd : drm_fds) {
--            if(update_gpu(drm_fd))
-+        for(size_t i = 0; i < drm_fds.size(); ++i) {
+         for(size_t i = 0; i < gpus.size(); ++i) {
 +            // The cursor can't be on a gpu without a connected display. Skip it without any ioctl:
 +            // every DRM ioctl runtime-resumes the gpu, and at this poll rate a laptop dGPU would never suspend.
-+            if(!drm_card_has_connected_connector(drm_card_indices[i]))
++            if(!drm_card_has_connected_connector(gpus[i].card_index))
 +                continue;
 +
-+            if(update_gpu(drm_fds[i]))
+             if(update_gpu(i))
                  return;
          }
-     }
 diff --git a/src/CursorTracker/CursorTrackerKwin.cpp b/src/CursorTracker/CursorTrackerKwin.cpp
 new file mode 100644
 index 0000000..99bf839
@@ -179,32 +204,3 @@ index 0000000..99bf839
 +        return CursorInfo{ position, std::move(monitor_name) };
 +    }
 +}
-diff --git a/src/Overlay.cpp b/src/Overlay.cpp
-index 351eb01..01fe149 100644
---- a/src/Overlay.cpp
-+++ b/src/Overlay.cpp
-@@ -23,6 +23,7 @@
- #include "../include/GlobalHotkeys/GlobalHotkeysLinux.hpp"
- #include "../include/CursorTracker/CursorTrackerX11.hpp"
- #include "../include/CursorTracker/CursorTrackerDrm.hpp"
-+#include "../include/CursorTracker/CursorTrackerKwin.hpp"
- #include "../include/CursorTracker/CursorTrackerHyprland.hpp"
- #include "../include/CursorTracker/CursorTrackerNiri.hpp"
- #include "../include/CursorTracker/CursorTrackerSway.hpp"
-@@ -599,6 +600,7 @@ namespace gsr {
-             const bool is_hyprland = xdg_current_desktop && strstr(xdg_current_desktop, "Hyprland");
-             const bool is_niri = xdg_current_desktop && strstr(xdg_current_desktop, "niri");
-             const bool is_sway = xdg_current_desktop && strstr(xdg_current_desktop, "sway");
-+            const bool is_kde = xdg_current_desktop && strstr(xdg_current_desktop, "KDE");
- 
-             if(is_hyprland && CursorTrackerHyprland::is_supported())
-                 cursor_tracker = std::make_unique<CursorTrackerHyprland>();
-@@ -606,6 +608,8 @@ namespace gsr {
-                 cursor_tracker = std::make_unique<CursorTrackerNiri>();
-             else if(is_sway && CursorTrackerSway::is_supported())
-                 cursor_tracker = std::make_unique<CursorTrackerSway>();
-+            else if((is_kwin || is_kde) && CursorTrackerKwin::is_supported())
-+                cursor_tracker = std::make_unique<CursorTrackerKwin>(wayland_dpy);
-             else
-                 cursor_tracker = std::make_unique<CursorTrackerDrm>(wayland_dpy);
- 
