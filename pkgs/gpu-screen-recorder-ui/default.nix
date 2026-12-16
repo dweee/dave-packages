@@ -11,7 +11,16 @@
 # keeps gpu-screen-recorder-ui's own `.override` (the NixOS module passes
 # `wrapperDir` through it).
 old: {
-  patches = (old.patches or [ ]) ++ [ ./gsr-ui-kwin-cursor-tracker.patch ];
+  # 2.0.3 moved tracker selection from src/Overlay.cpp to src/App.cpp and keeps
+  # DRM state in DrmGpu; dave-packages' own nixpkgs still has 2.0.1.
+  patches = (old.patches or [ ]) ++ [
+    (
+      if lib.versionAtLeast old.version "2.0.3" then
+        ./gsr-ui-kwin-cursor-tracker-2.0.3.patch
+      else
+        ./gsr-ui-kwin-cursor-tracker-2.0.1.patch
+    )
+  ];
   postPatch = (old.postPatch or "") + ''
     substituteInPlace src/CursorTracker/CursorTrackerKwin.cpp \
       --replace-fail '"dbus-send"' '"${lib.getExe' dbus "dbus-send"}"'
