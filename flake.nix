@@ -5,7 +5,7 @@
       url = "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213";
       flake = false;
     };
-    nixpkgs.url = "github:nixos/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884";
+    nixpkgs.url = "github:nixos/nixpkgs/39b5f66b5e5b20ccd09f8bb68dfb44126068fe94";
     nix-zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
       flake = false;
@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/4740c1e9f7ac4f135d7944780e1e891f5605a9cd";
+      url = "github:oxalica/rust-overlay/e26da0b6ef2c5113ebfbfb137d1df67d9804a19b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/239d445641e61408372b6cbd4c0db064abd4793b";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/e095e2255a3742ba8c173b35c730672fb2e84f4b";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,13 +68,13 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/bd6bee82c917133a4992ed83e11306806a46a274";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/ef252b803892b710437c177723b7d55e134e83f6";
     darwin = {
       url = "github:nix-darwin/nix-darwin/ae70586711ad0be3f5a17b542809c9bc190f207a";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=26b63423f73a4b87345dfcec837fa23e405e2e03";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=ec96c097c14e6cb80519ae546b16f8c78df0019b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
@@ -112,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=502984b0eaeeacee0fc43b292130d52dc9761870&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=e91045b399c1bffae8f5859ef7eb747c254d95da&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -120,7 +120,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/63c127bc12665c753c1c69ea284b5a2639f0df80";
+      url = "github:adriadam10/mkw-recomp/32a39ef7ca0ad108e4ef1c0de4ad1d8421ce3d63";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
