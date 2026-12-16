@@ -6,12 +6,13 @@
   src,
 }:
 let
-  version = "7.1.0";
-  # Version 7 explicitly supports MCP 1.x. Keep its declared SDK instead of
-  # changing application code to the unrelated 2.x API.
-  mcp1 = python3.pkgs.callPackage ./mcp-v1.nix { };
+  version = "7.2.0";
+  # Version 7.2 is built on the MCP 2.x SDK (pyproject: mcp and mcp-types
+  # >=2.3.0,<3.0.0), which nixpkgs provides.
   pythonEnv = python3.withPackages (ps: [
-    mcp1
+    ps.mcp
+    ps.mcp-types
+    ps.pydantic
     ps.starlette
     ps.uvicorn
   ]);
