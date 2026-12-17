@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/5c68049ceaec8a437a9b51c325e2f6fd40dedd94";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/bbdc3f0704df23ff7e523a4bbb1ae7dbc204d8af";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/1b62caec864ee16c72122f833b35e183cbc7e85e";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,9 +68,9 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/2257cdc2ae2709a6eb4f4c1cb00519b80ee6a8b6";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/de6ee922814c9708c446f0f8849f4df16917463d";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/ae70586711ad0be3f5a17b542809c9bc190f207a";
+      url = "github:nix-darwin/nix-darwin/6243c96409db44b509eb82bd0fefb04944c30bea";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
@@ -112,7 +112,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=a33bf875176ef3e73915de55c192c2c46f9ffbe1&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=841439009cf5feaf57f31afc21de55a792fcd2b3&submodules=1";
       flake = false;
     };
     hookshot-src = {
