@@ -104,7 +104,7 @@ runtime checks are maintained separately.
 ## Package ownership
 
 The catalog owns portable recipes and small patches. Application source and
-larger changes live in the Kopuz, Paneru, Tabrix and Rekordbox MCP
+larger changes live in the Kopuz, Paneru, Sonora, Tabrix and Rekordbox MCP
 forks. `nix/forks.json` and `flake.lock` record their exact source revisions.
 Each application fork owns its build workflows; the catalog excludes those
 packages from its CI matrix. Fork inputs use public GitHub sources.
@@ -191,6 +191,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | slopbro | yes | yes | yes |
 | slskd-mcp | yes | yes | yes |
 | sof-tplg-adl-rt1019 | - | yes | - |
+| sonora | yes | yes | yes |
 | spank | yes | - | - |
 | squeekboard | - | yes | yes |
 | tabrix | yes | yes | yes |
