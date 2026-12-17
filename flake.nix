@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/d7247da512f137bc56f529511a0fea50ec0b37b3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/beedcf3d7fa270cb546a729555d16dfe460ea30e";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/7a7b8ebbebe421d28f0fa60122ab662aab66eacf";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -84,7 +84,7 @@
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
-      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=2d175c9d0973332678522dfbedb66558569ae51d";
+      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=ff935d3f12c59cdc9b1d23102d395360d1ad73cc";
     };
     sonora = {
       url = "git+https://github.com/dweee/sonora.git?ref=flakey&rev=41a86f28ce91cbc0ee9c2340a434afd61325a791";
@@ -124,7 +124,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/4d1b18d99cdfb6c21a975a4977deb933d3826a19";
+      url = "github:adriadam10/mkw-recomp/b93a96d7c1a1e1c1a0164ea3134dded01b1f72e3";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.

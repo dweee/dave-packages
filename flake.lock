@@ -540,17 +540,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797443772,
-        "narHash": "sha256-/Ls+/D+rrTHfp413erXO840Nf7azWJ3OiwbI4K23JNo=",
+        "lastModified": 1797506937,
+        "narHash": "sha256-1gqPE2INERLMHXQB0QVKuKT4nZAFZ7ksb0n4znmq1WI=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "4d1b18d99cdfb6c21a975a4977deb933d3826a19",
+        "rev": "b93a96d7c1a1e1c1a0164ea3134dded01b1f72e3",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "4d1b18d99cdfb6c21a975a4977deb933d3826a19",
+        "rev": "b93a96d7c1a1e1c1a0164ea3134dded01b1f72e3",
         "type": "github"
       }
     },
@@ -829,17 +829,17 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "lastModified": 1797333387,
+        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "github"
       }
     },
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797496879,
-        "narHash": "sha256-gQPM6h47G9KM7g89k1tbs7ZUFwTyr570RXFaOQwqyI4=",
+        "lastModified": 1797505175,
+        "narHash": "sha256-sx9XJjh4yffb0silyXEp6iZ56jQmiPR1qj3jtYM6FdI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "beedcf3d7fa270cb546a729555d16dfe460ea30e",
+        "rev": "7a7b8ebbebe421d28f0fa60122ab662aab66eacf",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "beedcf3d7fa270cb546a729555d16dfe460ea30e",
+        "rev": "7a7b8ebbebe421d28f0fa60122ab662aab66eacf",
         "type": "github"
       }
     },
@@ -1336,17 +1336,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797294263,
-        "narHash": "sha256-837lw5eT7LG8xtmn3QHTdACKNYRzzoVaY4jIqKyBzwQ=",
+        "lastModified": 1797497870,
+        "narHash": "sha256-6mqYzhIRT58OcsdA7TWYSvvfWmQldO4GpaloVgNJTTg=",
         "ref": "tested",
-        "rev": "2d175c9d0973332678522dfbedb66558569ae51d",
-        "revCount": 1846,
+        "rev": "ff935d3f12c59cdc9b1d23102d395360d1ad73cc",
+        "revCount": 1851,
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "2d175c9d0973332678522dfbedb66558569ae51d",
+        "rev": "ff935d3f12c59cdc9b1d23102d395360d1ad73cc",
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       }
