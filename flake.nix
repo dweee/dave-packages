@@ -86,6 +86,10 @@
     tabrix = {
       url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=2d175c9d0973332678522dfbedb66558569ae51d";
     };
+    sonora = {
+      url = "git+https://github.com/dweee/sonora?ref=flakey";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     rekordbox-mcp = {
       url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=f73566d64a1a870f74d9c110253fc839adf6c946";
       inputs.nixpkgs.follows = "nixpkgs";
