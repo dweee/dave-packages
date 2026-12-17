@@ -103,6 +103,9 @@
     "slskd-mcp": {
       "source": "github:abl030/slskd-mcp"
     },
+    "sonora": {
+      "source": "git+https://github.com/dweee/sonora.git?ref=flakey"
+    },
     "tabrix": {
       "source": "git+https://github.com/dweee/tabrix.git?ref=tested"
     },

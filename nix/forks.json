@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "6a9518b00e9f627d666e6f4d6e8c5de62041ed69",
+    "revision": "44b6d4bab8fa467c3250586b88f69d5b86c2e25e",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -33,10 +33,20 @@
   },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "ec96c097c14e6cb80519ae546b16f8c78df0019b",
+    "revision": "5a30ac2df9789f02a9c2aa8f003b8d9ef7099b94",
     "branch": "flakey",
     "packages": [
       "kopuz"
+    ],
+    "ci_owner": "application fork",
+    "private": false
+  },
+  "sonora": {
+    "repository": "https://github.com/dweee/sonora",
+    "revision": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
+    "branch": "flakey",
+    "packages": [
+      "sonora"
     ],
     "ci_owner": "application fork",
     "private": false

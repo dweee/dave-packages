@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/5c68049ceaec8a437a9b51c325e2f6fd40dedd94";
+      url = "github:oxalica/rust-overlay/d7247da512f137bc56f529511a0fea50ec0b37b3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/1b62caec864ee16c72122f833b35e183cbc7e85e";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/beedcf3d7fa270cb546a729555d16dfe460ea30e";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -74,17 +74,21 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=ec96c097c14e6cb80519ae546b16f8c78df0019b";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=5a30ac2df9789f02a9c2aa8f003b8d9ef7099b94";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=6a9518b00e9f627d666e6f4d6e8c5de62041ed69";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=44b6d4bab8fa467c3250586b88f69d5b86c2e25e";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
       url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=2d175c9d0973332678522dfbedb66558569ae51d";
+    };
+    sonora = {
+      url = "git+https://github.com/dweee/sonora.git?ref=flakey&rev=41a86f28ce91cbc0ee9c2340a434afd61325a791";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     rekordbox-mcp = {
       url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=f73566d64a1a870f74d9c110253fc839adf6c946";

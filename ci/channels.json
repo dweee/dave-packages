@@ -234,6 +234,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.sonora",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.spank",
         "visibility": "public"
       },
@@ -708,6 +712,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.sonora",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.spotatui",
         "visibility": "public"
       },
@@ -1119,6 +1127,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.slskd-mcp",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.sonora",
         "visibility": "public"
       },
       {

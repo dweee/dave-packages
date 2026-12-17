@@ -80,6 +80,21 @@
         "type": "github"
       }
     },
+    "crane_3": {
+      "locked": {
+        "lastModified": 1793836618,
+        "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "79fd63528501446749c09f08cad486a58c7d173e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -420,17 +435,17 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797380250,
-        "narHash": "sha256-Sfki8Tmn0QtNtMg6jNC2JW9B649dm3/s0Bzs4VGp2og=",
+        "lastModified": 1797458480,
+        "narHash": "sha256-15ZbS1NKgSDIdV+IK7b2oLxubkY8MYg8gGW/QWLDedk=",
         "ref": "tested",
-        "rev": "ec96c097c14e6cb80519ae546b16f8c78df0019b",
-        "revCount": 2026,
+        "rev": "5a30ac2df9789f02a9c2aa8f003b8d9ef7099b94",
+        "revCount": 2031,
         "type": "git",
         "url": "https://github.com/dweee/kopuz.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "ec96c097c14e6cb80519ae546b16f8c78df0019b",
+        "rev": "5a30ac2df9789f02a9c2aa8f003b8d9ef7099b94",
         "type": "git",
         "url": "https://github.com/dweee/kopuz.git"
       }
@@ -874,17 +889,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797380260,
-        "narHash": "sha256-LfRAkJyWKF5vHAjf8jLN02iy55SuKpVbcnGB4nqLUaQ=",
+        "lastModified": 1797457295,
+        "narHash": "sha256-jjOlYAYdI6nV4Jjytm0EXhxmk6d5tG7HFm5vSN7Kxlk=",
         "ref": "tested",
-        "rev": "6a9518b00e9f627d666e6f4d6e8c5de62041ed69",
-        "revCount": 1330,
+        "rev": "44b6d4bab8fa467c3250586b88f69d5b86c2e25e",
+        "revCount": 1348,
         "type": "git",
         "url": "https://github.com/dweee/paneru.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "6a9518b00e9f627d666e6f4d6e8c5de62041ed69",
+        "rev": "44b6d4bab8fa467c3250586b88f69d5b86c2e25e",
         "type": "git",
         "url": "https://github.com/dweee/paneru.git"
       }
@@ -962,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797474966,
-        "narHash": "sha256-ecNo7Q+L2jSpDHAdGJh0YvxcqZV9o4jGiOs1gyTA7Lc=",
+        "lastModified": 1797496879,
+        "narHash": "sha256-gQPM6h47G9KM7g89k1tbs7ZUFwTyr570RXFaOQwqyI4=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1b62caec864ee16c72122f833b35e183cbc7e85e",
+        "rev": "beedcf3d7fa270cb546a729555d16dfe460ea30e",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "1b62caec864ee16c72122f833b35e183cbc7e85e",
+        "rev": "beedcf3d7fa270cb546a729555d16dfe460ea30e",
         "type": "github"
       }
     },
@@ -1104,6 +1119,7 @@
         "rekordbox-mcp": "rekordbox-mcp",
         "rust-overlay": "rust-overlay_3",
         "slskd-mcp": "slskd-mcp",
+        "sonora": "sonora",
         "tabrix": "tabrix",
         "uv2nix": "uv2nix",
         "virby": "virby",
@@ -1178,17 +1194,38 @@
         ]
       },
       "locked": {
-        "lastModified": 1797427257,
-        "narHash": "sha256-aJDw22pKz/G37ccUC6a38gSKImWBa9qIQmrRWjXcmmI=",
+        "lastModified": 1797495327,
+        "narHash": "sha256-iaVY4RPGul5aSYu0UtdPH+7OBt6kWplOWlSSPeeyqc0=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "5c68049ceaec8a437a9b51c325e2f6fd40dedd94",
+        "rev": "d7247da512f137bc56f529511a0fea50ec0b37b3",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "5c68049ceaec8a437a9b51c325e2f6fd40dedd94",
+        "rev": "d7247da512f137bc56f529511a0fea50ec0b37b3",
+        "type": "github"
+      }
+    },
+    "rust-overlay_4": {
+      "inputs": {
+        "nixpkgs": [
+          "sonora",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795689650,
+        "narHash": "sha256-gvke5rg5P9S2TAXdOASCqEPc/OdvPKaHIGoMlbYLJ/E=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "8771c4aba509d6efb8bf376fd8cb657cce52b013",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
         "type": "github"
       }
     },
@@ -1207,6 +1244,30 @@
         "repo": "slskd-mcp",
         "rev": "08e4373f41fddcceff8ea3240323e0c6258a373e",
         "type": "github"
+      }
+    },
+    "sonora": {
+      "inputs": {
+        "crane": "crane_3",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_4"
+      },
+      "locked": {
+        "lastModified": 1797138067,
+        "narHash": "sha256-E2dhZVI15pG3HBoYbLRPQxEvW3DmiKUzGuSR/0zHyu0=",
+        "ref": "flakey",
+        "rev": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
+        "revCount": 4186,
+        "type": "git",
+        "url": "https://github.com/dweee/sonora.git"
+      },
+      "original": {
+        "ref": "flakey",
+        "rev": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
+        "type": "git",
+        "url": "https://github.com/dweee/sonora.git"
       }
     },
     "systems": {
