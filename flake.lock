@@ -540,17 +540,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797507443,
-        "narHash": "sha256-TuE0zr0+TdzbYatoWKjelMq2w+3RNIRTyYbPp81ZObs=",
+        "lastModified": 1797611165,
+        "narHash": "sha256-cHB773RGlUGzAw7jl6na73s1QRB0p1MNFhOAtyX8VQQ=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "cab64b817c6407aac9a48379d410a525718cd2b1",
+        "rev": "0c9b425cb672b7723b2dcb876acf757aef3bb9e4",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "cab64b817c6407aac9a48379d410a525718cd2b1",
+        "rev": "0c9b425cb672b7723b2dcb876acf757aef3bb9e4",
         "type": "github"
       }
     },
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797589960,
-        "narHash": "sha256-u1XiAvkF669HnEHfi8Lc1Hg9viBKrbeEODaOVtIZWq0=",
+        "lastModified": 1797625552,
+        "narHash": "sha256-GsIgDb8rRGa8q/aKd6NswvV8YFtGYFGEgGZ5DA/0E1Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "560564d81b3a7764ee37c153fe8219accf593ae9",
+        "rev": "71f71885f88d3b5497563e32e6dd71edf6b373f7",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "560564d81b3a7764ee37c153fe8219accf593ae9",
+        "rev": "71f71885f88d3b5497563e32e6dd71edf6b373f7",
         "type": "github"
       }
     },
@@ -1439,18 +1439,18 @@
     "wiicompiled": {
       "flake": false,
       "locked": {
-        "lastModified": 1797532992,
-        "narHash": "sha256-VZsZvGrNMSRl+O8RCan8CBvFgv88RXw6wsnryfHBJdM=",
+        "lastModified": 1797620523,
+        "narHash": "sha256-0bWcAGzUHuR29J92Urqhhz31vseFn/Kt1AR0KSbxS0Q=",
         "ref": "main",
-        "rev": "a1c6116db1da7114f0a10efc68bc5d50727ca6eb",
-        "revCount": 331,
+        "rev": "83f4ed80cc3b01f4532a52bd593d44db99c3355e",
+        "revCount": 347,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
       },
       "original": {
         "ref": "main",
-        "rev": "a1c6116db1da7114f0a10efc68bc5d50727ca6eb",
+        "rev": "83f4ed80cc3b01f4532a52bd593d44db99c3355e",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"

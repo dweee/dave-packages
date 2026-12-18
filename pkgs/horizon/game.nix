@@ -105,10 +105,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--bin=horizon-prepare"
     "--package=horizon-server"
     "--bin=horizon-server"
-  ]
-  ++ lib.optionals (!headless) [
-    "--package=horizon-client-lib"
-    "--bin=horizon-ctl"
   ];
 
   # The server build: no audio or controllers, so no libasound or libudev.
@@ -145,6 +141,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
       # The launcher's builds: horizon-client/mods, where the modded source has it.
       if sed -n '/^\[features\]/,/^\[/p' crates/horizon-client/Cargo.toml | grep -q '^mods *='; then
         cargoBuildFlags+=(--features=horizon-client/mods)
+      fi
+    ''
+    + lib.optionalString (!headless) ''
+      # Upstream moved the horizon-ctl binary out of horizon-client-lib into
+      # its own horizon-ctl workspace crate; pick whichever package owns it so
+      # pinned releases and -git builds both succeed.
+      if grep -q '^name = "horizon-ctl"$' Cargo.lock; then
+        cargoBuildFlags+=(--package=horizon-ctl --bin=horizon-ctl)
+      else
+        cargoBuildFlags+=(--package=horizon-client-lib --bin=horizon-ctl)
       fi
     '';
 
