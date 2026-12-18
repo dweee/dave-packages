@@ -12,7 +12,7 @@
   },
   "tabrix": {
     "repository": "https://github.com/dweee/tabrix",
-    "revision": "ff935d3f12c59cdc9b1d23102d395360d1ad73cc",
+    "revision": "a4c032978a917be03d5b3ea067fcfb6d1fd21603",
     "branch": "flakey",
     "packages": [
       "tabrix",
@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "f73566d64a1a870f74d9c110253fc839adf6c946",
+    "revision": "1e0c1ef510ce7c17fe39a7c6451d1afd932a3d71",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"

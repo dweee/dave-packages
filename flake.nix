@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/d7247da512f137bc56f529511a0fea50ec0b37b3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/bf739b22bcdea90da7c80cbff4fbdf1ebb53c26c";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/65474b922ed0192d28545ac0a81a301c7ec962c1";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +68,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/de6ee922814c9708c446f0f8849f4df16917463d";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/a726b8df98985e8b8c4f6a5e962d290e7b4504f2";
     darwin = {
       url = "github:nix-darwin/nix-darwin/6243c96409db44b509eb82bd0fefb04944c30bea";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -84,14 +84,14 @@
     };
     # Match the standalone native workflow instead of overriding its toolchain.
     tabrix = {
-      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=ff935d3f12c59cdc9b1d23102d395360d1ad73cc";
+      url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=a4c032978a917be03d5b3ea067fcfb6d1fd21603";
     };
     sonora = {
       url = "git+https://github.com/dweee/sonora.git?ref=flakey&rev=41a86f28ce91cbc0ee9c2340a434afd61325a791";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rekordbox-mcp = {
-      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=f73566d64a1a870f74d9c110253fc839adf6c946";
+      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=1e0c1ef510ce7c17fe39a7c6451d1afd932a3d71";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {

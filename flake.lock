@@ -629,17 +629,17 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797464665,
-        "narHash": "sha256-ZirLEj2iqVsiz/ZiS8iwB35htdojlofaQ7oFRF3Q1ik=",
+        "lastModified": 1797543684,
+        "narHash": "sha256-713xF54WH/3tfh1OZNmFGyZpcFp6gCp2POXXNAsOvyo=",
         "owner": "xddxdd",
         "repo": "nix-cachyos-kernel",
-        "rev": "de6ee922814c9708c446f0f8849f4df16917463d",
+        "rev": "a726b8df98985e8b8c4f6a5e962d290e7b4504f2",
         "type": "github"
       },
       "original": {
         "owner": "xddxdd",
         "repo": "nix-cachyos-kernel",
-        "rev": "de6ee922814c9708c446f0f8849f4df16917463d",
+        "rev": "a726b8df98985e8b8c4f6a5e962d290e7b4504f2",
         "type": "github"
       }
     },
@@ -722,11 +722,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797435583,
-        "narHash": "sha256-WQlNNb+HuQiaAIW0AnA4IAbHYma6zhZy5MmtvCfJa/I=",
+        "lastModified": 1797518961,
+        "narHash": "sha256-lwt18kYa+qEXsoCnO5C/IadMGgIAUfsz/en4DbdcUCw=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b87e3e77ad1906fff9d492fce06ff242b50f696a",
+        "rev": "cedfe51f8955fc67efb9626810b7e0f79a49ad1b",
         "type": "github"
       },
       "original": {
@@ -829,17 +829,17 @@
     },
     "nixpkgs_3": {
       "locked": {
-        "lastModified": 1797333387,
-        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
         "type": "github"
       }
     },
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797539392,
-        "narHash": "sha256-ze9HcxMtNsUN/53/pmlsyzddAfJE6ZIKXCytQqpLXEY=",
+        "lastModified": 1797556551,
+        "narHash": "sha256-1GmQvtJk98mzCRpNnip2wSTMHEmfHkvsgxMphR+An2k=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "bf739b22bcdea90da7c80cbff4fbdf1ebb53c26c",
+        "rev": "65474b922ed0192d28545ac0a81a301c7ec962c1",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "bf739b22bcdea90da7c80cbff4fbdf1ebb53c26c",
+        "rev": "65474b922ed0192d28545ac0a81a301c7ec962c1",
         "type": "github"
       }
     },
@@ -1068,17 +1068,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797294259,
-        "narHash": "sha256-987PzbzWEdDK0OsL2cx4rEn37K0C5OwGZtJqs+ynLlo=",
+        "lastModified": 1797546088,
+        "narHash": "sha256-F+5gLunm53Ek0EqlnXkWo92Oe3vlpplPsQdBgq236IU=",
         "ref": "tested",
-        "rev": "f73566d64a1a870f74d9c110253fc839adf6c946",
-        "revCount": 138,
+        "rev": "1e0c1ef510ce7c17fe39a7c6451d1afd932a3d71",
+        "revCount": 141,
         "type": "git",
         "url": "https://github.com/dweee/rekordbox-mcp.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "f73566d64a1a870f74d9c110253fc839adf6c946",
+        "rev": "1e0c1ef510ce7c17fe39a7c6451d1afd932a3d71",
         "type": "git",
         "url": "https://github.com/dweee/rekordbox-mcp.git"
       }
@@ -1336,17 +1336,17 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797497870,
-        "narHash": "sha256-6mqYzhIRT58OcsdA7TWYSvvfWmQldO4GpaloVgNJTTg=",
+        "lastModified": 1797546636,
+        "narHash": "sha256-KgZmeixyKpak/eS7omfGzQn1mr+aYhYgKdeEJpB4PM0=",
         "ref": "tested",
-        "rev": "ff935d3f12c59cdc9b1d23102d395360d1ad73cc",
-        "revCount": 1851,
+        "rev": "a4c032978a917be03d5b3ea067fcfb6d1fd21603",
+        "revCount": 1853,
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "ff935d3f12c59cdc9b1d23102d395360d1ad73cc",
+        "rev": "a4c032978a917be03d5b3ea067fcfb6d1fd21603",
         "type": "git",
         "url": "https://github.com/dweee/tabrix.git"
       }
