@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "96e7f453372bc2de093ec173eeb1c60a47f49e34",
+    "revision": "93141d4e517c0a06ded184382240d42e0df7e778",
     "branch": "flakey",
     "packages": [
       "paneru",

@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/7fa794cf6ea35b7d64455be9972fdd967d5748d5";
+      url = "github:oxalica/rust-overlay/de366177c8e99842f0abb5cc74fcff8dadda5e9e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/be2dc7a1f4f4f6d58c27dce3f6a7ab550ea339be";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/6e20d539a9c2271874e42e521f6fdfa7a91a4ad3";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -78,7 +78,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=96e7f453372bc2de093ec173eeb1c60a47f49e34";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=93141d4e517c0a06ded184382240d42e0df7e778";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
