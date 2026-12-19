@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "1e0c1ef510ce7c17fe39a7c6451d1afd932a3d71",
+    "revision": "7e561d116c488b48cc79ada4abe12b41fd685a27",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"

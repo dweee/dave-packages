@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/7fa794cf6ea35b7d64455be9972fdd967d5748d5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/71f71885f88d3b5497563e32e6dd71edf6b373f7";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/be2dc7a1f4f4f6d58c27dce3f6a7ab550ea339be";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +68,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/a726b8df98985e8b8c4f6a5e962d290e7b4504f2";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/cd6730c07eab26c13c4f62755ed25b9c66263085";
     darwin = {
       url = "github:nix-darwin/nix-darwin/6243c96409db44b509eb82bd0fefb04944c30bea";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -91,7 +91,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rekordbox-mcp = {
-      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=1e0c1ef510ce7c17fe39a7c6451d1afd932a3d71";
+      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=7e561d116c488b48cc79ada4abe12b41fd685a27";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
