@@ -50,17 +50,17 @@
     },
     "crane": {
       "locked": {
-        "lastModified": 1796168165,
-        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "lastModified": 1797626930,
+        "narHash": "sha256-nyuiKlVSUR0uSPxoChkjRiOyr9zib9OAqIDFeCLYntU=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
         "type": "github"
       },
       "original": {
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "rev": "d34be037e76a38deabf3b0e5605781e667f806f0",
         "type": "github"
       }
     },
@@ -435,17 +435,17 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1797548880,
-        "narHash": "sha256-O6lZyK3lwB8Nk1jw21YvPgJ8LJd+YfqJhkeouqBbdwE=",
+        "lastModified": 1797671601,
+        "narHash": "sha256-g7qbusUwoh25CJdDvfUqFpGMxY2Lyl/6eSO1vHu457I=",
         "ref": "tested",
-        "rev": "9d2e3cb9f206d073353f9c0852de948c9836a383",
-        "revCount": 2038,
+        "rev": "8178893bd28ffe6ce47d9ee15099bf3dd69af5d9",
+        "revCount": 2048,
         "type": "git",
         "url": "https://github.com/dweee/kopuz.git"
       },
       "original": {
         "ref": "tested",
-        "rev": "9d2e3cb9f206d073353f9c0852de948c9836a383",
+        "rev": "8178893bd28ffe6ce47d9ee15099bf3dd69af5d9",
         "type": "git",
         "url": "https://github.com/dweee/kopuz.git"
       }
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797674919,
-        "narHash": "sha256-29mSqWCfgL6XPU/qsgSVbL7bblRGWSeCbXaIxRrieU8=",
+        "lastModified": 1797694066,
+        "narHash": "sha256-UoF8v2G9nxji9RMTwRDHohbAfOvuzKjQNhT4kCb3R4c=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "6e20d539a9c2271874e42e521f6fdfa7a91a4ad3",
+        "rev": "d5e89df1a8894376999a8ed978f7dcb5df30e602",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "6e20d539a9c2271874e42e521f6fdfa7a91a4ad3",
+        "rev": "d5e89df1a8894376999a8ed978f7dcb5df30e602",
         "type": "github"
       }
     },
@@ -1173,17 +1173,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797267994,
-        "narHash": "sha256-pE17kWMafXLEPPWqnKJI7JBbLxuxdnA8SSkUrhmpEcs=",
+        "lastModified": 1797580610,
+        "narHash": "sha256-yTvztENzFoHl44aZNdsOdNxVQ5RQfOhcO7C7+hGAviA=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "4740c1e9f7ac4f135d7944780e1e891f5605a9cd",
+        "rev": "7fa794cf6ea35b7d64455be9972fdd967d5748d5",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "4740c1e9f7ac4f135d7944780e1e891f5605a9cd",
+        "rev": "7fa794cf6ea35b7d64455be9972fdd967d5748d5",
         "type": "github"
       }
     },
@@ -1255,17 +1255,17 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1797138067,
-        "narHash": "sha256-E2dhZVI15pG3HBoYbLRPQxEvW3DmiKUzGuSR/0zHyu0=",
+        "lastModified": 1797679747,
+        "narHash": "sha256-/M0TuRde35z/J09pOjSZo5PfMK9+Wa8tpNCRXaZQ0W8=",
         "ref": "flakey",
-        "rev": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
-        "revCount": 4186,
+        "rev": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
+        "revCount": 4191,
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
       },
       "original": {
         "ref": "flakey",
-        "rev": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
+        "rev": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
       }

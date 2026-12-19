@@ -33,7 +33,7 @@
   },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "9d2e3cb9f206d073353f9c0852de948c9836a383",
+    "revision": "8178893bd28ffe6ce47d9ee15099bf3dd69af5d9",
     "branch": "flakey",
     "packages": [
       "kopuz"
@@ -43,7 +43,7 @@
   },
   "sonora": {
     "repository": "https://github.com/dweee/sonora",
-    "revision": "41a86f28ce91cbc0ee9c2340a434afd61325a791",
+    "revision": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
     "branch": "flakey",
     "packages": [
       "sonora"
