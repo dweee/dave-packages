@@ -22,6 +22,7 @@
   apktool,
   android-tools,
   ilspycmd,
+  dotnetCorePackages,
   binutils,
   rizin,
   gdb,
@@ -31,6 +32,22 @@
   util-linux,
 }:
 let
+  # The .NET source bootstrap on Linux ARM64 lacks its stage0 SDK directory
+  # for both 10 and 11. Use the pinned nixpkgs binary SDKs and runtimes only
+  # for ILSpy here. Keep the same ILSpy sources and tests on every platform.
+  ilspyForRea =
+    if stdenv.hostPlatform.system == "aarch64-linux" then
+      ilspycmd.override {
+        dotnetCorePackages = dotnetCorePackages // {
+          sdk_10_0 = dotnetCorePackages.sdk_10_0-bin;
+          sdk_11_0 = dotnetCorePackages.sdk_11_0-bin;
+          runtime_10_0 = dotnetCorePackages.runtime_10_0-bin;
+          runtime_11_0 = dotnetCorePackages.runtime_11_0-bin;
+        };
+      }
+    else
+      ilspycmd;
+
   # REA requires the metadata bridge classes in this fat JAR, not the JADX CLI.
   # Matches upstream REA's android/JadxRelease.ts; the release asset is hashed.
   jadxMcpJar = fetchurl {
@@ -119,7 +136,7 @@ let
     JAVA_HOME = jdk21.home;
     REA_JADX_MCP_JAR = toString jadxMcpJar;
     REA_ADB_PATH = "${android-tools}/bin/adb";
-    REA_ILSPY_CMD_PATH = lib.getExe ilspycmd;
+    REA_ILSPY_CMD_PATH = lib.getExe ilspyForRea;
     REA_OBJDUMP_COMMAND = "${binutils}/bin/objdump";
     REA_RIZIN_COMMAND = lib.getExe rizin;
   }
@@ -162,7 +179,7 @@ in
     jdk21
     wabtForRea
     android-tools
-    ilspycmd
+    ilspyForRea
     binutils
     rizin
   ]
