@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/de366177c8e99842f0abb5cc74fcff8dadda5e9e";
+      url = "github:oxalica/rust-overlay/61811966f23788444354669db4eaaa843e5a45fb";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/0e8817abfe55ec40e7e4008d543f829bd82de9f1";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/39e990560c8a44dca9d3e07a0e6f9aee42c83265";
     audio = {
       url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,17 +68,17 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/cd6730c07eab26c13c4f62755ed25b9c66263085";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/c2cd0f8905daa90e9baa3bd8dd93be8a82355573";
     darwin = {
       url = "github:nix-darwin/nix-darwin/1396a335e0dc37fe89054a3ebb8dca21361af30d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=8178893bd28ffe6ce47d9ee15099bf3dd69af5d9";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=b2b811b5f5ae3ba9acbf36e1cf556f68fa4b248a";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=93141d4e517c0a06ded184382240d42e0df7e778";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=078692e9451935aecb7f7609c7058d6846a0582c";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
@@ -116,7 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=83f4ed80cc3b01f4532a52bd593d44db99c3355e&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=47730710368a3c78f5a0252cb119909a33e4723f&submodules=1";
       flake = false;
     };
     hookshot-src = {
