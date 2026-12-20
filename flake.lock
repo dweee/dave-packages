@@ -9,17 +9,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1797094351,
-        "narHash": "sha256-pEq2xG+/i+689d7S/QzdQCnn+jiodXYWbhm88Q65YTk=",
+        "lastModified": 1797797508,
+        "narHash": "sha256-tRgaa0t84QA+am24NPJqiR3/zhVQk6xv0l1uf4s9D6g=",
         "owner": "polygon",
         "repo": "audio.nix",
-        "rev": "ee8d80ad57716ec5db7b5d70d706477c7de2447c",
+        "rev": "a991928c4ba2b5db18a94118e3eff6704da7410f",
         "type": "github"
       },
       "original": {
         "owner": "polygon",
         "repo": "audio.nix",
-        "rev": "ee8d80ad57716ec5db7b5d70d706477c7de2447c",
+        "rev": "a991928c4ba2b5db18a94118e3eff6704da7410f",
         "type": "github"
       }
     },
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797780820,
-        "narHash": "sha256-32OdfvMFFt4F0TcP/gwU/xkoQyfJARUH/i8tDlAIC+g=",
+        "lastModified": 1797797166,
+        "narHash": "sha256-G5scPbT+qkGU9rrtDWaHXyBdNGsNBB+p18cRYliFsAA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "39e990560c8a44dca9d3e07a0e6f9aee42c83265",
+        "rev": "63fc5e4720a8f38f8afc3822e3d6c5665a3bf405",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "39e990560c8a44dca9d3e07a0e6f9aee42c83265",
+        "rev": "63fc5e4720a8f38f8afc3822e3d6c5665a3bf405",
         "type": "github"
       }
     },

@@ -59,9 +59,9 @@
       url = "github:oxalica/rust-overlay/61811966f23788444354669db4eaaa843e5a45fb";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/39e990560c8a44dca9d3e07a0e6f9aee42c83265";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/63fc5e4720a8f38f8afc3822e3d6c5665a3bf405";
     audio = {
-      url = "github:polygon/audio.nix/ee8d80ad57716ec5db7b5d70d706477c7de2447c";
+      url = "github:polygon/audio.nix/a991928c4ba2b5db18a94118e3eff6704da7410f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-avf = {
