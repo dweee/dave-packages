@@ -107,6 +107,31 @@ class Publication(unittest.TestCase):
             return {}
         raise AssertionError((method, endpoint))
 
+    def test_pr_can_temporarily_report_the_previous_head_after_push(self):
+        self.old_branch()
+        stale = [copy.deepcopy(self.pr)]
+        def delayed(*args):
+            if args[1] == "GET" and args[2].endswith("/pulls/7") and stale:
+                return stale.pop()
+            return self.api(*args)
+        with patch.object(u.forge, "api", side_effect=delayed), patch.object(u.time, "sleep") as wait:
+            self.assertEqual(u.publish(self.proposal()), self.remote_tip())
+        wait.assert_called_once_with(1)
+        self.assertEqual(sum(method == "PATCH" for method, _, _ in self.calls), 1)
+
+    def test_unexpected_pr_head_stops_without_retry_or_comment(self):
+        self.old_branch()
+        def changed(*args):
+            result = self.api(*args)
+            if args[1] == "GET" and args[2].endswith("/pulls/7"):
+                result["head"]["sha"] = "f" * 40
+            return result
+        with patch.object(u.forge, "api", side_effect=changed), patch.object(u.time, "sleep") as wait:
+            with self.assertRaisesRegex(ValueError, "changed after branch publication"):
+                u.publish(self.proposal())
+        wait.assert_not_called()
+        self.assertFalse(any(method != "GET" for method, _, _ in self.calls))
+
     def test_first_publication_creates_one_fixed_branch_and_pr(self):
         head = u.publish(self.proposal())
         self.assertEqual(head, self.remote_tip())
