@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BRANCH = "automation/package-updates"
@@ -390,9 +391,22 @@ def publish(proposal):
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
             "No activation is performed.\n\n```json\n" + json.dumps(value.get("reports", {}), indent=2) + "\n```\n\n" + MARKER)
     if current:
-        fresh = forge.api(rules, "GET", prefix + "/pulls/" + str(current["number"]))
-        if fresh.get("state") != "open" or fresh["head"]["sha"] != head:
-            raise ValueError("Routine PR changed after branch publication")
+        # The branch can be updated before GitHub refreshes the PR. Retry
+        # only reads of our own previous head, never a write or a third SHA.
+        delays = iter((1, 2, 4, 8))
+        while True:
+            fresh = forge.api(rules, "GET", prefix + "/pulls/" + str(current["number"]))
+            if (fresh.get("state") != "open" or fresh["base"]["ref"] != rules["branch"]
+                    or fresh["head"]["ref"] != BRANCH
+                    or fresh["head"]["repo"]["full_name"].lower() != rules["repository"].lower()):
+                raise ValueError("Routine PR identity changed after branch publication")
+            if fresh["head"]["sha"] == head:
+                break
+            delay = next(delays, None)
+            if not pushed or fresh["head"]["sha"] != current["head"]["sha"] or delay is None:
+                raise ValueError("Routine PR changed after branch publication")
+            print("Waiting for the routine PR to reflect the pushed branch", flush=True)
+            time.sleep(delay)
         if pushed:
             forge.api(rules, "POST", prefix + "/issues/" + str(current["number"]) + "/comments",
                       {"body": "Updated this routine PR in place at `" + head + "`; prior head and current canonical base are retained.\n\n" + body})
