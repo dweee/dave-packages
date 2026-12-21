@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/eb3ba250edb172dd250eb0665c8e46b39f6a7e8d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/bfa16c535bd93bec20d41c97927ef1eac8790a43";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/8282eef7503538b98123cdb4ce8039e261d340c8";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -116,7 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=47730710368a3c78f5a0252cb119909a33e4723f&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=04b4ea2a60c58f741849d1bb7bf9bcf41d1098cc&submodules=1";
       flake = false;
     };
     hookshot-src = {

@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1797853916,
-        "narHash": "sha256-BdG0cveXjXO9rabx/VrBKTux/sNOa2KvL2d6oP0dR6Y=",
+        "lastModified": 1797894302,
+        "narHash": "sha256-H4BJawBUs9yrOZQYjTHTvgfX7RBtaLC+FzA9gJgpCV8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "bfa16c535bd93bec20d41c97927ef1eac8790a43",
+        "rev": "8282eef7503538b98123cdb4ce8039e261d340c8",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "bfa16c535bd93bec20d41c97927ef1eac8790a43",
+        "rev": "8282eef7503538b98123cdb4ce8039e261d340c8",
         "type": "github"
       }
     },
@@ -1439,18 +1439,18 @@
     "wiicompiled": {
       "flake": false,
       "locked": {
-        "lastModified": 1797729919,
-        "narHash": "sha256-YexPJgZZvoiODjuUhiw/QodJaqeZVtS0qr5KrjQF5/Q=",
+        "lastModified": 1797888226,
+        "narHash": "sha256-M9Qz0rQDkVRSDk7pw9THrgTra7ejyxzREnIyTBtLeRc=",
         "ref": "main",
-        "rev": "47730710368a3c78f5a0252cb119909a33e4723f",
-        "revCount": 357,
+        "rev": "04b4ea2a60c58f741849d1bb7bf9bcf41d1098cc",
+        "revCount": 364,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
       },
       "original": {
         "ref": "main",
-        "rev": "47730710368a3c78f5a0252cb119909a33e4723f",
+        "rev": "04b4ea2a60c58f741849d1bb7bf9bcf41d1098cc",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
