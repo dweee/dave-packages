@@ -59,7 +59,7 @@
       url = "github:oxalica/rust-overlay/89ad41d86bb5421d52198948dcbaf30279c071cc";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/83407d744d358239f0544804dcf2fb898cd48a5a";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/8af9b69a17ac3e144251063ae9121d94ecde78ea";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -116,7 +116,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=d779ae237d002a8bd2bad5aba738e50bde2f9354&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=1dd8ecdfe73b66dbea39d515de9de5264bf6048b&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -124,7 +124,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/4eb01096e4b09eac09e37400171bf55666386593";
+      url = "github:adriadam10/mkw-recomp/d44ba7142701100711ec2c9bb791409c404ea504";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
