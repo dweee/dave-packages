@@ -4,29 +4,40 @@
   fetchFromGitHub,
   callPackage,
   python3,
-  pkgs,
   ffmpeg,
   makeWrapper,
   makeDesktopItem,
   copyDesktopItems,
   qt6,
-}: let
-  # Keep this CPU-first app on the cached CPU
-  # Python closure instead of rebuilding torch/ONNX with the host's GPU policy.
-  python =
-    if stdenv.hostPlatform.isLinux && ((pkgs.config.rocmSupport or false) || (pkgs.config.cudaSupport or false))
+  # Run separation on an AMD GPU through ROCm instead of the CPU (Linux only).
+  rocmSupport ? false,
+  # Python package set for the separation backend. A set whose ROCm torch is in
+  # a binary cache can be held here while the GUI follows the caller's nixpkgs:
+  # compiling that torch takes hours, and Hydra does not always finish it.
+  backendPython3 ? python3,
+}:
+assert lib.assertMsg (rocmSupport -> stdenv.hostPlatform.isLinux) "stemlab: rocmSupport needs Linux";
+let
+  # Every supported preset runs in torch alone, so onnxruntime stays the CPU one.
+  # Taking nixpkgs' own torchWithRocm keeps torch and ROCm on their cached builds.
+  backendPython =
+    if rocmSupport
     then
-      (import pkgs.path {
-        system = stdenv.hostPlatform.system;
-        config = {
-          allowUnfree = true;
-          rocmSupport = false;
-          cudaSupport = false;
-        };
-      }).python3
-    else python3;
-  backend = callPackage ./audio-separator.nix {python3 = python;};
-  guiPython = python.withPackages (py: [py.pyside6]);
+      backendPython3.override {
+        packageOverrides = _: _: {torch = backendPython3.pkgs.torchWithRocm;};
+      }
+    else backendPython3;
+  backend = (callPackage ./audio-separator.nix {python3 = backendPython;}).overridePythonAttrs (old:
+    lib.optionalAttrs rocmSupport {
+      # MIOpen's default search compiles and times many kernels for every new layer
+      # shape. That made the Fast preset over seven times slower on an RX 7700S.
+      makeWrapperArgs = old.makeWrapperArgs ++ ["--set-default" "MIOPEN_FIND_MODE" "FAST"];
+      # A CPU torch would import and separate just as well, only far more slowly.
+      postInstall = ''
+        python -c 'import torch; assert torch.version.hip, "torch was built without ROCm"'
+      '';
+    });
+  guiPython = python3.withPackages (py: [py.pyside6]);
 in
   stdenv.mkDerivation {
     pname = "stemlab";
@@ -108,7 +119,10 @@ in
       + ''
         runHook postInstall
       '';
-    passthru = {inherit backend guiPython;};
+    passthru = {
+      inherit backend guiPython;
+      inherit (backendPython.pkgs) torch;
+    };
     meta = {
       description = "Local music stem separation with a producer queue and WAV preview";
       homepage = "https://github.com/808SGN-Labs/stem-separator";
