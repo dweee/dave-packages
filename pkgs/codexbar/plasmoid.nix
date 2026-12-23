@@ -10,14 +10,14 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "codexbar-plasmoid";
-  version = "0.7.1-dave.3";
+  version = "0.9.0-dave.1";
 
   src = fetchFromGitHub {
     owner = "dweee";
     repo = "codexbar-plasmoid";
-    # Overview quota presentation from the widget fork.
-    rev = "0a855c8443f073b1b6558a44bc1bad8b2e756f04";
-    hash = "sha256-CYLSNo9DSqPRbGx9WU62uEbKofZ6P4Ek/POM4/e+mGE=";
+    # Fork main: upstream 0.9.0 sync.
+    rev = "b3253e02395a4108b075f6fbe7eb00244ba5456a";
+    hash = "sha256-1M6siScoZnnhS+JMDAegLqT+QMb6kfMZcYS7+QVrVEs=";
   };
 
   dontBuild = true;

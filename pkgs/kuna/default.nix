@@ -9,7 +9,7 @@
 let
   # Upstream VERSION is the major; release tags determine the minor.
   # Keep the complete upstream version with each reviewed source promotion.
-  version = "1.995";
+  version = "1.1023";
 in
 rustPlatform.buildRustPackage {
   pname = "kuna";
