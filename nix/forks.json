@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "7e561d116c488b48cc79ada4abe12b41fd685a27",
+    "revision": "34bc1fb3679c27ecc5ccbefeb2991fa9b69bd2e9",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"
@@ -43,7 +43,7 @@
   },
   "sonora": {
     "repository": "https://github.com/dweee/sonora",
-    "revision": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
+    "revision": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
     "branch": "flakey",
     "packages": [
       "sonora"

@@ -32,7 +32,7 @@
       "source": "git+https://github.com/dweee/kopuz.git?ref=tested"
     },
     "kuna-src": {
-      "source": "github:Noelo-Lab/kuna/9ce03fa874c298db4dc284da1bed54c6b7348d8f"
+      "source": "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2"
     },
     "llama-cpp-inkling": {
       "source": "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213"
