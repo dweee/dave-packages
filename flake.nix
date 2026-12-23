@@ -6,6 +6,8 @@
       flake = false;
     };
     nixpkgs.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+    # Held at 0ca9e9c: later revisions (32545a2, 2026-12-05) delete pkgs/wasi-sdk, which
+    # nix/package-set.nix imports for the wasi-sdk package. Move it when that recipe is rehomed.
     nix-zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
       flake = false;
@@ -56,10 +58,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/eb3ba250edb172dd250eb0665c8e46b39f6a7e8d";
+      url = "github:oxalica/rust-overlay/89ad41d86bb5421d52198948dcbaf30279c071cc";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/7f7a5a87652c8ad3075405c1e542138e1bd9b003";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/b229a5adb2ee91a649ef6e64f004ae5887d169f2";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -68,7 +70,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/578f740f7a010b16e39d9d65ee238b027a17df41";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/1e39e1a21e2e6452cf797b305929956fce6b8779";
     darwin = {
       url = "github:nix-darwin/nix-darwin/b5cf18e386c429d26c9e53d47b03da68cf2121a0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -78,7 +80,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=078692e9451935aecb7f7609c7058d6846a0582c";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=cf2d06ccf8f118c083a1bb2c769d72b4a8a9638f";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
@@ -87,7 +89,7 @@
       url = "git+https://github.com/dweee/tabrix.git?ref=tested&rev=a4c032978a917be03d5b3ea067fcfb6d1fd21603";
     };
     sonora = {
-      url = "git+https://github.com/dweee/sonora.git?ref=flakey&rev=8c4e8b11284da0d36d50bf21bab17c7312aa9631";
+      url = "git+https://github.com/dweee/sonora.git?ref=flakey&rev=93b00ff28a8449fa410e2b978a75aea5469dee0b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rekordbox-mcp = {
@@ -95,7 +97,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
-      url = "github:Noelo-Lab/kuna/9ce03fa874c298db4dc284da1bed54c6b7348d8f";
+      url = "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2";
       flake = false;
     };
     slskd-mcp = {
@@ -116,7 +118,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wiicompiled = {
-      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=04b4ea2a60c58f741849d1bb7bf9bcf41d1098cc&submodules=1";
+      url = "git+https://github.com/patchzyy/Wiicompiled.git?ref=main&rev=d65246d6292569ad8c3127fb856177a7503ece4b&submodules=1";
       flake = false;
     };
     hookshot-src = {
@@ -124,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/d8d47c8eaa8f44f4c2cd4a4e7c7f2cdfafb2bf07";
+      url = "github:adriadam10/mkw-recomp/d44ba7142701100711ec2c9bb791409c404ea504";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
@@ -133,6 +135,10 @@
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
     };
+    # Held at the 0.36.0-dev.14 release (b3c8852); 0.36.0-dev.16, dev.17 and the "maps" head are newer.
+    # pkgs/patchbay checks the built tool and modkit jars against the sha256 values of the dev.9 and
+    # dev.14 RELEASE-MANIFEST.json, so a source move is only valid together with the newer manifest's
+    # hashes, which only a full build can confirm. Move source and hashes in one reviewed change.
     patchbay-src = {
       url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
       flake = false;

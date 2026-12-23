@@ -49,6 +49,26 @@ class WiiUpdate(unittest.TestCase):
         with patch.object(u.inputs, 'run', return_value=' M source.nix'), self.assertRaisesRegex(ValueError, 'clean'):
             u.update(self.snapshot, True)
 
+    def test_nuget_refresh_writes_both_lock_files_from_fetch_deps(self):
+        deps = [{'pname': 'Tomlyn', 'version': '2.10.1', 'hash': 'sha256-' + 'A' * 43 + '='},
+                {'pname': 'YamlDotNet', 'version': '18.1.2', 'hash': 'sha256-' + 'B' * 43 + '='}]
+        def fake_run(*args):
+            if args[0] == 'nix' and args[1] == 'eval':
+                return 'x86_64-linux'
+            if args[0] == 'nix':
+                return '/nix/store/fetch-deps\n'
+            Path(args[1]).write_text(json.dumps(deps))
+            return ''
+        with tempfile.TemporaryDirectory() as tmp, patch.object(u, 'ROOT', Path(tmp)), \
+                patch.object(u.inputs, 'run', side_effect=fake_run):
+            (Path(tmp) / 'pkgs/wiicompiled/compat-vr').mkdir(parents=True)
+            self.assertTrue(u.refresh_nuget())
+            self.assertEqual(json.loads((Path(tmp) / u.NUGET_JSON).read_text()), deps)
+            nix = (Path(tmp) / u.NUGET_NIX).read_text()
+            self.assertIn('version = "18.1.2";', nix)
+            self.assertIn('pname = "Tomlyn";', nix)
+            self.assertFalse(u.refresh_nuget())
+
     def test_input_handler_inventory_and_public_matrix(self):
         policy = json.loads((ROOT / 'ci/package-updates.json').read_text())
         self.assertEqual(policy['inputHandlers']['wiicompiled']['script'], 'pkgs/wiicompiled/update.py')

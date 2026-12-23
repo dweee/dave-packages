@@ -66,6 +66,17 @@ in
             name = "lightning-native-rust-link-libraries.patch";
           })
         ];
+      # Upstream accepts only whisper.cpp 1.9.2. The public header is unchanged up to
+      # nixpkgs' 1.9.5, so take any 1.9 release.
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          substituteInPlace cmake/LightningAiRuntimes.cmake \
+            --replace-fail '"''${whisper_VERSION}" STREQUAL "''${_lightning_whisper_version}"' '"''${whisper_VERSION}" MATCHES "^1[.]9[.]"'
+          # The hex escape swallows the F: clang refuses it, GCC compares the wrong bytes.
+          substituteInPlace src/media/VoiceRecorder.cpp \
+            --replace-fail '"\x7fFLAC"' '"\x7f" "FLAC"'
+        '';
       passthru = (old.passthru or {}) // {inherit source;};
       meta = old.meta // {platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];};
     }

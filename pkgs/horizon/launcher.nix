@@ -11,6 +11,7 @@
   pkg-config,
   makeWrapper,
   alsa-lib,
+  aws-lc,
   fontconfig,
   freetype,
   libGL,
@@ -66,6 +67,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   buildInputs = [
+    # cargoSetupHook makes aws-lc-sys use the system library.
+    aws-lc
     openssl
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [

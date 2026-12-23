@@ -1,7 +1,7 @@
 {
   "paneru": {
     "repository": "https://github.com/dweee/paneru",
-    "revision": "078692e9451935aecb7f7609c7058d6846a0582c",
+    "revision": "cf2d06ccf8f118c083a1bb2c769d72b4a8a9638f",
     "branch": "flakey",
     "packages": [
       "paneru",
@@ -43,7 +43,7 @@
   },
   "sonora": {
     "repository": "https://github.com/dweee/sonora",
-    "revision": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
+    "revision": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
     "branch": "flakey",
     "packages": [
       "sonora"
