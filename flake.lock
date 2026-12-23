@@ -1255,17 +1255,17 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1797679747,
-        "narHash": "sha256-/M0TuRde35z/J09pOjSZo5PfMK9+Wa8tpNCRXaZQ0W8=",
+        "lastModified": 1798012166,
+        "narHash": "sha256-Nnx/45sWy3razsGGeT2L+SoJLTwge1Y6C1ADcukli2U=",
         "ref": "flakey",
-        "rev": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
-        "revCount": 4191,
+        "rev": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
+        "revCount": 4315,
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
       },
       "original": {
         "ref": "flakey",
-        "rev": "8c4e8b11284da0d36d50bf21bab17c7312aa9631",
+        "rev": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
       }
