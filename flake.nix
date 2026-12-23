@@ -6,6 +6,8 @@
       flake = false;
     };
     nixpkgs.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+    # Held at 0ca9e9c: later revisions (32545a2, 2026-12-05) delete pkgs/wasi-sdk, which
+    # nix/package-set.nix imports for the wasi-sdk package. Move it when that recipe is rehomed.
     nix-zed-extensions = {
       url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
       flake = false;
@@ -95,7 +97,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
-      url = "github:Noelo-Lab/kuna/9ce03fa874c298db4dc284da1bed54c6b7348d8f";
+      url = "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2";
       flake = false;
     };
     slskd-mcp = {
@@ -133,6 +135,10 @@
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
     };
+    # Held at the 0.36.0-dev.14 release (b3c8852); 0.36.0-dev.16, dev.17 and the "maps" head are newer.
+    # pkgs/patchbay checks the built tool and modkit jars against the sha256 values of the dev.9 and
+    # dev.14 RELEASE-MANIFEST.json, so a source move is only valid together with the newer manifest's
+    # hashes, which only a full build can confirm. Move source and hashes in one reviewed change.
     patchbay-src = {
       url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
       flake = false;

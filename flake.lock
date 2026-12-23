@@ -453,17 +453,17 @@
     "kuna-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1794254460,
-        "narHash": "sha256-46E680ygMKyW/7T2kH67CDuJrECmqqSKyFSCj+iNLfs=",
+        "lastModified": 1797571349,
+        "narHash": "sha256-FNHJuf9D6dgfjK9vHksZI8a3p/CXhrrJNMQu/8ZozCI=",
         "owner": "Noelo-Lab",
         "repo": "kuna",
-        "rev": "9ce03fa874c298db4dc284da1bed54c6b7348d8f",
+        "rev": "0c40f261a2bded047370847429a86d0673647ba2",
         "type": "github"
       },
       "original": {
         "owner": "Noelo-Lab",
         "repo": "kuna",
-        "rev": "9ce03fa874c298db4dc284da1bed54c6b7348d8f",
+        "rev": "0c40f261a2bded047370847429a86d0673647ba2",
         "type": "github"
       }
     },
