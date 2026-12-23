@@ -61,7 +61,7 @@
       url = "github:oxalica/rust-overlay/cbb147b0c1ba528cf4cf888be59d4b236ed0c59f";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/411487f091cfa626ccebc035d99cb86131a1a4f7";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/8201e65e98280f6bc06cd0849a457b8f4867ca9d";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -76,7 +76,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=4fd597614774dd3b40e52959e637340f1ef52c3e";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=4880d085c8aa852c003690545ede5e258f488e4d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {

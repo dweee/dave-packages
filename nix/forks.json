@@ -33,7 +33,7 @@
   },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "4fd597614774dd3b40e52959e637340f1ef52c3e",
+    "revision": "4880d085c8aa852c003690545ede5e258f488e4d",
     "branch": "flakey",
     "packages": [
       "kopuz"
