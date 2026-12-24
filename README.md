@@ -17,18 +17,22 @@ and both Linux architectures; Intel Darwin is not exposed.
 
 ## Reverse engineering
 
-`kuna` supplies the standalone source-built CLI and agent skill. `rea` supplies
-plain REA 6.7.0 and its generated skill; `ghidra-kuna` supplies a separate Ghidra
-installation with Kuna's native core. `rea-kuna` combines these for stdio MCP
-use and supports both headless Ghidra and the direct Kuna provider.
+`kuna` supplies the standalone source-built CLI and agent skill. `zword` supplies
+the upstream agent-first engine, MCP server and skill for fast whole-image triage.
+`rea` supplies plain REA 7.2.0 and its generated skill; `ghidra-kuna` supplies a
+separate Ghidra 12.2 installation with Kuna's native core. `rea-kuna` combines
+these for stdio MCP use and supports both headless Ghidra and the direct Kuna
+provider.
 
 ```sh
-nix shell .#kuna .#rea-kuna
-nix build .#checks.x86_64-linux.kuna-ghidra-headless
+nix shell .#kuna .#zword .#rea-kuna
+nix build .#checks.x86_64-linux.kuna-ghidra-headless .#checks.x86_64-linux.rea-ghidra-headless
 ```
 
-Install `kuna` and `rea-kuna` for agent use; the wrapper retains Ghidra without
-changing an ordinary GUI command. See [the launcher notes](pkgs/rea-kuna/README.md)
+Install `kuna`, `zword` and `rea-kuna` for agent use; the wrapper retains Ghidra
+without changing an ordinary GUI command. zword MCP should use `--tools compact`
+with a dedicated store and import root. See [the zword notes](pkgs/zword/README.md)
+and [the launcher notes](pkgs/rea-kuna/README.md)
 for client registration, complete skill directories, environment overrides and
 backend limitations. Package installation does not edit client configuration.
 Raw REA's install check covers MCP initialization, tool discovery and native PTY
@@ -201,6 +205,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | waywall | - | yes | yes |
 | wheelwizard | yes | yes | yes |
 | yaas | - | yes | - |
+| zword | yes | yes | yes |
 
 ## Licenses
 
