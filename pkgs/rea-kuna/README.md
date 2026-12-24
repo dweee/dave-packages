@@ -16,15 +16,16 @@ surface. The optional `kuna` provider invokes the CLI directly. The composed
 launcher is validated with Kuna 1.1023 and REA 7.2.0. Mach-O symbols may retain
 a leading underscore.
 
-Explicit `GHIDRA_INSTALL_DIR`, `JAVA_HOME`, `REA_KUNA_COMMAND` and
-`REA_ANALYSIS_PROVIDER` settings override the defaults. The launcher aligns
-`NIX_GHIDRAHOME` with the selected Ghidra directory so an inherited stock module
-root cannot silently select another backend. REA 7.2 requires Ghidra 12.2 and
-JDK 25, so the composition uses the catalog's Ghidra 12.2 and JDK 25 directly.
-An inherited `JAVA_HOME` overrides the launcher default; point it at JDK 25 (or
-unset it) before starting REA. `nix build .#checks.x86_64-linux.rea-ghidra-headless`
-verifies the composed engine with the real Kuna decompiler and compiles/runs the
-recovered C.
+Explicit `GHIDRA_INSTALL_DIR`, `REA_KUNA_COMMAND` and `REA_ANALYSIS_PROVIDER`
+settings override the defaults. The launcher aligns `NIX_GHIDRAHOME` with the
+selected Ghidra directory so an inherited stock module root cannot silently
+select another backend. REA 7.2 requires Ghidra 12.2 and JDK 25, so the
+composition uses the catalog's Ghidra 12.2 and JDK 25 directly and pins
+`JAVA_HOME` to JDK 25; an inherited older `JAVA_HOME` (for example JDK 21) cannot
+break its Ghidra provider. Use plain `rea` directly with its explicit `JAVA_HOME`
+and `GHIDRA_INSTALL_DIR` when supplying another compatible JDK/Ghidra.
+`nix build .#checks.x86_64-linux.rea-ghidra-headless` verifies the composed
+engine with the real Kuna decompiler and compiles/runs the recovered C.
 
 Register the launcher's absolute `bin/rea` executable with `args: ["mcp"]` in a
 client's stdio MCP configuration. For package updates, point the client at a
