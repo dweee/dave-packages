@@ -23,7 +23,7 @@
   },
   "rekordbox-mcp": {
     "repository": "https://github.com/dweee/rekordbox-mcp",
-    "revision": "7e561d116c488b48cc79ada4abe12b41fd685a27",
+    "revision": "34bc1fb3679c27ecc5ccbefeb2991fa9b69bd2e9",
     "branch": "flakey",
     "packages": [
       "rekordbox-mcp"
@@ -33,7 +33,7 @@
   },
   "kopuz": {
     "repository": "https://github.com/dweee/kopuz",
-    "revision": "4fd597614774dd3b40e52959e637340f1ef52c3e",
+    "revision": "4880d085c8aa852c003690545ede5e258f488e4d",
     "branch": "flakey",
     "packages": [
       "kopuz"

@@ -49,7 +49,7 @@
     # Preserve the upstream runner toolchain for reproducible cache outputs.
     virby.url = "github:quinneden/virby-nix-darwin/a52216470a97ef5970939acf697a00ec61beb0c6";
     mcp-nixos = {
-      url = "github:utensils/mcp-nixos/12760b8e928839be51a807ec4f64de874bc4f83d";
+      url = "github:utensils/mcp-nixos/be787c9d96c60f021dd63f38068f3895e78263b9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Retain the packaging flake's Node/pnpm pin and fixed dependency hashes.
@@ -58,10 +58,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/89ad41d86bb5421d52198948dcbaf30279c071cc";
+      url = "github:oxalica/rust-overlay/1d4d0e1bdcafcbabe88c47b106d403765008b47e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/b229a5adb2ee91a649ef6e64f004ae5887d169f2";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/6ada463490b924b7d9dd622bb63aaa01699f2b4f";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -70,13 +70,13 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/1e39e1a21e2e6452cf797b305929956fce6b8779";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/37750c18142eba750d2aae05c279b0ca446c93a8";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/b5cf18e386c429d26c9e53d47b03da68cf2121a0";
+      url = "github:nix-darwin/nix-darwin/193967a6b7ee10901e53b71eb3a8570f7519bfed";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
-      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=4fd597614774dd3b40e52959e637340f1ef52c3e";
+      url = "git+https://github.com/dweee/kopuz.git?ref=tested&rev=4880d085c8aa852c003690545ede5e258f488e4d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
@@ -93,7 +93,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rekordbox-mcp = {
-      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=7e561d116c488b48cc79ada4abe12b41fd685a27";
+      url = "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested&rev=34bc1fb3679c27ecc5ccbefeb2991fa9b69bd2e9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
@@ -126,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/d44ba7142701100711ec2c9bb791409c404ea504";
+      url = "github:adriadam10/mkw-recomp/3f76bc45d7931bfb67bc45db0d92851d3f66f331";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
@@ -317,7 +317,7 @@
           kuna-ghidra-headless = (pkgsFor system).callPackage ./pkgs/ghidra-kuna/smoke-test.nix { };
           rea-ghidra-headless = (pkgsFor system).callPackage ./pkgs/ghidra-kuna/smoke-test.nix {
             ghidra-kuna = (pkgsFor system).rea-kuna.ghidra-kuna;
-            openjdk25 = (pkgsFor system).jdk21;
+            openjdk25 = (pkgsFor system).jdk25;
           };
         }
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? ladybird) {

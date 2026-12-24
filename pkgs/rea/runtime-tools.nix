@@ -51,14 +51,14 @@ let
   # REA requires the metadata bridge classes in this fat JAR, not the JADX CLI.
   # Matches upstream REA's android/JadxRelease.ts; the release asset is hashed.
   jadxMcpJar = fetchurl {
-    url = "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.7.1/jadx-headless-mcp-0.7.1-all.jar";
-    sha256 = "6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75";
+    url = "https://github.com/1013503897/jadx-headless-mcp/releases/download/v0.8.0/jadx-headless-mcp-0.8.0-all.jar";
+    sha256 = "4b9a01c23845c123c217840182d2b5f2c26a7ca20dec3d08810b310fc80a2372";
     meta = {
       license = lib.licenses.asl20;
       sourceProvenance = [ lib.sourceTypes.binaryBytecode ];
     };
   };
-  # REA 6.7 enforces these versions; nixpkgs has WABT 1.0.41 and
+  # REA 7.2 enforces these versions; nixpkgs has WABT 1.0.41 and
   # an incompatible sigrok-cli 0.8 development snapshot.
   wabtForRea = wabt.overrideAttrs (old: {
     version = "1.0.42";

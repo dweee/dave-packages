@@ -85,7 +85,8 @@
     "wiicompiled-setup",
     "wiicompiled-translator",
     "zed-nix-extension",
-    "zed-rust-toolchain"
+    "zed-rust-toolchain",
+    "zword"
   ],
   "x86_64-linux": [
     "atuin",
@@ -205,7 +206,8 @@
     "wiicompiled-setup-unwrapped",
     "wiicompiled-translator",
     "yaas",
-    "zed-nix-extension"
+    "zed-nix-extension",
+    "zword"
   ],
   "aarch64-linux": [
     "atuin",
@@ -254,8 +256,8 @@
     "mcp-nixos",
     "mermaid-filter",
     "mixxx",
-    "modcheck",
     "mkw-recomp",
+    "modcheck",
     "mopidy",
     "mopidy-bandcamp",
     "mopidy-iris",
@@ -297,6 +299,7 @@
     "wiicompiled-setup",
     "wiicompiled-setup-unwrapped",
     "wiicompiled-translator",
-    "zed-nix-extension"
+    "zed-nix-extension",
+    "zword"
   ]
 }
