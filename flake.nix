@@ -49,7 +49,7 @@
     # Preserve the upstream runner toolchain for reproducible cache outputs.
     virby.url = "github:quinneden/virby-nix-darwin/a52216470a97ef5970939acf697a00ec61beb0c6";
     mcp-nixos = {
-      url = "github:utensils/mcp-nixos/be787c9d96c60f021dd63f38068f3895e78263b9";
+      url = "github:utensils/mcp-nixos/ec266c046fb934da7bf6e4c02700dd38c228ce2b";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Retain the packaging flake's Node/pnpm pin and fixed dependency hashes.
@@ -58,10 +58,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/1d4d0e1bdcafcbabe88c47b106d403765008b47e";
+      url = "github:oxalica/rust-overlay/d4c16057e15ae2f8bb7111d065bdbb6cd50dfae3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/6ada463490b924b7d9dd622bb63aaa01699f2b4f";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/3be539d855de2865c9fab5d57228d6bd5d3d51f5";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -72,7 +72,7 @@
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/37750c18142eba750d2aae05c279b0ca446c93a8";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/193967a6b7ee10901e53b71eb3a8570f7519bfed";
+      url = "github:nix-darwin/nix-darwin/01dde221faa09bec1d8a34520c7dfba645eacb13";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
@@ -80,7 +80,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     paneru = {
-      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=cf2d06ccf8f118c083a1bb2c769d72b4a8a9638f";
+      url = "git+https://github.com/dweee/paneru.git?ref=tested&rev=d0cf27b65f247b9fd4d116cb18723ce70a28a0bf";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.nix-darwin.follows = "darwin";
     };
@@ -126,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/3f76bc45d7931bfb67bc45db0d92851d3f66f331";
+      url = "github:adriadam10/mkw-recomp/d5703ae4315fe189540b4a886c889d5b5bf954f0";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
