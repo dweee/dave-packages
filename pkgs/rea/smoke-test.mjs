@@ -10,7 +10,7 @@ const out = process.argv[2];
 const root = join(out, "lib/rea-agents");
 const env = { ...process.env, PATH: "/no-ambient-tools" };
 for (const command of ["bin/rea", "bin/rea-agents", "lib/rea-agents/scripts/rea.mjs"]) {
-  assert.equal(execFileSync(join(out, command), ["--version"], { env, encoding: "utf8" }).trim(), "6.7.0");
+  assert.equal(execFileSync(join(out, command), ["--version"], { env, encoding: "utf8" }).trim(), "7.2.0");
 }
 
 // REA enumerates processes before launching a provider. Exercise this separately

@@ -26,23 +26,23 @@ let
 in
 buildNpmPackage {
   pname = "rea";
-  version = "6.7.0";
+  version = "7.2.0";
 
   src = fetchFromGitHub {
     owner = "morluto";
     repo = "rea";
-    rev = "b0b485abff802b79d238dd24a9fa4abd0713d3ee";
-    hash = "sha256-g0efGaxoVA5+pYOFHYv1eK8hln9937qz7PbFgSird5s=";
+    rev = "b945c9c83362fc49e12082378d09f77b2a386544";
+    hash = "sha256-nwvTyF9j/Hpo4H+F8xwiWxJoEsqwXTzWeMs17fr4VmU=";
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-/0IpFMbYquALq8kkrQMAZH9jWz61BPrJdvbtG/waG54=";
+  npmDepsHash = "sha256-8W6Gj8JDrbfjJqVOdyD92f45/JFZ9bVh39nibG7YOKI=";
   patches = [ ./nixos-host.patch ];
   postPatch = ''
     # Frida's install script downloads a native runtime outside the npm lock.
     # Keep this package reproducible; active Frida instrumentation is optional.
     substituteInPlace package.json package-lock.json \
-      --replace-fail '"frida": "17.23.2"' ' '
+      --replace-fail '"frida": "17.31.1"' ' '
   '';
 
   nativeBuildInputs = [
