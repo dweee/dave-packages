@@ -46,9 +46,9 @@ skills normally.
   This repository's nixpkgs provides Ghidra 12.2 and JDK 25. Set
   `GHIDRA_INSTALL_DIR` to its installation root, `JAVA_HOME` to the JDK, and
   optionally `REA_ANALYSIS_PROVIDER=ghidra` in the MCP environment. REA may also
-  discover Ghidra through a launcher on PATH. An inherited `JAVA_HOME` pointing
-  at an older JDK takes precedence over the `rea-kuna` default and fails the
-  Ghidra Java check; unset it or point it at JDK 25.
+  discover Ghidra through a launcher on PATH. The composed `rea-kuna` launcher
+  pins `JAVA_HOME` to JDK 25; callers invoking plain `rea` directly must point
+  `JAVA_HOME` at JDK 25 or unset an inherited older value.
 - The NixOS patch admits `ID=nixos` for host diagnostics. It does not enable
   upstream's deb/rpm/pacman Hopper installer. Hopper and IDA remain separately
   licensed, externally supplied software.
@@ -96,7 +96,8 @@ server lists 288 MCP tools, and the generated skill contains all ten
 workflow/reference files. `rea-ghidra-headless` passes with Ghidra 12.2, JDK 25
 and the pinned Kuna headless backend, and `rea doctor --provider ghidra` reports
 the NixOS host, Node 24.22.3, Ghidra 12.2 and its native decompiler and JDK 25 as
-healthy when `JAVA_HOME` is not inherited from another JDK. aarch64-darwin and
+healthy through the `rea-kuna` launcher even with an inherited JDK 21 `JAVA_HOME`
+in the caller environment. aarch64-darwin and
 aarch64-linux have not been rebuilt for this update; Darwin keeps the binary Node
 interpreter wrapper because macOS rejects a script as another script's shebang
 interpreter. Other declared host architectures have not been built here.
