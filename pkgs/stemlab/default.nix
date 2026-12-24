@@ -15,29 +15,24 @@
   # a binary cache can be held here while the GUI follows the caller's nixpkgs:
   # compiling that torch takes hours, and Hydra does not always finish it.
   backendPython3 ? python3,
+  # The GPUs to keep ROCm kernels for. Every other GPU's are left out.
+  gpuTargets ? ["gfx1102"],
 }:
 assert lib.assertMsg (rocmSupport -> stdenv.hostPlatform.isLinux) "stemlab: rocmSupport needs Linux";
 let
   # Every supported preset runs in torch alone, so onnxruntime stays the CPU one.
-  # Taking nixpkgs' own torchWithRocm keeps torch and ROCm on their cached builds.
-  backendPython =
-    if rocmSupport
-    then
-      backendPython3.override {
-        packageOverrides = _: _: {torch = backendPython3.pkgs.torchWithRocm;};
-      }
-    else backendPython3;
-  backend = (callPackage ./audio-separator.nix {python3 = backendPython;}).overridePythonAttrs (old:
+  # nixpkgs' own torchWithRocm keeps torch and ROCm on their cached builds.
+  backend = (callPackage ./audio-separator.nix ({python3 = backendPython3;}
+    // lib.optionalAttrs rocmSupport {
+      inherit gpuTargets;
+      fullTorch = backendPython3.pkgs.torchWithRocm;
+    })).overridePythonAttrs (old:
     lib.optionalAttrs rocmSupport {
       # MIOpen's default search compiles and times many kernels for every new layer
       # shape. That made the Fast preset over seven times slower on an RX 7700S.
       makeWrapperArgs = old.makeWrapperArgs ++ ["--set-default" "MIOPEN_FIND_MODE" "FAST"];
-      # A CPU torch would import and separate just as well, only far more slowly.
-      postInstall = ''
-        python -c 'import torch; assert torch.version.hip, "torch was built without ROCm"'
-      '';
     });
-  guiPython = python3.withPackages (py: [py.pyside6]);
+  guiPython = python3.withPackages (py: [(py.callPackage ./pyside-runtime.nix {})]);
 in
   stdenv.mkDerivation {
     pname = "stemlab";
@@ -121,7 +116,7 @@ in
       '';
     passthru = {
       inherit backend guiPython;
-      inherit (backendPython.pkgs) torch;
+      inherit (backend) torch;
     };
     meta = {
       description = "Local music stem separation with a producer queue and WAV preview";

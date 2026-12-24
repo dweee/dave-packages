@@ -45,7 +45,12 @@ cache.nixos.org when Hydra has finished that build for the chosen nixpkgs
 revision. Hydra does not always finish it, and compiling it takes hours; check with
 `nix build --no-link --max-jobs 0 <nixpkgs>#python3Packages.torchWithRocm`. The
 build fails if the backend's torch has no ROCm support, and `stemlab.torch` is
-exposed for further checks. The ROCm closure is about 19 GiB, the CPU one 5 GiB.
+exposed for further checks.
+
+Only kernels for `gpuTargets` are kept, by default `["gfx1102"]` (RX 7600 and
+7700S). Set it for any other GPU. Building needs the full torch and ROCm, about
+17 GiB, in the store; the result does not refer to them, so garbage collection
+removes them.
 
 Measured on 2026-12-23 with an RX 7700S (8 GB, gfx1102, no
 `HSA_OVERRIDE_GFX_VERSION`), a 90 s stereo file and other programs using the
@@ -61,6 +66,29 @@ There is no fallback when VRAM runs out: the job exits with status 1 and
 `CUDA out of memory`, and writes no stems. Fast ran out on the 90 s file with
 about 3.3 GiB free. Free some VRAM, or start StemLab with
 `HIP_VISIBLE_DEVICES=-1` to use the CPU.
+
+## Size
+
+| | Closure | Before |
+| --- | --- | --- |
+| CPU, x86_64-linux | 3.1 GiB | 5.0 GiB |
+| ROCm, x86_64-linux | 5.3 GiB | 19.1 GiB |
+| aarch64-darwin | 3.6 GiB | 4.3 GiB |
+
+`torch-runtime.nix` and `pyside-runtime.nix` repackage nixpkgs' finished builds
+without what StemLab never uses, so nothing large is compiled:
+
+- **torch:** Triton with its own LLVM, NetworkX, the C++ headers and CMake files, and
+  the references to GCC (on macOS, to the SDK). `torch.compile` and building torch
+  extensions do not work with this torch. audio-separator only compiles models when
+  given `--use_torch_compile`, which StemLab does not do.
+- **PySide6:** every module except QtCore, QtGui, QtMultimedia, QtNetwork and
+  QtWidgets, and with them Qt WebEngine and Qt 3D.
+- **ROCm:** kernels and tuning databases for other GPUs, rocFFT's kernel cache (it has
+  nothing for gfx1102), static libraries, and the compiler. MIOpen and rocFFT still
+  compile kernels on first use, in-process, so the C and C++ headers stay.
+
+`disallowedReferences` fails the build if any of these come back.
 
 ## Models and presets
 
