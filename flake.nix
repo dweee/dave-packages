@@ -49,7 +49,7 @@
     # Preserve the upstream runner toolchain for reproducible cache outputs.
     virby.url = "github:quinneden/virby-nix-darwin/a52216470a97ef5970939acf697a00ec61beb0c6";
     mcp-nixos = {
-      url = "github:utensils/mcp-nixos/12760b8e928839be51a807ec4f64de874bc4f83d";
+      url = "github:utensils/mcp-nixos/be787c9d96c60f021dd63f38068f3895e78263b9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Retain the packaging flake's Node/pnpm pin and fixed dependency hashes.
@@ -58,10 +58,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/cbb147b0c1ba528cf4cf888be59d4b236ed0c59f";
+      url = "github:oxalica/rust-overlay/1d4d0e1bdcafcbabe88c47b106d403765008b47e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/e05e87f11b2c8133c380ef77eb3827d9e566cc22";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/6ada463490b924b7d9dd622bb63aaa01699f2b4f";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -72,7 +72,7 @@
     };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/37750c18142eba750d2aae05c279b0ca446c93a8";
     darwin = {
-      url = "github:nix-darwin/nix-darwin/b5cf18e386c429d26c9e53d47b03da68cf2121a0";
+      url = "github:nix-darwin/nix-darwin/193967a6b7ee10901e53b71eb3a8570f7519bfed";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kopuz = {
@@ -126,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/f2789d61f00ec2027caf1dab62d76b7c084173da";
+      url = "github:adriadam10/mkw-recomp/3f76bc45d7931bfb67bc45db0d92851d3f66f331";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
@@ -317,7 +317,7 @@
           kuna-ghidra-headless = (pkgsFor system).callPackage ./pkgs/ghidra-kuna/smoke-test.nix { };
           rea-ghidra-headless = (pkgsFor system).callPackage ./pkgs/ghidra-kuna/smoke-test.nix {
             ghidra-kuna = (pkgsFor system).rea-kuna.ghidra-kuna;
-            openjdk25 = (pkgsFor system).jdk21;
+            openjdk25 = (pkgsFor system).jdk25;
           };
         }
         // nixpkgs.lib.optionalAttrs (self.packages.${system} ? ladybird) {

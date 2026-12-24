@@ -319,6 +319,7 @@ let
     rea = final.callPackage ../pkgs/rea { };
     ghidra-kuna = final.callPackage ../pkgs/ghidra-kuna { };
     rea-kuna = final.callPackage ../pkgs/rea-kuna { };
+    zword = final.callPackage ../pkgs/zword { };
     gdb-mcp = final.callPackage ../pkgs/gdb-mcp { src = inputs.gdb-mcp; };
     # Omamobile on NixOS (pkgs/omamobile/README.md).
     omamobile-shell = final.callPackage ../pkgs/omamobile/shell.nix { };

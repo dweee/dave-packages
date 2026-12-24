@@ -1,9 +1,10 @@
 # REA for Nix
 
-This expression builds [morluto/rea](https://github.com/morluto/rea) 6.7.0 from
-revision `b0b485abff802b79d238dd24a9fa4abd0713d3ee`, including its TypeScript
+This expression builds [morluto/rea](https://github.com/morluto/rea) 7.2.0 from
+revision `b945c9c83362fc49e12082378d09f77b2a386544`, including its TypeScript
 runtime and matching generated agent skill. It uses this repository's nixpkgs
-Node.js 24 and a fixed npm dependency closure.
+Node.js 24.22.3 (upstream requires 24.22.1 or newer) and a fixed npm dependency
+closure.
 
 Use the package through the repository overlay or `pkgs.callPackage ./pkgs/rea {}`.
 It supports NixOS and nix-darwin as an ordinary user package; no system service is
@@ -40,12 +41,14 @@ skills normally.
 ## Backends and limits
 
 - Static JavaScript/Electron analysis needs no proprietary analysis engine.
-- Native decompilation requires a separate engine. Upstream accepts Ghidra
-  12.1.x and its matching host-native decompiler, with a full JDK 21 or newer.
-  This repository's nixpkgs currently provides Ghidra 12.1.4. Set
+- Native decompilation requires a separate engine. Upstream requires Ghidra
+  12.2 with its matching host-native decompiler and a full JDK 25 or newer.
+  This repository's nixpkgs provides Ghidra 12.2 and JDK 25. Set
   `GHIDRA_INSTALL_DIR` to its installation root, `JAVA_HOME` to the JDK, and
   optionally `REA_ANALYSIS_PROVIDER=ghidra` in the MCP environment. REA may also
-  discover Ghidra through a launcher on PATH.
+  discover Ghidra through a launcher on PATH. The composed `rea-kuna` launcher
+  pins `JAVA_HOME` to JDK 25; callers invoking plain `rea` directly must point
+  `JAVA_HOME` at JDK 25 or unset an inherited older value.
 - The NixOS patch admits `ID=nixos` for host diagnostics. It does not enable
   upstream's deb/rpm/pacman Hopper installer. Hopper and IDA remain separately
   licensed, externally supplied software.
@@ -54,7 +57,7 @@ skills normally.
 - Optional Frida is excluded because its npm installer downloads an additional
   native runtime outside the dependency lock. Frida instrumentation is unavailable
   in this build. Other native npm helpers are patched for the Nix runtime.
-- The package supplies the caller tools for Android (jadx-headless-mcp 0.7.1
+- The package supplies the caller tools for Android (jadx-headless-mcp 0.8.0
   JAR, full JDK 21 and ADB), ILSpy, GNU objdump, Rizin and WABT 1.0.42.
   Apktool is included on Linux x64 and Apple Silicon, where nixpkgs supplies
   its aapt dependency.
@@ -88,13 +91,13 @@ compiler module, real Android class search and method decompilation against
 upstream's hashed Appium ApiDemos APK, Apktool and Linux packet client discovery,
 with no ambient PATH tools. The APK is inspected statically and never run.
 
-Validated on x86_64 NixOS and aarch64-darwin: source build and install checks pass, the server lists
-207 MCP tools, and the generated skill contains all seven workflow/reference
-files. A static JavaScript fixture recovered its exported function with hashed
-Evidence. A separate Ghidra 12.1.4/JDK 21 run analyzed the local coreutils ELF and
-returned 34 segments, 2,987 procedures and 6,899 strings. On arm64 macOS, the
-headless Kuna integration recovered C that compiled and passed execution checks;
-the REA CLI also returned the Kuna version marker and the expected function body.
-Darwin uses a binary Node interpreter wrapper because macOS rejects a script as
-another script's shebang interpreter. Other declared host architectures have not
-been built here.
+Validated on x86_64 NixOS for 7.2.0: source build and install checks pass, the
+server lists 288 MCP tools, and the generated skill contains all ten
+workflow/reference files. `rea-ghidra-headless` passes with Ghidra 12.2, JDK 25
+and the pinned Kuna headless backend, and `rea doctor --provider ghidra` reports
+the NixOS host, Node 24.22.3, Ghidra 12.2 and its native decompiler and JDK 25 as
+healthy through the `rea-kuna` launcher even with an inherited JDK 21 `JAVA_HOME`
+in the caller environment. aarch64-darwin and
+aarch64-linux have not been rebuilt for this update; Darwin keeps the binary Node
+interpreter wrapper because macOS rejects a script as another script's shebang
+interpreter. Other declared host architectures have not been built here.

@@ -364,6 +364,10 @@
       {
         "attribute": "packages.aarch64-darwin.horizon-unstable",
         "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-darwin.zword",
+        "visibility": "public"
       }
     ],
     "x86_64-linux": [
@@ -862,6 +866,10 @@
       {
         "attribute": "packages.x86_64-linux.ladybird",
         "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.zword",
+        "visibility": "public"
       }
     ],
     "aarch64-linux": [
@@ -1239,6 +1247,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.jellarr",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.zword",
         "visibility": "public"
       }
     ]
