@@ -1,0 +1,600 @@
+diff --git a/CONFIGURATION.md b/CONFIGURATION.md
+index 833162f..77a1c1e 100644
+--- a/CONFIGURATION.md
++++ b/CONFIGURATION.md
+@@ -182,6 +182,7 @@ Assign a default value for each user-modifiable setting by passing environment v
+ | `USE_HLS`                           | `["on", "off"]`                                                                                                                                                                                                                 | `off`         |
+ | `HIDE_HLS_NOTIFICATION`             | `["on", "off"]`                                                                                                                                                                                                                 | `off`         |
+ | `AUTOPLAY_VIDEOS`                   | `["on", "off"]`                                                                                                                                                                                                                 | `off`         |
++| `FEEDS`                             | Named multireddits under MAIN FEEDS: `name:sub+sub;name2:sub+sub`                                                                                                                                                                | _(none)_      |
+ | `SUBSCRIPTIONS`                     | `+`-delimited list of subreddits (`sub1+sub2+sub3+...`)                                                                                                                                                                         | _(none)_      |
+ | `HIDE_AWARDS`                       | `["on", "off"]`                                                                                                                                                                                                                 | `off`         |
+ | `DISABLE_VISIT_REDDIT_CONFIRMATION` | `["on", "off"]`                                                                                                                                                                                                                 | `off`         |
+diff --git a/src/config.rs b/src/config.rs
+index ff8ee43..b775def 100644
+--- a/src/config.rs
++++ b/src/config.rs
+@@ -80,6 +80,10 @@ pub struct Config {
+ 	#[serde(alias = "LIBREDDIT_DEFAULT_SUBSCRIPTIONS")]
+ 	pub(crate) default_subscriptions: Option<String>,
+ 
++	/// Named MAIN FEEDS: `name:sub+sub;name2:sub+sub`
++	#[serde(rename = "REDLIB_DEFAULT_FEEDS")]
++	pub(crate) default_feeds: Option<String>,
++
+ 	#[serde(rename = "REDLIB_DEFAULT_FILTERS")]
+ 	#[serde(alias = "LIBREDDIT_DEFAULT_FILTERS")]
+ 	pub(crate) default_filters: Option<String>,
+@@ -295,6 +299,7 @@ impl Config {
+ 			default_hide_sidebar_and_summary: parse("REDLIB_DEFAULT_HIDE_SIDEBAR_AND_SUMMARY"),
+ 			default_hide_score: parse("REDLIB_DEFAULT_HIDE_SCORE"),
+ 			default_subscriptions: parse("REDLIB_DEFAULT_SUBSCRIPTIONS"),
++			default_feeds: parse("REDLIB_DEFAULT_FEEDS"),
+ 			default_filters: parse("REDLIB_DEFAULT_FILTERS"),
+ 			default_disable_visit_reddit_confirmation: parse("REDLIB_DEFAULT_DISABLE_VISIT_REDDIT_CONFIRMATION"),
+ 			banner: parse("REDLIB_BANNER"),
+@@ -387,6 +392,7 @@ fn get_setting_from_config(name: &str, config: &Config) -> Option<String> {
+ 		"REDLIB_DEFAULT_HIDE_SIDEBAR_AND_SUMMARY" => config.default_hide_sidebar_and_summary.clone(),
+ 		"REDLIB_DEFAULT_HIDE_SCORE" => config.default_hide_score.clone(),
+ 		"REDLIB_DEFAULT_SUBSCRIPTIONS" => config.default_subscriptions.clone(),
++		"REDLIB_DEFAULT_FEEDS" => config.default_feeds.clone(),
+ 		"REDLIB_DEFAULT_FILTERS" => config.default_filters.clone(),
+ 		"REDLIB_DEFAULT_DISABLE_VISIT_REDDIT_CONFIRMATION" => config.default_disable_visit_reddit_confirmation.clone(),
+ 		"REDLIB_BANNER" => config.banner.clone(),
+diff --git a/src/feeds.rs b/src/feeds.rs
+new file mode 100644
+index 0000000..60c96d2
+--- /dev/null
++++ b/src/feeds.rs
+@@ -0,0 +1,319 @@
++//! Named MAIN FEEDS: instance defaults + cookie-backed user feeds.
++//!
++//! Encoding:
++//! - Instance / urlencoded: `name:sub+sub;name2:sub+sub` (`;` between feeds)
++//! - Cookie value: `name:sub+sub|name2:sub+sub` (`|` between feeds; split across feedsN cookies)
++
++use crate::body::Body;
++use crate::server::{RequestExt, ResponseExt};
++use crate::utils::{redirect, Preferences};
++use cookie::Cookie;
++use hyper::{Request, Response};
++use revision::revisioned;
++use serde::{Deserialize, Serialize};
++use std::collections::HashMap;
++use time::{Duration, OffsetDateTime};
++
++/// A named multi-reddit shown under MAIN FEEDS.
++#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
++#[revisioned(revision = 1)]
++pub struct NamedFeed {
++	#[revision(start = 1)]
++	pub name: String,
++	#[revision(start = 1)]
++	pub subs: Vec<String>,
++}
++
++impl NamedFeed {
++	pub fn multi_path(&self) -> String {
++		self.subs.join("+")
++	}
++
++	pub fn is_valid(&self) -> bool {
++		!self.name.is_empty() && !self.subs.is_empty()
++	}
++}
++
++/// Sanitize feed names to `[A-Za-z0-9_-]{1,32}`.
++pub fn sanitize_feed_name(raw: &str) -> Option<String> {
++	let name: String = raw
++		.chars()
++		.filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
++		.take(32)
++		.collect();
++	if name.is_empty() {
++		None
++	} else {
++		Some(name)
++	}
++}
++
++fn sanitize_sub(raw: &str) -> Option<String> {
++	let sub: String = raw
++		.trim()
++		.trim_start_matches("r/")
++		.trim_start_matches("/r/")
++		.chars()
++		.filter(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-')
++		.take(64)
++		.collect();
++	if sub.is_empty() {
++		None
++	} else {
++		Some(sub)
++	}
++}
++
++fn parse_subs(raw: &str) -> Vec<String> {
++	raw
++		.split('+')
++		.filter_map(sanitize_sub)
++		.collect()
++}
++
++/// Parse instance/`urlencoded` format: `name:subs;name:subs`
++pub fn parse_feeds_semicolon(raw: &str) -> Vec<NamedFeed> {
++	if raw.is_empty() {
++		return Vec::new();
++	}
++	raw
++		.split(';')
++		.filter_map(|part| {
++			let (name, subs) = part.split_once(':')?;
++			let name = sanitize_feed_name(name)?;
++			let subs = parse_subs(subs);
++			let feed = NamedFeed { name, subs };
++			feed.is_valid().then_some(feed)
++		})
++		.collect()
++}
++
++/// Parse cookie format: `name:subs|name:subs`
++pub fn parse_feeds_pipe(raw: &str) -> Vec<NamedFeed> {
++	if raw.is_empty() {
++		return Vec::new();
++	}
++	raw
++		.split('|')
++		.filter_map(|part| {
++			let (name, subs) = part.split_once(':')?;
++			let name = sanitize_feed_name(name)?;
++			let subs = parse_subs(subs);
++			let feed = NamedFeed { name, subs };
++			feed.is_valid().then_some(feed)
++		})
++		.collect()
++}
++
++/// Encode feeds for cookies (`|` separator).
++pub fn encode_feeds_pipe(feeds: &[NamedFeed]) -> String {
++	feeds
++		.iter()
++		.filter(|f| f.is_valid())
++		.map(|f| format!("{}:{}", f.name, f.multi_path()))
++		.collect::<Vec<_>>()
++		.join("|")
++}
++
++/// Encode feeds for urlencoded restore / instance docs (`;` separator).
++pub fn encode_feeds_semicolon(feeds: &[NamedFeed]) -> String {
++	feeds
++		.iter()
++		.filter(|f| f.is_valid())
++		.map(|f| format!("{}:{}", f.name, f.multi_path()))
++		.collect::<Vec<_>>()
++		.join(";")
++}
++
++/// Read concatenated `feeds` / `feedsN` cookies, or `REDLIB_DEFAULT_FEEDS` when unset.
++pub fn feeds_setting(req: &Request<Body>) -> String {
++	if req.cookie("feeds").is_some() {
++		let mut feeds = String::new();
++		if let Some(c) = req.cookie("feeds") {
++			feeds.push_str(c.value());
++		}
++		let mut n = 1;
++		while let Some(c) = req.cookie(&format!("feeds{n}")) {
++			// Chunks are split between feeds and carry no separator of their own.
++			feeds.push('|');
++			feeds.push_str(c.value());
++			n += 1;
++		}
++		feeds
++	} else {
++		crate::config::get_setting("REDLIB_DEFAULT_FEEDS").unwrap_or_default()
++	}
++}
++
++pub fn feeds_from_request(req: &Request<Body>) -> Vec<NamedFeed> {
++	let raw = feeds_setting(req);
++	// Cookie uses `|`; instance default / restore uses `;`. Accept either.
++	if raw.contains('|') {
++		parse_feeds_pipe(&raw)
++	} else {
++		parse_feeds_semicolon(&raw)
++	}
++}
++
++fn clear_feeds_cookies(response: &mut Response<Body>) {
++	response.remove_cookie("feeds".to_string());
++	for i in 1..16 {
++		response.remove_cookie(format!("feeds{i}"));
++	}
++}
++
++/// Write (or clear) feeds cookies on a response.
++pub fn set_feeds_cookies(response: &mut Response<Body>, feeds: &[NamedFeed]) {
++	clear_feeds_cookies(response);
++	let pieces: Vec<String> = feeds
++		.iter()
++		.filter(|f| f.is_valid())
++		.map(|f| format!("{}:{}", f.name, f.multi_path()))
++		.collect();
++	if pieces.is_empty() {
++		return;
++	}
++	// Split on feed boundaries so we stay under the ~4KB cookie cap.
++	let mut chunks: Vec<String> = Vec::new();
++	let mut current = String::new();
++	for piece in pieces {
++		let add_len = if current.is_empty() { piece.len() } else { piece.len() + 1 };
++		if !current.is_empty() && current.len() + add_len > 4000 {
++			chunks.push(std::mem::take(&mut current));
++			current = piece;
++		} else {
++			if !current.is_empty() {
++				current.push('|');
++			}
++			current.push_str(&piece);
++		}
++	}
++	if !current.is_empty() {
++		chunks.push(current);
++	}
++
++	for (i, list) in chunks.into_iter().enumerate() {
++		let name = if i == 0 {
++			"feeds".to_string()
++		} else {
++			format!("feeds{i}")
++		};
++		response.insert_cookie(
++			Cookie::build((name, list))
++				.path("/")
++				.http_only(true)
++				.expires(OffsetDateTime::now_utc() + Duration::weeks(52))
++				.into(),
++		);
++	}
++}
++
++/// Apply feeds from a restore query (`feeds=name:a+b;name2:c`). Without
++/// `feeds`, only a full restore (`remove_cookies`) clears the saved ones.
++pub fn restore_feeds_from_form(
++	response: &mut Response<Body>,
++	form: &HashMap<std::borrow::Cow<'_, str>, std::borrow::Cow<'_, str>>,
++	remove_cookies: bool,
++) {
++	if let Some(raw) = form.get("feeds") {
++		let feeds = parse_feeds_semicolon(raw);
++		set_feeds_cookies(response, &feeds);
++	} else if remove_cookies {
++		clear_feeds_cookies(response);
++	}
++}
++
++fn redirect_after(req: &Request<Body>, fallback: &str) -> String {
++	let query = req.uri().query().unwrap_or_default().as_bytes();
++	let form: HashMap<_, _> = url::form_urlencoded::parse(query).collect();
++	match form.get("redirect") {
++		Some(value) => {
++			let value = value.replace("%26", "&").replace("%23", "#");
++			if value.starts_with('/') {
++				value
++			} else {
++				format!("/{value}")
++			}
++		}
++		None => fallback.to_string(),
++	}
++}
++
++/// The largest form a client may post, read into memory as a whole.
++const MAX_FORM_BYTES: usize = 64 * 1024;
++
++async fn form_map(req: Request<Body>) -> Result<(Request<Body>, HashMap<String, String>), String> {
++	let (parts, body) = req.into_parts();
++	let bytes = body.collect_bytes_up_to(MAX_FORM_BYTES).await.map_err(|e| e.to_string())?;
++	let form: HashMap<String, String> = url::form_urlencoded::parse(&bytes)
++		.map(|(k, v)| (k.into_owned(), v.into_owned()))
++		.collect();
++	let req = Request::from_parts(parts, Body::empty());
++	Ok((req, form))
++}
++
++/// POST /feeds/create  form: name, subs (plus-delimited)
++pub async fn create(req: Request<Body>) -> Result<Response<Body>, String> {
++	let (req, form) = form_map(req).await?;
++	let name = form.get("name").and_then(|n| sanitize_feed_name(n)).ok_or_else(|| "Invalid feed name".to_string())?;
++	let subs = form.get("subs").map(|s| parse_subs(s)).unwrap_or_default();
++	if subs.is_empty() {
++		return Err("Feed needs at least one subreddit".to_string());
++	}
++
++	let mut feeds = feeds_from_request(&req);
++	feeds.retain(|f| f.name != name);
++	feeds.push(NamedFeed { name, subs });
++
++	let path = redirect_after(&req, "/settings");
++	let mut response = redirect(&path);
++	set_feeds_cookies(&mut response, &feeds);
++	Ok(response)
++}
++
++/// POST /feeds/:name/delete
++pub async fn delete(req: Request<Body>) -> Result<Response<Body>, String> {
++	let raw_name = req.param("name").ok_or_else(|| "Missing feed name".to_string())?;
++	let name = sanitize_feed_name(&raw_name).ok_or_else(|| "Invalid feed name".to_string())?;
++	let mut feeds = Preferences::new(&req).feeds;
++	feeds.retain(|f| f.name != name);
++
++	let path = redirect_after(&req, "/settings");
++	let mut response = redirect(&path);
++	set_feeds_cookies(&mut response, &feeds);
++	Ok(response)
++}
++
++/// POST /feeds/save  form: name, subs (current multi) — upsert named feed from a multireddit view
++pub async fn save(req: Request<Body>) -> Result<Response<Body>, String> {
++	create(req).await
++}
++
++#[cfg(test)]
++mod tests {
++	use super::*;
++
++	#[test]
++	fn roundtrip_semicolon() {
++		let raw = "work:sysadmin+365;fun:drumkits+pcmusic";
++		let feeds = parse_feeds_semicolon(raw);
++		assert_eq!(feeds.len(), 2);
++		assert_eq!(feeds[0].name, "work");
++		assert_eq!(feeds[0].subs, vec!["sysadmin", "365"]);
++		assert_eq!(feeds[1].name, "fun");
++		assert_eq!(encode_feeds_semicolon(&feeds), raw);
++	}
++
++	#[test]
++	fn roundtrip_pipe() {
++		let raw = "work:sysadmin+365|fun:drumkits+pcmusic";
++		let feeds = parse_feeds_pipe(raw);
++		assert_eq!(encode_feeds_pipe(&feeds), raw);
++	}
++
++	#[test]
++	fn sanitize_rejects_empty() {
++		assert!(sanitize_feed_name("!!!").is_none());
++		assert_eq!(sanitize_feed_name("Fun_Feed-1").as_deref(), Some("Fun_Feed-1"));
++	}
++}
+diff --git a/src/instance_info.rs b/src/instance_info.rs
+index 393754e..122537f 100644
+--- a/src/instance_info.rs
++++ b/src/instance_info.rs
+@@ -170,6 +170,7 @@ impl InstanceInfo {
+ 				["Use HLS", &effective(&self.config.default_use_hls, "off")],
+ 				["Hide HLS notification", &effective(&self.config.default_hide_hls_notification, "off")],
+ 				["Subscriptions", &effective(&self.config.default_subscriptions, "none")],
++				["Named feeds", &effective(&self.config.default_feeds, "none")],
+ 				["Filters", &effective(&self.config.default_filters, "none")],
+ 				["r/Popular region", &effective(&self.config.default_geo_filter, "GLOBAL")],
+ 				["Clean URLs", &effective(&self.config.default_clean_urls, "off")],
+diff --git a/src/lib.rs b/src/lib.rs
+index e9062fb..416768a 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -4,6 +4,7 @@ pub mod client;
+ pub mod config;
+ pub mod duplicates;
+ pub mod errors;
++pub mod feeds;
+ pub mod instance_info;
+ pub mod oauth;
+ pub mod oauth_resources;
+diff --git a/src/main.rs b/src/main.rs
+index ffdb5e2..24b4bfb 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -401,6 +401,11 @@ async fn main() {
+ 	app.at("/settings/encoded-restore").post(|r| settings::encoded_restore(r).boxed());
+ 	app.at("/settings/update").get(|r| settings::update(r).boxed());
+ 
++	// Named MAIN FEEDS
++	app.at("/feeds/create").post(|r| redlib::feeds::create(r).boxed());
++	app.at("/feeds/save").post(|r| redlib::feeds::save(r).boxed());
++	app.at("/feeds/:name/delete").post(|r| redlib::feeds::delete(r).boxed());
++
+ 	// RSS Subscriptions. Feeds are built from the JSON API, not Reddit's own feeds.
+ 	// A trailing slash before the extension (`/r/rust/top/.rss`) is normalized away by the server.
+ 	app.at("/.rss").get(|r| subreddit::rss(r).boxed());
+diff --git a/src/settings.rs b/src/settings.rs
+index 547b9d5..7f8c100 100644
+--- a/src/settings.rs
++++ b/src/settings.rs
+@@ -423,6 +423,7 @@ fn set_cookies_method(req: Request<Body>, remove_cookies: bool) -> Response<Body
+ 	// Get subscriptions/filters to restore from query string
+ 	let subscriptions = form.get("subscriptions");
+ 	let filters = form.get("filters");
++	crate::feeds::restore_feeds_from_form(&mut response, &form, remove_cookies);
+ 
+ 	// We can't search through the cookies directly like in subreddit.rs, so instead we have to make a string out of the request's headers to search through
+ 	let cookies_string = parts
+diff --git a/src/utils.rs b/src/utils.rs
+index 0e4cda8..2090376 100644
+--- a/src/utils.rs
++++ b/src/utils.rs
+@@ -14,6 +14,7 @@ use hyper::{Request, Response};
+ use libflate::deflate::{Decoder, Encoder};
+ use log::error;
+ use regex::Regex;
++use crate::feeds::{self, NamedFeed};
+ use revision::{revisioned, Error};
+ use rss::{Channel, Enclosure, Guid, Item};
+ use rust_embed::RustEmbed;
+@@ -788,12 +789,13 @@ impl LegacyPreferences {
+ 			light_theme: String::new(),
+ 			dark_theme: String::new(),
+ 			share_link: String::new(),
++			feeds: Vec::new(),
+ 		})
+ 	}
+ }
+ 
+ #[derive(Default, Clone, Serialize, Deserialize, Debug, PartialEq, Eq)]
+-#[revisioned(revision = 5)]
++#[revisioned(revision = 6)]
+ pub struct Preferences {
+ 	#[revision(start = 1)]
+ 	#[serde(skip_serializing, skip_deserializing)]
+@@ -861,6 +863,24 @@ pub struct Preferences {
+ 	/// Base address shared links point at; empty = instance default.
+ 	#[revision(start = 5, default_fn = "default_instance_setting")]
+ 	pub share_link: String,
++	/// Named MAIN FEEDS (`name:sub+sub;…` in urlencoded / instance default).
++	#[revision(start = 6, default_fn = "default_feeds")]
++	#[serde(default, serialize_with = "serialize_feeds", deserialize_with = "deserialize_feeds")]
++	pub feeds: Vec<NamedFeed>,
++}
++
++fn serialize_feeds<S>(feeds: &[NamedFeed], serializer: S) -> Result<S::Ok, S::Error>
++where
++	S: Serializer,
++{
++	serializer.serialize_str(&feeds::encode_feeds_semicolon(feeds))
++}
++
++fn deserialize_feeds<'de, D>(deserializer: D) -> Result<Vec<NamedFeed>, D::Error>
++where
++	D: Deserializer<'de>,
++{
++	Ok(feeds::parse_feeds_semicolon(&String::deserialize(deserializer)?))
+ }
+ 
+ fn serialize_vec_with_plus<S>(vec: &[String], serializer: S) -> Result<S::Ok, S::Error>
+@@ -928,6 +948,7 @@ impl Preferences {
+ 			dark_theme: setting(req, "dark_theme"),
+ 			// The user's own value only, so saving the settings form never stores the instance default.
+ 			share_link: req.cookie("share_link").map(|c| c.value().to_owned()).unwrap_or_default(),
++			feeds: feeds::feeds_from_request(req),
+ 		}
+ 	}
+ 
+@@ -978,6 +999,9 @@ impl Preferences {
+ 	fn default_instance_setting(_revision: u16) -> Result<String, Error> {
+ 		Ok(String::new())
+ 	}
++	fn default_feeds(_revision: u16) -> Result<Vec<NamedFeed>, Error> {
++		Ok(Vec::new())
++	}
+ 	fn default_off(_revision: u16) -> Result<String, Error> {
+ 		Ok("off".to_owned())
+ 	}
+@@ -2551,10 +2575,11 @@ mod tests {
+ 			light_theme: String::new(),
+ 			dark_theme: String::new(),
+ 			share_link: String::new(),
++			feeds: Vec::new(),
+ 		};
+ 		let urlencoded = serde_urlencoded::to_string(prefs).expect("Failed to serialize Prefs");
+ 
+-		assert_eq!(urlencoded, "theme=laserwave&front_page=default&layout=compact&wide=on&blur_spoiler=on&show_nsfw=off&blur_nsfw=on&hide_hls_notification=off&video_quality=best&hide_sidebar_and_summary=off&use_hls=on&autoplay_videos=on&fixed_navbar=on&disable_visit_reddit_confirmation=on&comment_sort=confidence&post_sort=top&subscriptions=memes%2Bmildlyinteresting&filters=&hide_awards=off&hide_score=off&remove_default_feeds=off&geo_filter=GLOBAL&clean_urls=off&posts_per_page=25&max_comment_thread_depth=-1&more_replies_new_page=on&light_theme=&dark_theme=&share_link=");
++		assert_eq!(urlencoded, "theme=laserwave&front_page=default&layout=compact&wide=on&blur_spoiler=on&show_nsfw=off&blur_nsfw=on&hide_hls_notification=off&video_quality=best&hide_sidebar_and_summary=off&use_hls=on&autoplay_videos=on&fixed_navbar=on&disable_visit_reddit_confirmation=on&comment_sort=confidence&post_sort=top&subscriptions=memes%2Bmildlyinteresting&filters=&hide_awards=off&hide_score=off&remove_default_feeds=off&geo_filter=GLOBAL&clean_urls=off&posts_per_page=25&max_comment_thread_depth=-1&more_replies_new_page=on&light_theme=&dark_theme=&share_link=&feeds=");
+ 	}
+ 
+ 	#[test]
+@@ -2932,6 +2957,7 @@ How`s your monitor by the way? Any IPS bleed whatsoever? I either got lucky or t
+ 			light_theme: "gruvboxlight".to_owned(),
+ 			dark_theme: "nord".to_owned(),
+ 			share_link: "r.naa.gg".to_owned(),
++			feeds: Vec::new(),
+ 			..Preferences::default()
+ 		}
+ 	}
+@@ -2971,6 +2997,7 @@ How`s your monitor by the way? Any IPS bleed whatsoever? I either got lucky or t
+ 				light_theme: String::new(),
+ 				dark_theme: String::new(),
+ 				share_link: String::new(),
++				feeds: Vec::new(),
+ 				..sample_prefs()
+ 			}
+ 		);
+@@ -2988,6 +3015,7 @@ How`s your monitor by the way? Any IPS bleed whatsoever? I either got lucky or t
+ 				light_theme: String::new(),
+ 				dark_theme: String::new(),
+ 				share_link: String::new(),
++				feeds: Vec::new(),
+ 				..sample_prefs()
+ 			}
+ 		);
+@@ -3003,6 +3031,7 @@ How`s your monitor by the way? Any IPS bleed whatsoever? I either got lucky or t
+ 			decoded,
+ 			Preferences {
+ 				share_link: String::new(),
++				feeds: Vec::new(),
+ 				..sample_prefs()
+ 			}
+ 		);
+diff --git a/templates/settings.html b/templates/settings.html
+index 5cae65f..526621b 100644
+--- a/templates/settings.html
++++ b/templates/settings.html
+@@ -210,6 +210,30 @@
+ <input id="save" type="submit" value="Save">
+ </div>
+ </form>
++<div class="prefs" id="settings_named_feeds">
++    <legend>Named MAIN FEEDS</legend>
++    {% for feed in prefs.feeds %}
++        <div>
++            <a href="/r/{{ feed.multi_path() }}">{{ feed.name }}</a>
++            <span>({{ feed.multi_path() }})</span>
++            <form action="/feeds/{{ feed.name }}/delete?redirect=settings" method="POST">
++                <button class="unsubscribe">Delete</button>
++            </form>
++        </div>
++    {% endfor %}
++    <form action="/feeds/create?redirect=settings" method="POST">
++        <div class="prefs-group">
++            <label for="feed_name">Name:</label>
++            <input type="text" name="name" id="feed_name" maxlength="32" pattern="[A-Za-z0-9_\-]+" required
++                   placeholder="work">
++        </div>
++        <div class="prefs-group">
++            <label for="feed_subs">Subreddits (+ separated):</label>
++            <input type="text" name="subs" id="feed_subs" required placeholder="sysadmin+selfhosted">
++        </div>
++        <button class="subscribe" type="submit">Create / update feed</button>
++    </form>
++</div>
+ {% if prefs.subscriptions.len() > 0 %}
+     <div class="prefs" id="settings_subs">
+         <legend>Subscribed Feeds</legend>
+diff --git a/templates/subreddit.html b/templates/subreddit.html
+index f796285..ed1e7b6 100644
+--- a/templates/subreddit.html
++++ b/templates/subreddit.html
+@@ -44,6 +44,11 @@
+                     <form action="/r/{{ sub.name }}/subscribe?redirect={{ redirect_url }}" method="POST">
+                         <button id="multisub" class="subscribe" title="Subscribe to each sub in this multireddit">Subscribe to Multireddit</button>
+                     </form>
++                    <form action="/feeds/save?redirect={{ redirect_url }}" method="POST" class="prefs-group">
++                        <input type="hidden" name="subs" value="{{ sub.name }}">
++                        <input type="text" name="name" placeholder="Feed name" maxlength="32" required>
++                        <button class="subscribe" title="Save this multireddit as a named MAIN FEED">Save as feed</button>
++                    </form>
+                 {% endif %}
+ 
+                 {% include "nsfw_missing.html" %}
+diff --git a/templates/utils.html b/templates/utils.html
+index 38b71f0..ee5616b 100644
+--- a/templates/utils.html
++++ b/templates/utils.html
+@@ -47,6 +47,9 @@
+                 <a href="/r/popular">Popular</a>
+                 <a href="/r/all">All</a>
+             {% endif %}
++            {% for feed in prefs.feeds %}
++                <a href="/r/{{ feed.multi_path() }}" {% if feed.multi_path() == current %}class="selected"{% endif %}>{{ feed.name }}</a>
++            {% endfor %}
+             {% if prefs.subscriptions.len() > 0 %}
+                 <p>REDDIT FEEDS</p>
+                 {% for sub in prefs.subscriptions %}
