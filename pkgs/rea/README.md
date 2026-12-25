@@ -70,7 +70,10 @@ skills normally.
   EVM, firmware, JavaScript, signal and packet operations.
 - On Darwin the package supplies the Swift compiler and macOS SDK needed by
   REA's owned-process token reader, plus nixpkgs' packaged BSD
-  `ps` process table utility (adv_cmds). No ambient Xcode or PATH tools are required.
+  `ps` process table utility (adv_cmds). `darwin-ps-fallback.patch` falls back
+  from setuid `/bin/ps` to `ps` on `PATH` when spawning `/bin/ps` fails with
+  `EPERM`/`EACCES` (for example under `nix-daemon` builds), keeping `/bin/ps`
+  first during ordinary macOS runtime. No ambient Xcode or PATH tools are required.
 - Browser/Electron runtime observation still requires an explicitly selected
   browser or target application. ADB operations need a reachable device, its
   authorization and host USB permissions. Installing ADB does not start a daemon.
@@ -91,13 +94,13 @@ compiler module, real Android class search and method decompilation against
 upstream's hashed Appium ApiDemos APK, Apktool and Linux packet client discovery,
 with no ambient PATH tools. The APK is inspected statically and never run.
 
-Validated on x86_64 NixOS for 7.2.0: source build and install checks pass, the
-server lists 288 MCP tools, and the generated skill contains all ten
-workflow/reference files. `rea-ghidra-headless` passes with Ghidra 12.2, JDK 25
-and the pinned Kuna headless backend, and `rea doctor --provider ghidra` reports
-the NixOS host, Node 24.22.3, Ghidra 12.2 and its native decompiler and JDK 25 as
-healthy through the `rea-kuna` launcher even with an inherited JDK 21 `JAVA_HOME`
-in the caller environment. aarch64-darwin and
-aarch64-linux have not been rebuilt for this update; Darwin keeps the binary Node
-interpreter wrapper because macOS rejects a script as another script's shebang
-interpreter. Other declared host architectures have not been built here.
+Validated on x86_64 NixOS and aarch64-darwin for 7.2.0: source build and install
+checks pass, the server lists 288 MCP tools, and the generated skill contains all
+ten workflow/reference files. On x86_64 NixOS `rea-ghidra-headless` passes with
+Ghidra 12.2, JDK 25 and the pinned Kuna headless backend, and
+`rea doctor --provider ghidra` reports the NixOS host, Node 24.22.3, Ghidra 12.2
+and its native decompiler and JDK 25 as healthy through the `rea-kuna` launcher
+even with an inherited JDK 21 `JAVA_HOME` in the caller environment. Darwin keeps
+the binary Node interpreter wrapper because macOS rejects a script as another
+script's shebang interpreter. aarch64-linux and other declared host architectures
+have not been rebuilt for this update.
