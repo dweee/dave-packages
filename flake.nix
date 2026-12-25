@@ -49,7 +49,7 @@
     # Preserve the upstream runner toolchain for reproducible cache outputs.
     virby.url = "github:quinneden/virby-nix-darwin/a52216470a97ef5970939acf697a00ec61beb0c6";
     mcp-nixos = {
-      url = "github:utensils/mcp-nixos/ec266c046fb934da7bf6e4c02700dd38c228ce2b";
+      url = "github:utensils/mcp-nixos/3bd6ecd0f3c1ac44da4d4b4b02f0d9bd3ebdada3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Retain the packaging flake's Node/pnpm pin and fixed dependency hashes.
@@ -61,7 +61,7 @@
       url = "github:oxalica/rust-overlay/d4c16057e15ae2f8bb7111d065bdbb6cd50dfae3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/3be539d855de2865c9fab5d57228d6bd5d3d51f5";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/47ce822e9950b6118514454d8048e4a01966a069";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -70,7 +70,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/37750c18142eba750d2aae05c279b0ca446c93a8";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/70bd3dadd8a7f919029743463e5256865c00b23d";
     darwin = {
       url = "github:nix-darwin/nix-darwin/01dde221faa09bec1d8a34520c7dfba645eacb13";
       inputs.nixpkgs.follows = "nixpkgs";
