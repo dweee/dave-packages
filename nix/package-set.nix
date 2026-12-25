@@ -221,7 +221,7 @@ let
       forceEnableBackdrops = true;
       forceDisablePreferFmp4 = true;
     };
-    caddy-custom = prev.caddy.withPlugins {
+    caddy-custom = (prev.caddy.withPlugins {
       plugins = [
         "github.com/caddyserver/transform-encoder@v0.0.0-20260423033309-ba4124974830"
         "github.com/caddy-dns/porkbun@v0.3.1"
@@ -231,8 +231,22 @@ let
         "github.com/caddyserver/cache-handler@v0.17.0"
         "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
       ];
-      hash = "sha256-0NDq5hDv9gslxjjiNB2SzJoNjSEni7fMIWK8xKeFH0c=";
-    };
+      hash = "sha256-HtXN7vnY8k6wYKnFHRDn29L7irXg64yGCaWe5RkfmHs=";
+    }).overrideAttrs (old: {
+      # xcaddy writes the exact Go version into go.mod, which changed the hash above
+      # with every Go patch release. Write the lowest version the modules accept.
+      src = old.src.overrideAttrs (src: {
+        installPhase = ''
+          (
+            cd buildenv*
+            go mod edit -go="$( (
+              echo ${prev.lib.versions.majorMinor prev.caddy.go.version}.0
+              sed -nE 's/^## (explicit; )?go //p' vendor/modules.txt
+            ) | sort -V | tail -n 1)"
+          )
+        '' + src.installPhase;
+      });
+    });
     lightning-matrix-client = final.qt6.callPackage ../pkgs/lightning { };
     matrix-tuwunel = final.callPackage ../pkgs/matrix-tuwunel {
       inherit (prev) matrix-tuwunel;
