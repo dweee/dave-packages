@@ -3,9 +3,11 @@
 `nix/package-set.nix` owns the seven exact plugin specifications and the recursive
 source hash. The locked nixpkgs supplies Caddy, its Go toolchain and the xcaddy
 fetcher. A nixpkgs change can alter all three even when the plugin list is unchanged.
-The recipe writes the lowest Go version that the modules accept into `go.mod`, instead
-of the exact one xcaddy records, so a Go patch release no longer changes the hash. A
-new Caddy, plugin or Go minor version still does.
+The recipe writes the higher of the toolchain's `major.minor.0` and the highest Go
+version a vendored module asks for into `go.mod`, instead of the exact version xcaddy
+records, so a Go patch release no longer changes the hash. It fails if no module states
+a version or one needs a newer Go than the toolchain. A new Caddy, plugin or Go minor
+version still changes the hash.
 The `fixedOutputHashes` inventory in `ci/tracking-inputs.json` identifies this
 additional review/build obligation; a successful no-build input check is not a
 source-hash or native build proof.

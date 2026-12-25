@@ -234,15 +234,19 @@ let
       hash = "sha256-HtXN7vnY8k6wYKnFHRDn29L7irXg64yGCaWe5RkfmHs=";
     }).overrideAttrs (old: {
       # xcaddy writes the exact Go version into go.mod, which changed the hash above
-      # with every Go patch release. Write the lowest version the modules accept.
+      # with every Go patch release. Write the highest version that a module asks for,
+      # or this Go's first patch release if that is newer.
       src = old.src.overrideAttrs (src: {
         installPhase = ''
           (
             cd buildenv*
-            go mod edit -go="$( (
-              echo ${prev.lib.versions.majorMinor prev.caddy.go.version}.0
-              sed -nE 's/^## (explicit; )?go //p' vendor/modules.txt
-            ) | sort -V | tail -n 1)"
+            have=${prev.caddy.go.version}
+            need=$(sed -nE 's/^## (explicit; )?go //p' vendor/modules.txt | sort -V | tail -n 1)
+            if [ -z "$need" ] || [ "$(printf '%s\n' "$need" "$have" | sort -V | tail -n 1)" != "$have" ]; then
+              echo "vendored modules ask for Go '$need', but the toolchain is $have" >&2
+              exit 1
+            fi
+            go mod edit -go="$(printf '%s\n' "$need" ${prev.lib.versions.majorMinor prev.caddy.go.version}.0 | sort -V | tail -n 1)"
           )
         '' + src.installPhase;
       });
