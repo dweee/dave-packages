@@ -5,7 +5,7 @@
       url = "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213";
       flake = false;
     };
-    nixpkgs.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+    nixpkgs.url = "github:nixos/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
     # Held at 0ca9e9c: later revisions (32545a2, 2026-12-05) delete pkgs/wasi-sdk, which
     # nix/package-set.nix imports for the wasi-sdk package. Move it when that recipe is rehomed.
     nix-zed-extensions = {
@@ -58,10 +58,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rust-overlay = {
-      url = "github:oxalica/rust-overlay/d4c16057e15ae2f8bb7111d065bdbb6cd50dfae3";
+      url = "github:oxalica/rust-overlay/cd348bd66904e06aa4b086710f02488146d47b65";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/47ce822e9950b6118514454d8048e4a01966a069";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/f3de75c4c7a58f1e52269f205f4909bb85223d87";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -126,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/d5703ae4315fe189540b4a886c889d5b5bf954f0";
+      url = "github:adriadam10/mkw-recomp/101c67e00419bec50cb7de0e6a81e14214d3a6b4";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
