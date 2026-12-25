@@ -49,7 +49,7 @@
     # Preserve the upstream runner toolchain for reproducible cache outputs.
     virby.url = "github:quinneden/virby-nix-darwin/a52216470a97ef5970939acf697a00ec61beb0c6";
     mcp-nixos = {
-      url = "github:utensils/mcp-nixos/3bd6ecd0f3c1ac44da4d4b4b02f0d9bd3ebdada3";
+      url = "github:utensils/mcp-nixos/e100dba6e3114d1bc7a304c6eaa676c19d94ba84";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Retain the packaging flake's Node/pnpm pin and fixed dependency hashes.
@@ -61,7 +61,7 @@
       url = "github:oxalica/rust-overlay/cd348bd66904e06aa4b086710f02488146d47b65";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/f3de75c4c7a58f1e52269f205f4909bb85223d87";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/a513de42b38496f7a94463836ed96a8bbdda894b";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -126,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/101c67e00419bec50cb7de0e6a81e14214d3a6b4";
+      url = "github:adriadam10/mkw-recomp/98c385162fc67a7384c878ec9968dd6f983d4069";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
