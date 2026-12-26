@@ -21,5 +21,16 @@ ha-mcp.overridePythonAttrs (old: {
   postPatch = (old.postPatch or "") + ''
     mkdir -p src/ha_mcp/resources
     cp -a ${skills}/. src/ha_mcp/resources/skills-vendor/
+    # Since 9.2 pytest's monkeypatch deletes an attribute that an object only forwards
+    # to another one, instead of setting the old value again. Many tests here patch
+    # such objects; go back to what 9.1 did.
+    cat >> tests/src/unit/conftest.py <<'CONFTEST'
+
+
+    import _pytest.monkeypatch
+
+    if hasattr(_pytest.monkeypatch, "_is_data_descriptor"):
+        _pytest.monkeypatch._is_data_descriptor = lambda cls, name: True
+    CONFTEST
   '';
 })
