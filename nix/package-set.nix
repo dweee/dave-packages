@@ -194,8 +194,22 @@ let
     );
     jetbrains-jdk-patched = prev.jetbrains.jdk-no-jcef-21.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ../pkgs/keyguard/jdk-8312488-jpackage-exit-crash.patch ];
+      # nixpkgs cdaea047 passes its own vendor and version flags to every JDK.
+      # They override JetBrains' values, so the runtime reports vendor "NixOS"
+      # and the wrong version, and Gradle no longer accepts it as a JetBrains
+      # toolchain. The brackets in "(NixOS)" also break JetBrains' script.
+      # Drop them; the version check still needs a vendor string it can match.
       preBuild = (old.preBuild or "") + ''
         configureFlags+=("--with-jobs=''${NIX_BUILD_CORES}")
+      '' + prev.lib.optionalString (builtins.elem "--with-vendor-version-string=(NixOS)" (old.configureFlags or [ ])) ''
+        keptFlags=()
+        for flag in "''${configureFlags[@]}"; do
+          case "$flag" in
+            --with-vendor-*|--with-version-string=*) ;;
+            *) keptFlags+=("$flag") ;;
+          esac
+        done
+        configureFlags=("''${keptFlags[@]}" '--with-vendor-version-string="nix/JBR-${old.version}"')
       '';
     });
     homeassistant-base = prev.home-assistant.overrideAttrs (_: {
