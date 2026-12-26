@@ -1110,6 +1110,14 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.pumpkin-tpsbar",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.pumpkin-voice",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.pyrekordbox",
         "visibility": "public"
       },

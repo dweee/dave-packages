@@ -23,8 +23,8 @@ final: prev: {
       (old.stripExclude or [ ]) ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ "favicon.ico" ];
   });
 
-  # Vendored redlib (a4d36e95 + named MAIN FEEDS). Refresh the vendored tree
-  # with scripts/update-redlib-vendor.py; review steps are in pkgs/redlib/README.md.
+  # Nachtalb/redlib fork with named MAIN FEEDS. Review steps for moving the pin
+  # are in pkgs/redlib/README.md.
   redlib = prev.callPackage ../pkgs/redlib { };
 
   # dorion 6.13.2 builds webkitgtk_4_1 with enableExperimental (WebRTC/WebXR),
