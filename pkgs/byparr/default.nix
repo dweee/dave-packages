@@ -96,8 +96,9 @@ in
 
     nativeBuildInputs = [unzip];
 
-    # The extraction API used by src/owui.py is also available in 2.3.
-    pythonRelaxDeps = ["playwright" "trafilatura"];
+    # The extraction API used by src/owui.py is also available in 2.3. Upstream
+    # allows only fastapi 0.141; nixpkgs has a newer one since 2026-12.
+    pythonRelaxDeps = ["fastapi" "playwright" "trafilatura"];
 
     dependencies =
       [
