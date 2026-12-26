@@ -1,1 +1,0 @@
-document.querySelector('#commentQueryForms').scrollIntoView();
