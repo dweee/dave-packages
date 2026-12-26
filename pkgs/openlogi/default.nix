@@ -30,6 +30,10 @@ openlogi.overrideAttrs (old: {
   env = old.env // {
     OPENLOGI_THEMES_DIR = "${themes}/themes";
     RUST_MIN_STACK = "16777216";
+    # The upstream single-unit fat LTO profile also applies to every
+    # workspace test binary when buildRustPackage runs release checks.
+    CARGO_PROFILE_RELEASE_LTO = "off";
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
   };
   postPatch = ''
     grep -Fq 'longbridge/gpui-kit?tag=v0.8.1#${themes.rev}' Cargo.lock
