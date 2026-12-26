@@ -540,17 +540,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798315727,
-        "narHash": "sha256-1KVsCr6UZnZ3pHTb1DtTwCwk4hP62GQzc6g0ZNBJdrk=",
+        "lastModified": 1798316173,
+        "narHash": "sha256-Fyk6eGja50hGhpr5yoZalrvS0qcjiUNaXTq+qU1FKJA=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "3acd84d39599af312294b7bc1c17bfffea58d3ff",
+        "rev": "c0923754193632fb51a7bebc106b390f38069c22",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "3acd84d39599af312294b7bc1c17bfffea58d3ff",
+        "rev": "c0923754193632fb51a7bebc106b390f38069c22",
         "type": "github"
       }
     },
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1798315284,
-        "narHash": "sha256-Vjasijv4vkMV3MEuyYj8r3Q6g7iTSM1obRJ27pIKcxU=",
+        "lastModified": 1798319107,
+        "narHash": "sha256-jwO00r8L3dgIoDZ5gJUFLCEhHeUMZ4ewb8XeRm8xsCQ=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "8c262db27d75405fa35f344d7142d1cd13a4a7cd",
+        "rev": "25d73b383b49a3ed264d753964109005e90ccab7",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "8c262db27d75405fa35f344d7142d1cd13a4a7cd",
+        "rev": "25d73b383b49a3ed264d753964109005e90ccab7",
         "type": "github"
       }
     },

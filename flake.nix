@@ -61,7 +61,7 @@
       url = "github:oxalica/rust-overlay/88bc42d9c5909c2ef279c8231f6f128805dae3a8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/8c262db27d75405fa35f344d7142d1cd13a4a7cd";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/25d73b383b49a3ed264d753964109005e90ccab7";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -126,7 +126,7 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/3acd84d39599af312294b7bc1c17bfffea58d3ff";
+      url = "github:adriadam10/mkw-recomp/c0923754193632fb51a7bebc106b390f38069c22";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
