@@ -540,17 +540,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798251783,
-        "narHash": "sha256-GxtJgIYeW7p9n5X+8TQaHZLXKf8DBKefeStmzXZ13WY=",
+        "lastModified": 1798277940,
+        "narHash": "sha256-CsvZUAq+Y/vOAZRtIHbnUqWq3Q5obvc/gCpQbj0sq60=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "944f0d2b148b3165ba9a33a6208a895ec61a65de",
+        "rev": "eb65be6d0f2407f19ae5cfe3f330ec582dddd62b",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "944f0d2b148b3165ba9a33a6208a895ec61a65de",
+        "rev": "eb65be6d0f2407f19ae5cfe3f330ec582dddd62b",
         "type": "github"
       }
     },
@@ -977,17 +977,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1798251737,
-        "narHash": "sha256-b6csy2RbnmcU9NUN2pE1ECzyy376aqG0/rTtVCi2BkE=",
+        "lastModified": 1798283327,
+        "narHash": "sha256-+nkC4JjOAAbzzv4U/ZJu3q5sDcQzRCd77ifn3wos10g=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "11d7107f92c6c9c8b8fd918e2577e320eaba13d9",
+        "rev": "aaeb0082723400fe86753c43f30bd26b4cbde9a2",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "11d7107f92c6c9c8b8fd918e2577e320eaba13d9",
+        "rev": "aaeb0082723400fe86753c43f30bd26b4cbde9a2",
         "type": "github"
       }
     },
@@ -1194,17 +1194,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798188568,
-        "narHash": "sha256-zR9G53h4TAvsmN52sMBS+rL/vtlmomckxqg9Fj0D1aY=",
+        "lastModified": 1798273644,
+        "narHash": "sha256-oU9IMC79Amgv5Jl6PtP6srMdS56c/ApC9rKzVBIEIxg=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
+        "rev": "88bc42d9c5909c2ef279c8231f6f128805dae3a8",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "cd348bd66904e06aa4b086710f02488146d47b65",
+        "rev": "88bc42d9c5909c2ef279c8231f6f128805dae3a8",
         "type": "github"
       }
     },
@@ -1439,18 +1439,18 @@
     "wiicompiled": {
       "flake": false,
       "locked": {
-        "lastModified": 1797977979,
-        "narHash": "sha256-j2fDaKoQ7r97gEfcR/p48/Bx6vTrJ4y/oOFQEPJXotM=",
+        "lastModified": 1798253044,
+        "narHash": "sha256-kIQjFRO001duMu8+PnAbH4xR7Qos2nx+U2GwT4y9Oso=",
         "ref": "main",
-        "rev": "d65246d6292569ad8c3127fb856177a7503ece4b",
-        "revCount": 375,
+        "rev": "c0979080ef733348f6fec78d2e5695f12b5ddba9",
+        "revCount": 380,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
       },
       "original": {
         "ref": "main",
-        "rev": "d65246d6292569ad8c3127fb856177a7503ece4b",
+        "rev": "c0979080ef733348f6fec78d2e5695f12b5ddba9",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"

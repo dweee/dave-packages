@@ -372,6 +372,24 @@ lib.genAttrs (platforms.${system} or [ ]) (
   # Every channel and variant, for the Horizon modules (pkgs/horizon/modules).
   horizonPackages = horizon;
 }
+# Not exported; Home Assistant's Python set takes it. aiohttp-sse's tests turn
+# pytest-asyncio 1.5's warning about this unset option into an error before any of
+# them runs (nixpkgs cdaea047).
+// {
+  pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+    (_: pyPrev: {
+      aiohttp-sse =
+        if lib.versionAtLeast pyPrev.pytest-asyncio.version "1.5" then
+          pyPrev.aiohttp-sse.overridePythonAttrs (old: {
+            pytestFlags = (old.pytestFlags or [ ]) ++ [
+              "--override-ini=asyncio_default_fixture_loop_scope=function"
+            ];
+          })
+        else
+          pyPrev.aiohttp-sse;
+    })
+  ];
+}
 # The baked game stays outside public packages, checks and CI.
 // lib.optionalAttrs (builtins.hasAttr system platforms) {
   inherit (wii) wiicompiled;

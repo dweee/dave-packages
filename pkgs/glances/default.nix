@@ -4,7 +4,15 @@
 # (CVE-2026-120459, 9029e892d6), with pyjwt. Drop once the aligned nixpkgs pin
 # carries glances >= 4.5.9. Offered on x86_64-linux only: its consumers (Flakey terra
 # and faeri) are x86_64, and the aarch64-linux build failed in the tested gate.
-if lib.versionAtLeast glances.version "4.5.9" then glances else
+if glances.version == "5.0.0.1" && lib.versionAtLeast python3Packages.pytest.version "9.2" then
+  # Upstream tagged 5.0.0.1 with version 5.0.0 inside, and nixpkgs cdaea047 checks
+  # that they match.
+  glances.overridePythonAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace glances/__init__.py --replace-fail '"5.0.0"' '"5.0.0.1"'
+    '';
+  })
+else if lib.versionAtLeast glances.version "4.5.9" then glances else
 glances.overridePythonAttrs (old:
   {
     version = "4.5.9";

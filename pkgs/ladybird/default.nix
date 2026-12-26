@@ -1,4 +1,7 @@
 {
+  lib,
+  rustc,
+  fetchpatch,
   ladybird,
   mesa,
   closureInfo,
@@ -11,7 +14,16 @@ let
   # library directories tied to this exact driver closure, rather than /nix/store.
   gpuClosure = closureInfo { rootPaths = [ mesa ]; };
   patched = ladybird.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./nixos-sandbox.patch ];
+    patches =
+      (old.patches or [ ])
+      ++ [ ./nixos-sandbox.patch ]
+      # Cargo 1.100 puts build script output elsewhere. Ladybird's own fix; drop it
+      # once nixpkgs' Ladybird is newer than 2026-11-16.
+      ++ lib.optional (lib.versionAtLeast rustc.version "1.100") (fetchpatch {
+        url = "https://github.com/LadybirdBrowser/ladybird/commit/349b655820f958dafc6db8b41b5690cd4ace96de.patch";
+        includes = [ "Meta/CMake/sync_rust_ffi_header.cmake" ];
+        hash = "sha256-23SJGp4n/BVlu2+8BiBOb4tGwb/ceg6rn4l+B4rA+CE=";
+      });
     postPatch = (old.postPatch or "") + ''
       substituteInPlace Libraries/LibSandbox/GpuDriverPaths.cpp \
         --replace-fail '@nixMesaShare@' '${mesa}/share'
