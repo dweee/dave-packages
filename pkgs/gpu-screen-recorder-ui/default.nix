@@ -12,10 +12,13 @@
 # `wrapperDir` through it).
 old: {
   # 2.0.3 moved tracker selection from src/Overlay.cpp to src/App.cpp and keeps
-  # DRM state in DrmGpu; dave-packages' own nixpkgs still has 2.0.1.
+  # DRM state in DrmGpu. 2.0.4 skips cards without a connected display itself, so
+  # its patch only adds the KWin tracker.
   patches = (old.patches or [ ]) ++ [
     (
-      if lib.versionAtLeast old.version "2.0.3" then
+      if lib.versionAtLeast old.version "2.0.4" then
+        ./gsr-ui-kwin-cursor-tracker-2.0.4.patch
+      else if lib.versionAtLeast old.version "2.0.3" then
         ./gsr-ui-kwin-cursor-tracker-2.0.3.patch
       else
         ./gsr-ui-kwin-cursor-tracker-2.0.1.patch
