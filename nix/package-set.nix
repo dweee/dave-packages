@@ -376,10 +376,6 @@ lib.genAttrs (platforms.${system} or [ ]) (
 // lib.optionalAttrs (builtins.hasAttr system platforms) {
   inherit (wii) wiicompiled;
 }
-# Not exported; REA uses it through unblob and unar.
-// lib.optionalAttrs prev.stdenv.hostPlatform.isLinux {
-  inherit (fixes) gnustep-base;
-}
 // lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
   inherit (fixes) spotify fastfetch;
 }
