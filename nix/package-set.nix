@@ -221,18 +221,36 @@ let
       forceEnableBackdrops = true;
       forceDisablePreferFmp4 = true;
     };
-    caddy-custom = prev.caddy.withPlugins {
+    caddy-custom = (prev.caddy.withPlugins {
       plugins = [
-        "github.com/caddyserver/transform-encoder@v0.0.0-20260423033309-ba4124974830"
+        "github.com/caddyserver/transform-encoder@v0.0.0-20261214190648-aa38ba9fac31"
         "github.com/caddy-dns/porkbun@v0.3.1"
         "github.com/mholt/caddy-webdav@v0.0.0-20260127042217-fa2f366b0d75"
         "github.com/caddy-dns/njalla@v1.0.0"
-        "github.com/tailscale/caddy-tailscale@v0.0.0-20260826180304-de41b249af4f"
+        "github.com/tailscale/caddy-tailscale@v0.0.0-20261209051128-6aee672bb174"
         "github.com/caddyserver/cache-handler@v0.17.0"
         "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
       ];
-      hash = "sha256-0NDq5hDv9gslxjjiNB2SzJoNjSEni7fMIWK8xKeFH0c=";
-    };
+      hash = "sha256-y/iPEDbw5dd3UKaEgkdgbPsRvCENqxSK0cm+BMP0ahw=";
+    }).overrideAttrs (old: {
+      # xcaddy writes the exact Go version into go.mod, which changed the hash above
+      # with every Go patch release. Write the highest version that a module asks for,
+      # or this Go's first patch release if that is newer.
+      src = old.src.overrideAttrs (src: {
+        installPhase = ''
+          (
+            cd buildenv*
+            have=${prev.caddy.go.version}
+            need=$(sed -nE 's/^## (explicit; )?go //p' vendor/modules.txt | sort -V | tail -n 1)
+            if [ -z "$need" ] || [ "$(printf '%s\n' "$need" "$have" | sort -V | tail -n 1)" != "$have" ]; then
+              echo "vendored modules ask for Go '$need', but the toolchain is $have" >&2
+              exit 1
+            fi
+            go mod edit -go="$(printf '%s\n' "$need" ${prev.lib.versions.majorMinor prev.caddy.go.version}.0 | sort -V | tail -n 1)"
+          )
+        '' + src.installPhase;
+      });
+    });
     lightning-matrix-client = final.qt6.callPackage ../pkgs/lightning { };
     matrix-tuwunel = final.callPackage ../pkgs/matrix-tuwunel {
       inherit (prev) matrix-tuwunel;

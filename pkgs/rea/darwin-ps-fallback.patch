@@ -1,0 +1,47 @@
+--- a/src/process/ProcessOwnershipObservation.ts
++++ b/src/process/ProcessOwnershipObservation.ts
+@@ -1276,17 +1276,34 @@
+   const listProcessesWith = async (ps: SystemPs, signal?: AbortSignal) => {
+     let stdout: string;
++    const runPs = (command: string) =>
++      execFileOutput(command, PROCESS_INVENTORY_PS_ARGUMENTS, {
++        env: hostEnvironment,
++        stopSignal: "SIGTERM",
++        ...(signal === undefined ? {} : { signal }),
++      });
+     try {
+-      ({ stdout } = await execFileOutput(
+-        ps.command,
+-        PROCESS_INVENTORY_PS_ARGUMENTS,
+-        {
+-          env: hostEnvironment,
+-          stopSignal: "SIGTERM",
+-          ...(signal === undefined ? {} : { signal }),
+-        },
+-      ));
++      ({ stdout } = await runPs(ps.command));
+     } catch (cause: unknown) {
+       rethrowInspectionFailure(cause);
+-      throw cause;
++      const failure = execFileOutputFailure(cause);
++      const rawCode =
++        failure?.code ??
++        (typeof cause === "object" && cause !== null
++          ? Reflect.get(cause, "code")
++          : undefined);
++      if (
++        platform === "darwin" &&
++        ps.source === "system" &&
++        (rawCode === "EPERM" || rawCode === "EACCES")
++      ) {
++        try {
++          ({ stdout } = await runPs("ps"));
++        } catch (fallbackCause: unknown) {
++          rethrowInspectionFailure(fallbackCause);
++          throw fallbackCause;
++        }
++      } else {
++        throw cause;
++      }
+     }
+     return stdout

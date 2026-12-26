@@ -37,7 +37,10 @@ buildNpmPackage {
 
   nodejs = nodejs_24;
   npmDepsHash = "sha256-8W6Gj8JDrbfjJqVOdyD92f45/JFZ9bVh39nibG7YOKI=";
-  patches = [ ./nixos-host.patch ];
+  patches = [
+    ./nixos-host.patch
+    ./darwin-ps-fallback.patch
+  ];
   postPatch = ''
     # Frida's install script downloads a native runtime outside the npm lock.
     # Keep this package reproducible; active Frida instrumentation is optional.

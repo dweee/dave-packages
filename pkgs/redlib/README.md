@@ -1,46 +1,27 @@
-# Vendored Redlib update review
+# Redlib
 
-The outer package updater must treat Redlib as a vendored compatibility candidate,
-not run a source-replacing nix-update against `pkgs/redlib`. Its named MAIN FEEDS,
-cookie settings and other local changes are the maintained product.
+`default.nix` builds the maintained fork <https://github.com/Nachtalb/redlib>,
+pinned by commit and hash, with one local patch. The fork replaces the vendored
+copy of `redlib-org/redlib` that used to live in `vendor/redlib`; the local geo
+filter, Giphy, RSS and video changes carried there are already in the fork.
 
-```sh
-python3 scripts/update-redlib-vendor.py --check
-python3 scripts/update-redlib-vendor.py --candidate /tmp/redlib-review --build
-```
+## named-feeds.patch
 
-Check mode resolves official upstream HEAD to a full commit and compares it with
-`vendor/redlib/VENDOR.md`. It changes no repository files. `--ref refs/tags/vX.Y.Z`
-selects an explicit official tag. Candidate mode refuses an existing output path,
-clones official upstream, commits the complete local vendor tree (including
-upstream file deletions), and performs a three-way merge of the pinned target.
-All source customization is preserved as `local-customizations.patch`; upstream
-changes, merge diagnostics and a JSON result remain in the output directory.
-Conflicts produce nonzero status and are left for review; they never overwrite
-the deployed vendor tree. Dependency regeneration or package-build failure also
-returns nonzero. Without `--build`, validation is explicitly marked skipped.
+The fork has no named multireddits. The patch adds `REDLIB_DEFAULT_FEEDS`
+(`name:sub+sub;name2:sub+sub`), the cookie-backed MAIN FEEDS list, the settings
+form and "Save as feed". It puts `feeds` in `Preferences` at revision 6. If the
+fork takes revision 6 itself, move `feeds` to the next one; settings codes
+exported before that move will then not decode correctly.
 
-`--build` probes only the Cargo dependency derivation with a deliberately invalid
-hash, writes the returned hash into candidate `package.nix`, then builds that
-candidate with existing nixpkgs and existing package test exclusions. Select a
-supported builder with `--system` (default `x86_64-linux`). Nix needs the normal
-configured remote/local build support for that system. No system switch, service
-restart, deployment, commit or push is performed.
+Settings codes exported by the old vendored build (0.36.0-unstable-2026-04-24-feeds)
+do not restore correctly either: its feeds land in the region filter. Export a new
+code after upgrading. Browser cookies carry over.
 
-Review the merged source, `upstream.patch`, `local-customizations.patch`, the new
-Cargo.lock, named-feeds tests and browser behavior. Then deliberately import the
-reviewed source (excluding `.git`) and update `pkgs/redlib/default.nix` version,
-base comment and Cargo hash. Keep `VENDOR.md`'s full base commit current. Rebuild
-the package after import. Preference serialization compatibility is a manual
-review requirement: our package skips upstream legacy preference fixtures because
-the feeds field changes the bincode layout; old settings may need re-export.
+## Moving the pin
 
-The upstream `scripts/update_oauth_resources.sh` and `update_hls_js.sh` fetch
-mutable external assets and are **not** automatically invoked. Their outputs must
-be separately reviewed and committed to the candidate when needed; the exact
-vendored files then become reproducible inputs. Running arbitrary upstream
-maintenance scripts is not a substitute for a reviewed source merge.
-
-Official Redlib comparison on 2026-09-30: upstream HEAD and documented vendor base
-both resolved to `a4d36e954cf1bd64f209cd8868c5a29edc81b374`. No source upgrade was
-available. Source: <https://github.com/redlib-org/redlib>.
+1. Read the fork's changes since the pinned commit. Check new outbound hosts, the
+   session cookie code (`src/client.rs`, `src/backends/cookied_json.rs`) and what
+   it changes on the Reddit account.
+2. Set `rev`, `version`, `hash` and `cargoHash` in `default.nix`.
+3. Re-apply `named-feeds.patch` and regenerate it if it no longer applies.
+4. `nix build .#redlib`. `checkFlags` lists the tests that need Reddit.
