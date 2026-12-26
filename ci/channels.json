@@ -170,6 +170,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.openlogi",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.paneru",
         "visibility": "public"
       },
@@ -632,6 +636,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.openlogi",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.paceman-tracker",
         "visibility": "public"
       },
@@ -1087,6 +1095,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.openghub",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.openlogi",
         "visibility": "public"
       },
       {

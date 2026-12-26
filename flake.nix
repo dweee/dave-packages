@@ -34,6 +34,10 @@
       inputs.pyproject-nix.follows = "pyproject-nix";
       inputs.uv2nix.follows = "uv2nix";
     };
+    openlogi-src = {
+      url = "github:dweee/OpenLogi/flakey";
+      flake = false;
+    };
     handy-src = {
       url = "github:cjpais/Handy/a822741f9c697b6f6a00c557e4817bf59ae70867";
       flake = false;
@@ -191,6 +195,13 @@
             pkgs.horizonPackages or self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.horizonPackages
           );
         };
+      openlogiModule =
+        module:
+        { lib, pkgs, ... }:
+        {
+          imports = [ module ];
+          programs.openlogi.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.openlogi;
+        };
       handyModule =
         namespace: module:
         { lib, pkgs, ... }:
@@ -289,6 +300,8 @@
       nixosModules.horizon = horizonModule ./pkgs/horizon/modules/nixos.nix;
       darwinModules.horizon = horizonModule ./pkgs/horizon/modules/darwin.nix;
       homeManagerModules.horizon = horizonModule ./pkgs/horizon/modules/home-manager.nix;
+      nixosModules.openlogi = openlogiModule (inputs.openlogi-src + "/packaging/linux/nixos-module.nix");
+      darwinModules.openlogi = openlogiModule ./pkgs/openlogi/darwin.nix;
       nixosModules.handy = handyModule "programs" ./pkgs/handy/modules/nixos.nix;
       darwinModules.handy = handyModule "programs" ./pkgs/handy/modules/darwin.nix;
       homeManagerModules.handy = handyModule "services" ./pkgs/handy/modules/home-manager.nix;
