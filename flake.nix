@@ -61,9 +61,6 @@
       url = "github:oxalica/rust-overlay/1d4d0e1bdcafcbabe88c47b106d403765008b47e";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # REA's tools (mitmproxy, unar, uefi-firmware-parser) do not build with nixpkgs
-    # cdaea047. Move this once `nix build --override-input rea-nixpkgs <rev> .#rea` works.
-    rea-nixpkgs.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/6ada463490b924b7d9dd622bb63aaa01699f2b4f";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
