@@ -194,8 +194,17 @@ let
     );
     jetbrains-jdk-patched = prev.jetbrains.jdk-no-jcef-21.overrideAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ../pkgs/keyguard/jdk-8312488-jpackage-exit-crash.patch ];
+      # nixpkgs cdaea047 passes --with-vendor-version-string=(NixOS), and the
+      # brackets break JetBrains' shell script. Upstream only replaces the flag
+      # for JDK 25, so do the same here, with the quotes that script needs.
       preBuild = (old.preBuild or "") + ''
         configureFlags+=("--with-jobs=''${NIX_BUILD_CORES}")
+      '' + prev.lib.optionalString (builtins.elem "--with-vendor-version-string=(NixOS)" (old.configureFlags or [ ])) ''
+        for i in "''${!configureFlags[@]}"; do
+          if [[ ''${configureFlags[i]} == --with-vendor-version-string=* ]]; then
+            configureFlags[i]='--with-vendor-version-string="nix/JBR-${old.version}"'
+          fi
+        done
       '';
     });
     homeassistant-base = prev.home-assistant.overrideAttrs (_: {
