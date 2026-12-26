@@ -223,15 +223,15 @@ let
     };
     caddy-custom = (prev.caddy.withPlugins {
       plugins = [
-        "github.com/caddyserver/transform-encoder@v0.0.0-20260423033309-ba4124974830"
+        "github.com/caddyserver/transform-encoder@v0.0.0-20261214190648-aa38ba9fac31"
         "github.com/caddy-dns/porkbun@v0.3.1"
         "github.com/mholt/caddy-webdav@v0.0.0-20260127042217-fa2f366b0d75"
         "github.com/caddy-dns/njalla@v1.0.0"
-        "github.com/tailscale/caddy-tailscale@v0.0.0-20260826180304-de41b249af4f"
+        "github.com/tailscale/caddy-tailscale@v0.0.0-20261209051128-6aee672bb174"
         "github.com/caddyserver/cache-handler@v0.17.0"
         "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
       ];
-      hash = "sha256-HtXN7vnY8k6wYKnFHRDn29L7irXg64yGCaWe5RkfmHs=";
+      hash = "sha256-y/iPEDbw5dd3UKaEgkdgbPsRvCENqxSK0cm+BMP0ahw=";
     }).overrideAttrs (old: {
       # xcaddy writes the exact Go version into go.mod, which changed the hash above
       # with every Go patch release. Write the highest version that a module asks for,
