@@ -4,24 +4,21 @@
 #
 # After the drop: keep mopidy-tidal out of extensionPackages until upstream
 # ships a Mopidy 4 release (Pydantic models; nixpkgs marks it broken).
-# Iris is still 3.70.0 — built against 4.0.2, not runtime-checked here.
+# Iris is still 3.70.0, patched below for Mopidy 4.
 # Check upstream pins, or prepare a reviewed candidate, with scripts/update-mopidy.py.
 _final: prev: let
   inherit (prev) lib;
   py = prev.mopidyPackages.python.pkgs;
   mopidyPackages = prev.mopidyPackages.overrideScope (self: super: {
     mopidy = super.mopidy.overridePythonAttrs (_old: {
-      version = "4.0.2";
+      version = "4.0.5";
       src = prev.fetchFromGitHub {
         owner = "mopidy";
         repo = "mopidy";
-        tag = "v4.0.2";
-        hash = "sha256-fSvUD+vDua3DCKx/CszjKEUuspD0FwROOksRD6K++L0=";
+        tag = "v4.0.5";
+        hash = "sha256-2lRdnrAV2WUvC0vQbuWqm3KiI6cm2LKyYi+475YHquM=";
       };
-      patches = [
-        ./mopidy/fix-unexpanded-xdg-paths.patch
-        ./mopidy/fix-gst-structure-none-checks.patch
-      ];
+      patches = [];
       build-system = with py; [
         setuptools
         setuptools-scm
@@ -44,20 +41,14 @@ _final: prev: let
     });
 
     mopidy-spotify = super.mopidy-spotify.overridePythonAttrs (_old: {
-      version = "5.0.0";
+      version = "5.0.1";
       src = prev.fetchFromGitHub {
         owner = "mopidy";
         repo = "mopidy-spotify";
-        tag = "v5.0.0";
-        hash = "sha256-0h1BkC3cY1klxVQ+QsyhY/ZJgbb+LlnDuQRYQbqpHJQ=";
+        tag = "v5.0.1";
+        hash = "sha256-lrbQFEEEv7vw2dvx26DDEh9k/VUomcpCAYeS85uRKY8=";
       };
-      patches = [
-        (prev.fetchpatch {
-          name = "mopidy-spotify-pytest-9-parametrize.patch";
-          url = "https://github.com/mopidy/mopidy-spotify/commit/5fbc4104d78ef15f81ef080c427551f9d4369873.patch";
-          hash = "sha256-JPy9l8uKWUggpfszpwfMiuNN8abnIlno+zOCB4r5s0s=";
-        })
-      ];
+      patches = [];
       build-system = with py; [
         setuptools
         setuptools-scm
@@ -87,17 +78,22 @@ _final: prev: let
     });
 
     mopidy-mpd = super.mopidy-mpd.overridePythonAttrs (_old: {
-      version = "4.0.1";
+      version = "4.1.0";
       src = prev.fetchPypi {
         pname = "mopidy_mpd";
-        version = "4.0.1";
-        hash = "sha256-iWMEJHJROeU3YU+ollWieAGQWOIYSI+RFWQb3AGE3Nw=";
+        version = "4.1.0";
+        hash = "sha256-ALKRz5ScSsk9nddkAiYgs+dznpZOupXSgUd/PTXTiWg=";
       };
       build-system = with py; [
         setuptools
         setuptools-scm
       ];
-      dependencies = [self.mopidy];
+      dependencies = [
+        self.mopidy
+        py.pygobject3
+        py.pykka
+        py.rich
+      ];
     });
 
     mopidy-mpris = super.mopidy-mpris.overridePythonAttrs (_old: {
@@ -132,11 +128,11 @@ _final: prev: let
     });
 
     mopidy-podcast = super.mopidy-podcast.overridePythonAttrs (_old: {
-      version = "4.0.0";
+      version = "4.0.1";
       src = prev.fetchPypi {
         pname = "mopidy_podcast";
-        version = "4.0.0";
-        hash = "sha256-EnFMEhJeVjhrwOApgeU92WzYZGraBFTAntmUsc423+o=";
+        version = "4.0.1";
+        hash = "sha256-hYNBK+eLmOEdJhUzsT/mFAhcEZvpRuLjlrPlGc0JYxY=";
       };
       build-system = with py; [
         setuptools
@@ -150,11 +146,11 @@ _final: prev: let
     });
 
     mopidy-scrobbler = super.mopidy-scrobbler.overridePythonAttrs (_old: {
-      version = "3.1.0";
+      version = "3.1.1";
       src = prev.fetchPypi {
         pname = "mopidy_scrobbler";
-        version = "3.1.0";
-        hash = "sha256-kYBah5eUZGwFTPlyN+ILjKcZVpW4e1+VFSu2OSlN9Sw=";
+        version = "3.1.1";
+        hash = "sha256-A69tIDeEYn6FztOtBnDkX/CksHorpR2guNEFwbhFt48=";
       };
       build-system = with py; [
         setuptools
@@ -197,12 +193,12 @@ _final: prev: let
     });
 
     mopidy-listenbrainz = super.mopidy-listenbrainz.overridePythonAttrs (_old: {
-      version = "0.4.1";
+      version = "0.4.2";
       src = prev.fetchFromGitHub {
         owner = "suaviloquence";
         repo = "mopidy-listenbrainz";
-        tag = "v0.4.1";
-        hash = "sha256-e3VrOILOqBvX3j8jEsseFY6ihZiXIm0ela66VRwvlgg=";
+        tag = "v0.4.2";
+        hash = "sha256-H9pvnvbECFoGTJ5Uy40mrdTqCaCknvT5JKM09u6FWVQ=";
       };
       dependencies = [
         self.mopidy
@@ -211,14 +207,19 @@ _final: prev: let
       ];
     });
 
-    mopidy-youtube = super.mopidy-youtube.overridePythonAttrs (old: {
-      version = "4.0.2";
-      src = prev.fetchPypi {
-        pname = "mopidy_youtube";
-        version = "4.0.2";
-        hash = "sha256-KgD6cE10efNPyP0XWkpSl386Vgw+ad7Ogqo96ZGJs7w=";
+    mopidy-youtube = super.mopidy-youtube.overridePythonAttrs (_old: {
+      version = "4.0.4";
+      # The PyPI archive lacks tests/support.
+      src = prev.fetchFromGitHub {
+        owner = "natumbri";
+        repo = "mopidy-youtube";
+        tag = "v4.0.4";
+        hash = "sha256-/0kehIM60pAQld4dYHAE+bdSdGRzHO5tmeeqYzDXnC0=";
       };
-      patches = (old.patches or []) ++ [./mopidy/fix-youtube-mopidy-4.patch];
+      # 4.0.4 already defaults to yt_dlp; nixpkgs' substitutions no longer apply.
+      postPatch = "";
+      # nixpkgs also lists tests/test_api.py, which 4.0.4 removed; the other two need the network.
+      disabledTestPaths = ["tests/test_backend.py" "tests/test_youtube.py"];
       dependencies = [
         self.mopidy
         py.beautifulsoup4
@@ -240,12 +241,40 @@ _final: prev: let
       ];
     });
 
-    mopidy-tunein = super.mopidy-tunein.overridePythonAttrs (_old: {
+    mopidy-tunein = super.mopidy-tunein.overridePythonAttrs (old: {
+      version = "2.0.0";
+      pyproject = true;
+      format = null;
+      src = prev.fetchPypi {
+        pname = "mopidy_tunein";
+        version = "2.0.0";
+        hash = "sha256-90aDymPH1ZhS8ks2Ya+jEwP9vcGvXRFVKfxAA+T9R6M=";
+      };
+      build-system = with py; [
+        setuptools
+        setuptools-scm
+      ];
       dependencies = [
         self.mopidy
-        py.requests
-        py.setuptools_80
+        py.httpx
+        py.pykka
       ];
+      nativeCheckInputs = (old.nativeCheckInputs or []) ++ [
+        py.pytestCheckHook
+        py.pytest-httpx
+      ];
+      pythonImportsCheck = ["mopidy_tunein.actor"];
+    });
+
+    # 3.70.0, the newest release, imports modules that Mopidy 4 removed. The patch
+    # is upstream master (7d6aecbd, 4954f6de) plus two fixes from its open pull
+    # request 1032; the PyPI archive is kept for the built web assets.
+    mopidy-iris = super.mopidy-iris.overridePythonAttrs (old: {
+      patches = (old.patches or []) ++ [./mopidy/iris-mopidy-4.patch];
+      dependencies =
+        (old.dependencies or old.propagatedBuildInputs or [])
+        ++ [py.packaging];
+      pythonImportsCheck = ["mopidy_iris.core"];
     });
 
     mopidy-tidal = super.mopidy-tidal.overridePythonAttrs (old: {
