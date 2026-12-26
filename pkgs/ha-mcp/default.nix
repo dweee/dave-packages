@@ -1,6 +1,4 @@
 {
-  lib,
-  python3Packages,
   ha-mcp,
   fetchFromGitHub,
 }:
@@ -20,13 +18,19 @@ ha-mcp.overridePythonAttrs (old: {
     ./wildcard-port-test-fixtures.patch
     ./listener-order.patch
   ];
-  # With pytest 9.2 the tests of the bundled Home Assistant component fail while
-  # monkeypatch cleans up after them. They passed with 9.1.
-  pytestFlags =
-    (old.pytestFlags or [ ])
-    ++ lib.optional (lib.versionAtLeast python3Packages.pytest.version "9.2") "--ignore-glob=*/test_component_*";
   postPatch = (old.postPatch or "") + ''
     mkdir -p src/ha_mcp/resources
     cp -a ${skills}/. src/ha_mcp/resources/skills-vendor/
+    # Since 9.2 pytest's monkeypatch deletes an attribute that an object only forwards
+    # to another one, instead of setting the old value again. Many tests here patch
+    # such objects; go back to what 9.1 did.
+    cat >> tests/src/unit/conftest.py <<'CONFTEST'
+
+
+    import _pytest.monkeypatch
+
+    if hasattr(_pytest.monkeypatch, "_is_data_descriptor"):
+        _pytest.monkeypatch._is_data_descriptor = lambda cls, name: True
+    CONFTEST
   '';
 })

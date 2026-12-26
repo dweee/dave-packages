@@ -48,7 +48,8 @@ in
     # Upstream is `uv run main.py` with no build-system or console script.
     postPatch = ''
             substituteInPlace pyproject.toml \
-              --replace-fail 'playwright==1.60.*' 'playwright>=1.60'
+              --replace-fail 'playwright==1.60.*' 'playwright>=1.60' \
+              --replace-fail 'version = "0.1.0"' 'version = "${version}"'
 
             cat >> pyproject.toml <<'EOF'
 
