@@ -67,6 +67,9 @@
     "omarchy-src": {
       "source": "github:basecamp/omarchy/ac2690cd7be4f47e4a255f5e2e78d904d436b068"
     },
+    "openlogi-src": {
+      "source": "github:dweee/OpenLogi/flakey"
+    },
     "paneru": {
       "source": "git+https://github.com/dweee/paneru.git?ref=tested"
     },

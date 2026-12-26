@@ -876,6 +876,23 @@
         "type": "github"
       }
     },
+    "openlogi-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798316238,
+        "narHash": "sha256-Z0uuF5qIfj+7ddqu2JF4EDh2eSdpNj9OwsrU5RWP3nk=",
+        "owner": "dweee",
+        "repo": "OpenLogi",
+        "rev": "3b07ad814e495fa1463f648656e4c7d4c44d590c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dweee",
+        "repo": "OpenLogi",
+        "rev": "3b07ad814e495fa1463f648656e4c7d4c44d590c",
+        "type": "github"
+      }
+    },
     "paneru": {
       "inputs": {
         "crane": "crane_2",
@@ -1107,6 +1124,7 @@
         "nixos-jellyfin": "nixos-jellyfin",
         "nixpkgs": "nixpkgs_2",
         "omarchy-src": "omarchy-src",
+        "openlogi-src": "openlogi-src",
         "paneru": "paneru",
         "pared": "pared",
         "pared-nixpkgs": "pared-nixpkgs",
