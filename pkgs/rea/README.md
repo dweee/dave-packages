@@ -62,7 +62,7 @@ skills normally.
   Apktool is included on Linux x64 and Apple Silicon, where nixpkgs supplies
   its aapt dependency.
   On Linux it also supplies GDB, Binwalk 3.1.0, Unblob 26.6.4, Wireshark CLI,
-  sigrok-cli 0.7.2 with libsigrokdecode, and mitmdump 12.2.3. On Linux x64 an
+  sigrok-cli 0.7.2 with libsigrokdecode, and mitmdump 12.3.1. On Linux x64 an
   isolated Python supplies pwntools 4.15.0, pyelftools 0.33 and Unicorn 2.1.2.
   `runtime-tools.nix` records the paths and strict-version overrides. Explicit
   caller settings take precedence. All CLI aliases, direct dispatcher and MCP
