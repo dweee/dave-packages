@@ -300,7 +300,12 @@
       nixosModules.horizon = horizonModule ./pkgs/horizon/modules/nixos.nix;
       darwinModules.horizon = horizonModule ./pkgs/horizon/modules/darwin.nix;
       homeManagerModules.horizon = horizonModule ./pkgs/horizon/modules/home-manager.nix;
-      nixosModules.openlogi = openlogiModule (inputs.openlogi-src + "/packaging/linux/nixos-module.nix");
+      nixosModules.openlogi = {
+        # The fork's module also starts the agent with the graphical session.
+        # Only one module can declare programs.openlogi.enable and .package.
+        disabledModules = [ "programs/openlogi.nix" ];
+        imports = [ (openlogiModule (inputs.openlogi-src + "/packaging/linux/nixos-module.nix")) ];
+      };
       darwinModules.openlogi = openlogiModule ./pkgs/openlogi/darwin.nix;
       nixosModules.handy = handyModule "programs" ./pkgs/handy/modules/nixos.nix;
       darwinModules.handy = handyModule "programs" ./pkgs/handy/modules/darwin.nix;
