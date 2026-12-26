@@ -23,6 +23,29 @@ final: prev: {
       (old.stripExclude or [ ]) ++ prev.lib.optionals prev.stdenv.hostPlatform.isDarwin [ "favicon.ico" ];
   });
 
+  # gnustep-base 1.29.0 does not configure with Clang 23 (nixpkgs cdaea047), which
+  # breaks unar, unblob and REA. These are the two patches of nixpkgs#607236; drop
+  # this once the locked nixpkgs has them.
+  gnustep-base =
+    if
+      prev.lib.versionAtLeast prev.clangStdenv.cc.version "23"
+      && !builtins.any (p: prev.lib.hasPrefix "bace6f54" (p.name or "")) prev.gnustep-base.patches
+    then
+      prev.gnustep-base.overrideAttrs (old: {
+        patches = old.patches ++ [
+          (prev.fetchpatch {
+            url = "https://github.com/gnustep/libs-base/commit/bace6f54fd5fb882cb3adc79c87cc82d5c6d9c70.patch";
+            hash = "sha256-+dYOpMulyB2A4O2yILrE0EhrerEmhmN1jY4xwgdxcYo=";
+          })
+          (prev.fetchpatch {
+            url = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
+            hash = "sha256-f3v4JxHnUnIoyfecXx4B051OKyWXLLpHrUZbP9N4WYI=";
+          })
+        ];
+      })
+    else
+      prev.gnustep-base;
+
   # Nachtalb/redlib fork with named MAIN FEEDS. Review steps for moving the pin
   # are in pkgs/redlib/README.md.
   redlib = prev.callPackage ../pkgs/redlib { };
