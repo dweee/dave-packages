@@ -28,6 +28,10 @@
   gdb,
   binwalk,
   unblob,
+  unar,
+  gnustep-base,
+  clangStdenv,
+  fetchpatch,
   wireshark-cli,
   util-linux,
 }:
@@ -115,18 +119,74 @@ let
       };
     }).withPackages
       (p: [ p.pwntools ]);
-  mitmproxyForRea = mitmproxy.overridePythonAttrs (old: {
-    # nixpkgs' 12.3 test-only TLS patch does not apply to this older release.
-    patches = [ ];
-    version = "12.2.3";
-    dependencies = old.dependencies ++ [ python3.pkgs.zstandard ];
-    src = fetchFromGitHub {
-      owner = "mitmproxy";
-      repo = "mitmproxy";
-      tag = "v12.2.3";
-      hash = "sha256-YgM8GjWmWKxOZcahR3+9XO2Xyfu9v8rNgxKn/2oL35Y=";
-    };
+  # REA accepts exactly this version (src/browser/history/CaptureProviderIdentities.ts).
+  mitmproxyForRea =
+    if mitmproxy.version == "12.3.1" then
+      mitmproxy
+    else
+      mitmproxy.overridePythonAttrs {
+        version = "12.3.1";
+        src = fetchFromGitHub {
+          owner = "mitmproxy";
+          repo = "mitmproxy";
+          tag = "v12.3.1";
+          hash = "sha256-Hd8Nk9ycd74aXHodiPKMRGWArpduiAchtxscVZq4W1M=";
+        };
+        # 12.3.2's QUIC code, for the aioquic 1.9 that nixpkgs has beside it.
+        patches =
+          let
+            fromUpstream =
+              rev: hash:
+              fetchpatch {
+                url = "https://github.com/mitmproxy/mitmproxy/commit/${rev}.patch";
+                includes = [
+                  "mitmproxy/*"
+                  "test/*"
+                ];
+                inherit hash;
+              };
+          in
+          [
+            (fromUpstream "18fdbb1288e854d90bab4efc3fa7757fe3903aa9" "sha256-3TWrTqy7VEyBJYp0RWiUi3gMuvWXp0AQThrJ9EZthHQ=")
+            (fromUpstream "5d732750fd090e28009278c5100ba484cc57021a" "sha256-NG+f9rTyZ34TgPE34rOBw3lXaFuLkumc/CJmhPpjx5Q=")
+            (fromUpstream "d05d6645e42fcc7688f174c8e64687f8a8cce72c" "sha256-hlZYHRdnwDV3W4c2X2Ql1pTm3W3o78Rv/snFkyy8sbQ=")
+            (fromUpstream "046618526875cad96d23043bef78b3ffd422b033" "sha256-ppl3AaAVK5rsP/D5jsN7dVdnB3he/K6mQ8ftyZWYT98=")
+            # test_emudhra fails in 12.3.1; this is upstream's rewrite of it (test only).
+            (fetchpatch {
+              url = "https://github.com/mitmproxy/mitmproxy/commit/992052ee92d7ff4d240eafbe1afdf87c94b3f080.patch";
+              includes = [ "test/mitmproxy/addons/test_tlsconfig.py" ];
+              hash = "sha256-kxCt72m8G+yoAWe8xsXjt1U6B2Sh02u8MCFiqi18lng=";
+            })
+          ];
+      };
+  # nixpkgs renames this application, and since 2026-12 its metadata check rejects
+  # a name that differs from the Python distribution. Use it without the rename.
+  binwalkForRea = binwalk.override {
+    uefi-firmware-parser = python3.pkgs.toPythonApplication python3.pkgs.uefi-firmware;
+  };
+  # gnustep-base 1.29.0 does not configure with Clang 23. These are the two patches
+  # of nixpkgs#607236; drop this once the locked nixpkgs has them.
+  gnustepForRea = gnustep-base.overrideAttrs (old: {
+    patches = old.patches ++ [
+      (fetchpatch {
+        url = "https://github.com/gnustep/libs-base/commit/bace6f54fd5fb882cb3adc79c87cc82d5c6d9c70.patch";
+        hash = "sha256-+dYOpMulyB2A4O2yILrE0EhrerEmhmN1jY4xwgdxcYo=";
+      })
+      (fetchpatch {
+        url = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
+        hash = "sha256-f3v4JxHnUnIoyfecXx4B051OKyWXLLpHrUZbP9N4WYI=";
+      })
+    ];
   });
+  unblobForRea =
+    if
+      stdenv.hostPlatform.isLinux
+      && lib.versionAtLeast clangStdenv.cc.version "23"
+      && !lib.any (patch: lib.hasPrefix "bace6f54" (patch.name or "")) gnustep-base.patches
+    then
+      unblob.override { unar = unar.override { gnustep-base = gnustepForRea; }; }
+    else
+      unblob;
   apktoolSupported = lib.elem stdenv.hostPlatform.system [
     "x86_64-linux"
     "aarch64-darwin"
@@ -151,8 +211,8 @@ let
     REA_MITMDUMP_COMMAND = "${mitmproxyForRea}/bin/mitmdump";
     REA_SIGROK_COMMAND = lib.getExe sigrokForRea;
     REA_GDB_COMMAND = lib.getExe gdb;
-    REA_BINWALK_COMMAND = lib.getExe binwalk;
-    REA_UNBLOB_COMMAND = lib.getExe unblob;
+    REA_BINWALK_COMMAND = lib.getExe binwalkForRea;
+    REA_UNBLOB_COMMAND = lib.getExe unblobForRea;
     REA_TSHARK_COMMAND = "${wireshark-cli}/bin/tshark";
     REA_CAPINFOS_COMMAND = "${wireshark-cli}/bin/capinfos";
     # PATH is insufficient: these providers default to /usr/bin/prlimit.
@@ -188,8 +248,8 @@ in
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     gdb
     sigrokForRea
-    binwalk
-    unblob
+    binwalkForRea
+    unblobForRea
     wireshark-cli
   ];
   wrapperArgs = lib.concatStringsSep " \\\n      " (

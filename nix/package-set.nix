@@ -334,15 +334,7 @@ let
     };
     ghidra-mcp = final.callPackage ../pkgs/ghidra-mcp { src = inputs.ghidra-mcp; };
     kuna = final.callPackage ../pkgs/kuna { src = inputs.kuna-src.outPath; };
-    # Built from a held nixpkgs; see rea-nixpkgs in flake.nix.
-    rea =
-      (import inputs.rea-nixpkgs {
-        inherit system;
-        inherit (prev) config;
-        inherit (final) overlays;
-      }).callPackage
-        ../pkgs/rea
-        { };
+    rea = final.callPackage ../pkgs/rea { };
     ghidra-kuna = final.callPackage ../pkgs/ghidra-kuna { };
     rea-kuna = final.callPackage ../pkgs/rea-kuna { };
     zword = final.callPackage ../pkgs/zword { };
