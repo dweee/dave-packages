@@ -1,0 +1,129 @@
+diff --git a/include/CursorTracker/CursorTrackerKwin.hpp b/include/CursorTracker/CursorTrackerKwin.hpp
+new file mode 100644
+index 0000000..1fc0016
+--- /dev/null
++++ b/include/CursorTracker/CursorTrackerKwin.hpp
+@@ -0,0 +1,26 @@
++#pragma once
++
++#include "CursorTracker.hpp"
++
++struct wl_display;
++
++namespace gsr {
++    // Asks KWin which output is active (by default the active output follows the mouse)
++    // instead of walking the planes of every gpu over DRM like CursorTrackerDrm does.
++    // Every DRM ioctl runtime-resumes the gpu, so polling all gpus keeps a laptop dGPU
++    // that has no display connected from ever suspending.
++    class CursorTrackerKwin : public CursorTracker {
++    public:
++        static bool is_supported();
++
++        CursorTrackerKwin(struct wl_display *wayland_dpy);
++        CursorTrackerKwin(const CursorTrackerKwin&) = delete;
++        CursorTrackerKwin& operator=(const CursorTrackerKwin&) = delete;
++        ~CursorTrackerKwin() = default;
++
++        void update() override {}
++        std::optional<CursorInfo> get_latest_cursor_info() override;
++    private:
++        struct wl_display *wayland_dpy = nullptr;
++    };
++}
+diff --git a/meson.build b/meson.build
+index aeab99e..93305ff 100644
+--- a/meson.build
++++ b/meson.build
+@@ -65,6 +65,7 @@ src = [
+     'src/CursorTracker/CursorTrackerHyprland.cpp',
+     'src/CursorTracker/CursorTrackerNiri.cpp',
+     'src/CursorTracker/CursorTrackerSway.cpp',
++    'src/CursorTracker/CursorTrackerKwin.cpp',
+     'src/RegionSelector/RegionSelectorX11.cpp',
+     'src/RegionSelector/RegionSelectorWayland.cpp',
+     'src/DesktopEnvironment/DesktopEnvironmentX11.cpp',
+diff --git a/src/App.cpp b/src/App.cpp
+index 8eab361..21edfba 100644
+--- a/src/App.cpp
++++ b/src/App.cpp
+@@ -17,6 +17,7 @@
+ #include "../include/GlobalHotkeys/GlobalHotkeysLinux.hpp"
+ #include "../include/CursorTracker/CursorTrackerX11.hpp"
+ #include "../include/CursorTracker/CursorTrackerDrm.hpp"
++#include "../include/CursorTracker/CursorTrackerKwin.hpp"
+ #include "../include/CursorTracker/CursorTrackerHyprland.hpp"
+ #include "../include/CursorTracker/CursorTrackerNiri.hpp"
+ #include "../include/CursorTracker/CursorTrackerSway.hpp"
+@@ -471,6 +472,7 @@ namespace gsr {
+             const bool is_hyprland = xdg_current_desktop && strstr(xdg_current_desktop, "Hyprland");
+             const bool is_niri = xdg_current_desktop && strstr(xdg_current_desktop, "niri");
+             const bool is_sway = xdg_current_desktop && strstr(xdg_current_desktop, "sway");
++            const bool is_kde = xdg_current_desktop && strstr(xdg_current_desktop, "KDE");
+ 
+             if(is_hyprland && CursorTrackerHyprland::is_supported())
+                 cursor_tracker = std::make_unique<CursorTrackerHyprland>();
+@@ -478,6 +480,8 @@ namespace gsr {
+                 cursor_tracker = std::make_unique<CursorTrackerNiri>();
+             else if(is_sway && CursorTrackerSway::is_supported())
+                 cursor_tracker = std::make_unique<CursorTrackerSway>();
++            else if((is_kwin || is_kde) && CursorTrackerKwin::is_supported())
++                cursor_tracker = std::make_unique<CursorTrackerKwin>(wayland_dpy);
+             else
+                 cursor_tracker = std::make_unique<CursorTrackerDrm>(wayland_dpy);
+ 
+diff --git a/src/CursorTracker/CursorTrackerKwin.cpp b/src/CursorTracker/CursorTrackerKwin.cpp
+new file mode 100644
+index 0000000..99bf839
+--- /dev/null
++++ b/src/CursorTracker/CursorTrackerKwin.cpp
+@@ -0,0 +1,50 @@
++#include "../../include/CursorTracker/CursorTrackerKwin.hpp"
++#include "../../include/Process.hpp"
++#include "../../include/WindowUtils.hpp"
++
++namespace gsr {
++    static bool get_kwin_active_output_name(std::string &name) {
++        const char *args[] = { "dbus-send", "--session", "--print-reply=literal", "--dest=org.kde.KWin", "/KWin", "org.kde.KWin.activeOutputName", nullptr };
++        std::string output;
++        if(exec_program_on_host_get_stdout(args, output, false) != 0)
++            return false;
++
++        // --print-reply=literal prints the string indented, for example "   eDP-1\n"
++        const size_t start_index = output.find_first_not_of(" \t\n");
++        if(start_index == std::string::npos)
++            return false;
++
++        const size_t end_index = output.find_last_not_of(" \t\n");
++        name = output.substr(start_index, end_index - start_index + 1);
++        return true;
++    }
++
++    // static
++    bool CursorTrackerKwin::is_supported() {
++        std::string name;
++        return get_kwin_active_output_name(name);
++    }
++
++    CursorTrackerKwin::CursorTrackerKwin(struct wl_display *wayland_dpy) : wayland_dpy(wayland_dpy) {
++
++    }
++
++    std::optional<CursorInfo> CursorTrackerKwin::get_latest_cursor_info() {
++        std::string monitor_name;
++        if(!get_kwin_active_output_name(monitor_name))
++            return std::nullopt;
++
++        // KWin doesn't expose the cursor position over D-Bus, use the center of the active output
++        mgl::vec2i position{0, 0};
++        if(wayland_dpy) {
++            for(const Monitor &monitor : get_monitors_wayland(wayland_dpy)) {
++                if(monitor.name == monitor_name) {
++                    position = monitor.position + monitor.size / 2;
++                    break;
++                }
++            }
++        }
++
++        return CursorInfo{ position, std::move(monitor_name) };
++    }
++}
