@@ -6,6 +6,7 @@
   openssl,
   sqlite,
   zstd,
+  coreutils,
   versionCheckHook,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -28,6 +29,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [openssl sqlite (zstd.override {enableStatic = true;})];
 
   env.OPENSSL_NO_VENDOR = true;
+
+  # The tests expect sleep, cat and kill in /bin or /usr/bin, which the build
+  # sandbox does not have, and write under HOME.
+  postPatch = ''
+    substituteInPlace crates/tokscale-cli/src/antigravity.rs \
+      --replace-fail 'Command::new("sleep")' 'Command::new("${coreutils}/bin/sleep")'
+    substituteInPlace crates/tokscale-cli/src/commands/usage/antigravity.rs \
+      --replace-fail '"/usr/bin:/bin"' '"${coreutils}/bin:/bin"'
+  '';
+  preCheck = ''
+    export HOME="$TMPDIR"
+  '';
 
   checkFlags = [
     # Assert systemd unit paths that are not set up on darwin builders
