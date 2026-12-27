@@ -7,6 +7,8 @@
   sqlite,
   zstd,
   coreutils,
+  cacert,
+  python3,
   versionCheckHook,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -35,11 +37,18 @@ rustPlatform.buildRustPackage (finalAttrs: {
   postPatch = ''
     substituteInPlace crates/tokscale-cli/src/antigravity.rs \
       --replace-fail 'Command::new("sleep")' 'Command::new("${coreutils}/bin/sleep")'
+    # The fake amp and security commands call these by their FHS paths.
+    substituteInPlace crates/tokscale-cli/tests/amp_sync.rs \
+      --replace-fail /bin/sleep ${coreutils}/bin/sleep \
+      --replace-fail /bin/cat ${coreutils}/bin/cat
+    substituteInPlace crates/tokscale-cli/tests/helpers/tui_startup_probe.py \
+      --replace-fail /bin/sleep ${coreutils}/bin/sleep
     substituteInPlace crates/tokscale-cli/src/commands/usage/antigravity.rs \
       --replace-fail '"/usr/bin:/bin"' '"${coreutils}/bin:/bin"'
   '';
   preCheck = ''
     export HOME="$TMPDIR"
+    export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
   '';
 
   checkFlags = [
@@ -54,6 +63,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=test_submit_dry_run_preserves_local_date_ahead_of_utc"
     "--skip=test_unpinned_first_scan_still_buckets_by_the_host_timezone"
   ];
+
+  # The macOS terminal tests drive the binary from a Python script.
+  nativeCheckInputs = [python3];
 
   nativeInstallCheckInputs = [versionCheckHook];
   doInstallCheck = true;
