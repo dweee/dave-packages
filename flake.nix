@@ -6,10 +6,8 @@
       flake = false;
     };
     nixpkgs.url = "github:nixos/nixpkgs/08188e72276848880a783b2a36619fe3766f3173";
-    # Held at 0ca9e9c: later revisions (32545a2, 2026-12-05) delete pkgs/wasi-sdk, which
-    # nix/package-set.nix imports for the wasi-sdk package. Move it when that recipe is rehomed.
     nix-zed-extensions = {
-      url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
+      url = "github:SwornSystems/nix-zed-extensions/32545a259f5428f7c4a73d65482a4082f72f9944";
       flake = false;
     };
     mcp-nix = {
@@ -35,7 +33,7 @@
       inputs.uv2nix.follows = "uv2nix";
     };
     openlogi-src = {
-      url = "github:dweee/OpenLogi/3b07ad814e495fa1463f648656e4c7d4c44d590c";
+      url = "github:dweee/OpenLogi/3a66b07885b92517b3a96c8a5b38d27151f7a235";
       flake = false;
     };
     handy-src = {
@@ -65,7 +63,7 @@
       url = "github:oxalica/rust-overlay/571aca634c15edf0765a67167a4aa999f04324fe";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/b394803f5abf796406f930045b998bc581413bdc";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/abf9b7b703aa517e3e4af7e3292446396a0797d3";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -101,7 +99,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
-      url = "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2";
+      url = "github:Noelo-Lab/kuna/5e8f99d69ea16ba9064c5769cb9459dafd8e8de0";
       flake = false;
     };
     slskd-mcp = {
@@ -130,11 +128,13 @@
       flake = false;
     };
     mkw-recomp-src = {
-      url = "github:adriadam10/mkw-recomp/7dcf756fb23d4ac79dd0b052ef7411a0f111407f";
+      url = "github:adriadam10/mkw-recomp/b8525a0d3cd20f9074aa2ceac0eb77b6ec8b96bb";
       flake = false;
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
     pared-nixpkgs.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+    # Held: Pared 2.3.0 and later require Swift 6.4 and macOS 27, and hosts using
+    # this catalogue still run macOS 26. No newer release supports macOS 26.
     pared = {
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
@@ -148,7 +148,7 @@
       flake = false;
     };
     rbxport = {
-      url = "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13";
+      url = "github:chrisle/rbxport/54a81211c634cdeb2b263f94e4947c443046d513";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gdb-mcp = {

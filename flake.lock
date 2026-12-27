@@ -453,17 +453,17 @@
     "kuna-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797571349,
-        "narHash": "sha256-FNHJuf9D6dgfjK9vHksZI8a3p/CXhrrJNMQu/8ZozCI=",
+        "lastModified": 1798218227,
+        "narHash": "sha256-rLuZwkV/8Ue1VxAoQCoy3+JwZKFmVmdkThzsduNndcM=",
         "owner": "Noelo-Lab",
         "repo": "kuna",
-        "rev": "0c40f261a2bded047370847429a86d0673647ba2",
+        "rev": "5e8f99d69ea16ba9064c5769cb9459dafd8e8de0",
         "type": "github"
       },
       "original": {
         "owner": "Noelo-Lab",
         "repo": "kuna",
-        "rev": "0c40f261a2bded047370847429a86d0673647ba2",
+        "rev": "5e8f99d69ea16ba9064c5769cb9459dafd8e8de0",
         "type": "github"
       }
     },
@@ -540,17 +540,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798366580,
-        "narHash": "sha256-gvXqKHyn2/mXEVNV1z2ORv3wBRn6FMHl3+oqLSQHVoo=",
+        "lastModified": 1798386617,
+        "narHash": "sha256-GRPfsWA3kW0dD2vhl4zV29ZWuEZCzC7Wu3oi5fxRsiM=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "7dcf756fb23d4ac79dd0b052ef7411a0f111407f",
+        "rev": "b8525a0d3cd20f9074aa2ceac0eb77b6ec8b96bb",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "7dcf756fb23d4ac79dd0b052ef7411a0f111407f",
+        "rev": "b8525a0d3cd20f9074aa2ceac0eb77b6ec8b96bb",
         "type": "github"
       }
     },
@@ -646,17 +646,17 @@
     "nix-zed-extensions": {
       "flake": false,
       "locked": {
-        "lastModified": 1795526505,
-        "narHash": "sha256-g+C/is+XexDvy1BwbvYgo5hMr+pSrN0q09EU/TLbB8o=",
+        "lastModified": 1796470377,
+        "narHash": "sha256-h6K6OW9odRtTEHyb1P4GGKsoHp0yY+8XFaLd3C4Hb90=",
         "owner": "SwornSystems",
         "repo": "nix-zed-extensions",
-        "rev": "0ca9e9c917b649b074080fec0247c00ee77dd3cd",
+        "rev": "32545a259f5428f7c4a73d65482a4082f72f9944",
         "type": "github"
       },
       "original": {
         "owner": "SwornSystems",
         "repo": "nix-zed-extensions",
-        "rev": "0ca9e9c917b649b074080fec0247c00ee77dd3cd",
+        "rev": "32545a259f5428f7c4a73d65482a4082f72f9944",
         "type": "github"
       }
     },
@@ -879,17 +879,17 @@
     "openlogi-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798316238,
-        "narHash": "sha256-Z0uuF5qIfj+7ddqu2JF4EDh2eSdpNj9OwsrU5RWP3nk=",
+        "lastModified": 1798370900,
+        "narHash": "sha256-69hocCByYVufsT81NWAYz9INsQQfpmkYoIqkDq/sP1U=",
         "owner": "dweee",
         "repo": "OpenLogi",
-        "rev": "3b07ad814e495fa1463f648656e4c7d4c44d590c",
+        "rev": "3a66b07885b92517b3a96c8a5b38d27151f7a235",
         "type": "github"
       },
       "original": {
         "owner": "dweee",
         "repo": "OpenLogi",
-        "rev": "3b07ad814e495fa1463f648656e4c7d4c44d590c",
+        "rev": "3a66b07885b92517b3a96c8a5b38d27151f7a235",
         "type": "github"
       }
     },
@@ -994,17 +994,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1798370104,
-        "narHash": "sha256-dIUNDI/cgkCMLX5oVotjBi9aEd2FT/Ms1a64uM96NKY=",
+        "lastModified": 1798392105,
+        "narHash": "sha256-MXdMlfT7qKB8cMUcrRlWwE7s3xRhHqrqlGPmZdILChU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b394803f5abf796406f930045b998bc581413bdc",
+        "rev": "abf9b7b703aa517e3e4af7e3292446396a0797d3",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "b394803f5abf796406f930045b998bc581413bdc",
+        "rev": "abf9b7b703aa517e3e4af7e3292446396a0797d3",
         "type": "github"
       }
     },
@@ -1064,17 +1064,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795822347,
-        "narHash": "sha256-VZxQ33xR3V0iLMXFbIo598MsGFaWmnBjigK5aGPu+Q0=",
+        "lastModified": 1798009375,
+        "narHash": "sha256-1Sm8EsHPLXm/oBkq1FQR/cPMz0HnmhMxTHtLYf+NXKw=",
         "owner": "chrisle",
         "repo": "rbxport",
-        "rev": "243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13",
+        "rev": "54a81211c634cdeb2b263f94e4947c443046d513",
         "type": "github"
       },
       "original": {
         "owner": "chrisle",
         "repo": "rbxport",
-        "rev": "243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13",
+        "rev": "54a81211c634cdeb2b263f94e4947c443046d513",
         "type": "github"
       }
     },
