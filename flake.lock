@@ -540,17 +540,17 @@
     "mkw-recomp-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798316173,
-        "narHash": "sha256-Fyk6eGja50hGhpr5yoZalrvS0qcjiUNaXTq+qU1FKJA=",
+        "lastModified": 1798386617,
+        "narHash": "sha256-GRPfsWA3kW0dD2vhl4zV29ZWuEZCzC7Wu3oi5fxRsiM=",
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "c0923754193632fb51a7bebc106b390f38069c22",
+        "rev": "b8525a0d3cd20f9074aa2ceac0eb77b6ec8b96bb",
         "type": "github"
       },
       "original": {
         "owner": "adriadam10",
         "repo": "mkw-recomp",
-        "rev": "c0923754193632fb51a7bebc106b390f38069c22",
+        "rev": "b8525a0d3cd20f9074aa2ceac0eb77b6ec8b96bb",
         "type": "github"
       }
     },
@@ -813,17 +813,17 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1798133650,
-        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+        "lastModified": 1798271609,
+        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "github"
       }
     },
@@ -879,17 +879,17 @@
     "openlogi-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798316238,
-        "narHash": "sha256-Z0uuF5qIfj+7ddqu2JF4EDh2eSdpNj9OwsrU5RWP3nk=",
+        "lastModified": 1798370900,
+        "narHash": "sha256-69hocCByYVufsT81NWAYz9INsQQfpmkYoIqkDq/sP1U=",
         "owner": "dweee",
         "repo": "OpenLogi",
-        "rev": "3b07ad814e495fa1463f648656e4c7d4c44d590c",
+        "rev": "3a66b07885b92517b3a96c8a5b38d27151f7a235",
         "type": "github"
       },
       "original": {
         "owner": "dweee",
         "repo": "OpenLogi",
-        "rev": "3b07ad814e495fa1463f648656e4c7d4c44d590c",
+        "rev": "3a66b07885b92517b3a96c8a5b38d27151f7a235",
         "type": "github"
       }
     },
@@ -994,17 +994,17 @@
     },
     "pumpkin-nixpkgs": {
       "locked": {
-        "lastModified": 1798335824,
-        "narHash": "sha256-AoTWXeY7/m/vTLXoAwn2gR7nMJM9T5M04Aym/ZDdoJA=",
+        "lastModified": 1798392105,
+        "narHash": "sha256-MXdMlfT7qKB8cMUcrRlWwE7s3xRhHqrqlGPmZdILChU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ae49e5fd710b7d3df8718ec382ed45b3afa5317b",
+        "rev": "abf9b7b703aa517e3e4af7e3292446396a0797d3",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ae49e5fd710b7d3df8718ec382ed45b3afa5317b",
+        "rev": "abf9b7b703aa517e3e4af7e3292446396a0797d3",
         "type": "github"
       }
     },
@@ -1212,17 +1212,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798273644,
-        "narHash": "sha256-oU9IMC79Amgv5Jl6PtP6srMdS56c/ApC9rKzVBIEIxg=",
+        "lastModified": 1798360360,
+        "narHash": "sha256-o/hgIfdzx63lANwiyxBLifR23vVS6jK6mreNfvka6Fo=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "88bc42d9c5909c2ef279c8231f6f128805dae3a8",
+        "rev": "571aca634c15edf0765a67167a4aa999f04324fe",
         "type": "github"
       },
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "88bc42d9c5909c2ef279c8231f6f128805dae3a8",
+        "rev": "571aca634c15edf0765a67167a4aa999f04324fe",
         "type": "github"
       }
     },
@@ -1273,17 +1273,17 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1798012166,
-        "narHash": "sha256-Nnx/45sWy3razsGGeT2L+SoJLTwge1Y6C1ADcukli2U=",
+        "lastModified": 1798346347,
+        "narHash": "sha256-WqbfB+8+7/MjU9drZ9ghkPvjvpJQFeFzVW0LyK0eB38=",
         "ref": "flakey",
-        "rev": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
-        "revCount": 4315,
+        "rev": "6bdc128bb2b3c234e4b61863c799eb9447e56826",
+        "revCount": 4349,
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
       },
       "original": {
         "ref": "flakey",
-        "rev": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
+        "rev": "6bdc128bb2b3c234e4b61863c799eb9447e56826",
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
       }
