@@ -4,6 +4,8 @@
   rustPlatform,
   openlogi,
   source,
+  sqlite,
+  pkg-config,
   fetchgit,
   ps,
 }:
@@ -27,13 +29,19 @@ openlogi.overrideAttrs (old: {
       "gpui-kit-0.8.1" = themes.outputHash;
     };
   };
+  # Options+ profile import uses rusqlite. Nix links the system library.
+  buildInputs = (old.buildInputs or [ ]) ++ [ sqlite ];
+  nativeBuildInputs = old.nativeBuildInputs ++ lib.optional stdenv.hostPlatform.isDarwin pkg-config;
   env = old.env // {
+    LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     OPENLOGI_THEMES_DIR = "${themes}/themes";
     RUST_MIN_STACK = "16777216";
     # The upstream single-unit fat LTO profile also applies to every
     # workspace test binary when buildRustPackage runs release checks.
     CARGO_PROFILE_RELEASE_LTO = "off";
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
+    # Keep the GPUI desktop and its release test binary within runner memory.
+    CARGO_PROFILE_RELEASE_OPT_LEVEL = "1";
   };
   postPatch = ''
     grep -Fq 'longbridge/gpui-kit?tag=v0.8.1#${themes.rev}' Cargo.lock
