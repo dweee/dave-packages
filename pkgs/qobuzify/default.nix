@@ -10,7 +10,7 @@
 }:
 let
   pname = "qobuzify";
-  version = "0.3.9";
+  version = "0.3.10";
   meta = {
     description = "Qobuz desktop client with synchronized word-by-word lyrics";
     homepage = "https://github.com/matthewprince/qobuzify";
@@ -23,7 +23,7 @@ let
   };
   linuxSrc = fetchurl {
     url = "https://github.com/matthewprince/qobuzify/releases/download/v${version}/Qobuzify-${version}-linux-x86_64.AppImage";
-    hash = "sha256-oZs++YnrrW2VUtWmgoolAG8niCYM0q69vixDEUDqo+o=";
+    hash = "sha256-Dj0nqBvtXF2y6i5PD2bZRnlbahEk84WHtD2BGJhPBrM=";
   };
   contents = appimageTools.extract {
     inherit pname version;
@@ -57,7 +57,7 @@ else
     inherit pname version meta;
     src = fetchurl {
       url = "https://github.com/matthewprince/qobuzify/releases/download/v${version}/Qobuzify-${version}-mac-universal.zip";
-      hash = "sha256-nkbnE+U/IUlFCkZfMwcBH3xZ+j40Luv51EXNk7My+kU=";
+      hash = "sha256-SU6XY3e7jHH7icouunL4nDaOsyki56nkVLf8k3Gor8c=";
     };
     nativeBuildInputs = [ unzip ];
     sourceRoot = ".";

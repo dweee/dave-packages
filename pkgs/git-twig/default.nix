@@ -8,16 +8,16 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "git-twig";
-  version = "0.6.0";
+  version = "0.9.0";
 
   src = fetchFromGitHub {
     owner = "leostera";
     repo = "git-twig";
-    rev = "458b7130b6f024e286d45f5687b3f9cd7a083d47";
-    hash = "sha256-5S8GKjyvskp/UXn7sHE6oM0YPcA/VCyr6YM/0f2j6Hg=";
+    tag = "v0.9.0";
+    hash = "sha256-5mIi7NPZU8UO+HRmNDbek2nJcLP2yVCINMwNNJITPGs=";
   };
 
-  cargoHash = "sha256-0xfBc0LUaaBwnVVzkFd25B4uRdv6XsmGEKjzIVWCK3I=";
+  cargoHash = "sha256-CaCpKfdNdz/6Kmy1w2NH7ccOHsUpH9+TjHWjLja4pnI=";
   cargoBuildFlags = [
     "-p"
     "git-twig"

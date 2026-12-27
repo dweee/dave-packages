@@ -16,17 +16,17 @@
   source =
     if isLinux
     then {
-      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.43.0/spotatui-linux-x86_64.tar.gz";
-      hash = "sha256-kH2d05afie7MMxNFLuixhAiSCxur7UEtffgqSloyh6E=";
+      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-linux-x86_64.tar.gz";
+      hash = "sha256-iih/gxltrSHdUCOBrCH5bD1m9vSDG635XZR53DXnRW0=";
     }
     else {
-      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.43.0/spotatui-macos-aarch64.tar.gz";
-      hash = "sha256-dg9wF2mVN26sPuySpi82MXI0jRPxvwiRwH871CMkzoQ=";
+      url = "https://github.com/LargeModGames/spotatui/releases/download/v0.50.0/spotatui-macos-aarch64.tar.gz";
+      hash = "sha256-ipDbYAX3lhf+NNT/CTUWrM5wQHjxFtlyK+hbBmf+m9o=";
     };
 in
   stdenvNoCC.mkDerivation {
     pname = "spotatui";
-    version = "0.43.0";
+    version = "0.50.0";
     src = fetchurl source;
     nativeBuildInputs = [makeWrapper] ++ lib.optional isLinux autoPatchelfHook;
     buildInputs = lib.optionals isLinux [pipewire alsa-lib openssl stdenv.cc.cc.lib];

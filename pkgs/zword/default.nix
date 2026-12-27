@@ -5,19 +5,19 @@
   autoPatchelfHook,
 }:
 let
-  version = "0.2.4";
+  version = "0.2.6";
   releases = {
     x86_64-linux = {
       target = "x86_64-unknown-linux-gnu";
-      hash = "sha256-/AvhdrOLRK2S8tuywo9t0CG3XWHr7Ye+wQ2pVFiBHhw=";
+      hash = "sha256-QZHrxs7iwqKsjC9NN2fYwRqrVl4XxmC5Ipx2PHe8QG8=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-gnu";
-      hash = "sha256-c9nPsfjkPdfLW2cBAsUKomIJpPIEBraVyYyvEEToZhA=";
+      hash = "sha256-i8SZxs8abag2Gpne495J4Np88riNollt1mnk5RA1fqY=";
     };
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-7U/HO/xAtev2s1kKKkZ3uhcccUdD/kcK5H/mZvlI0Gc=";
+      hash = "sha256-FWDzvQQ71FStlPEdKTGxknTj4ciEKv1zezqlnd/+44g=";
     };
   };
   release =
