@@ -37,7 +37,7 @@
       flake = false;
     };
     handy-src = {
-      url = "github:cjpais/Handy/a822741f9c697b6f6a00c557e4817bf59ae70867";
+      url = "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955";
       flake = false;
     };
     # Preserve the toolchain used to build Handy 0.10.0.
