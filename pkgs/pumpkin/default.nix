@@ -6,6 +6,7 @@
   fetchurl,
   pumpkin,
   rustPlatform,
+  rustfmt,
 }:
 let
   version = "0.3.1+26.4.1-26.70";
@@ -22,6 +23,8 @@ pumpkin.overrideAttrs (
     inherit version;
     # cargoSetupHook makes aws-lc-sys use the system library.
     buildInputs = old.buildInputs ++ [ aws-lc ];
+    # A test regenerates the packet bindings and formats them.
+    nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [ rustfmt ];
     env = old.env // {
       PUMPKIN_MINECRAFT_SERVER_JAR = serverJar;
     };
