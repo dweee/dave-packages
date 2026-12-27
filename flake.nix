@@ -135,6 +135,8 @@
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
     pared-nixpkgs.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+    # Held: Pared 2.3.0 and later require Swift 6.4 and macOS 27, and hosts using
+    # this catalogue still run macOS 26. No newer release supports macOS 26.
     pared = {
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
