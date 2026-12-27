@@ -81,7 +81,8 @@ jobs:
       with:
         hatchet-protocol: cleave
         # Closure exports and artifact staging still write outside /nix.
-        root-safe-haven: '16384'
+        # OpenLogi also keeps its swap file there.
+        root-safe-haven: ${{ matrix.package == 'openlogi' && '32768' || '16384' }}
         witness-carnage: true
     - name: Add swap for the OpenLogi desktop compile
       if: ${{ matrix.package == 'openlogi' && runner.os == 'Linux' }}
