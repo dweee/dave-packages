@@ -2,6 +2,7 @@
 # fetches the 0.2.0+26.3-26.51 tag with that tag's hashes.
 {
   aws-lc,
+  cacert,
   fetchFromGitHub,
   fetchurl,
   pumpkin,
@@ -42,11 +43,16 @@ pumpkin.overrideAttrs (
       name = "pumpkin-0.3.1-vendor";
       hash = "sha256-qC7hggbYEMBtUGpBsgEg0PrNCbTjtzOOu07tnd5rUTE=";
     };
+    # Tests and the server build HTTPS clients, which need a certificate store.
+    preCheck = (old.preCheck or "") + ''
+      export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
+    '';
     # The server has no --version. Its startup banner prints the crate version,
     # so start it in an empty directory and read that.
     doInstallCheck = true;
     installCheckPhase = ''
       runHook preInstallCheck
+      export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
       (
         mkdir "$TMPDIR/server" && cd "$TMPDIR/server"
         HOME="$TMPDIR/server" timeout 60 "$out/bin/pumpkin" nogui </dev/null >../server.log 2>&1 || true

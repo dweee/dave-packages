@@ -275,7 +275,7 @@ let
         pumpkinPkgs = inputs.pumpkin-nixpkgs.legacyPackages.${system};
       in
       (final.callPackage ../pkgs/pumpkin {
-        inherit (pumpkinPkgs) aws-lc pumpkin rustPlatform rustfmt;
+        inherit (pumpkinPkgs) aws-lc cacert pumpkin rustPlatform rustfmt;
       }).overrideAttrs (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pumpkinPkgs.pkg-config ];
         # zstd-sys probes the system library with pkg-config's static mode.
