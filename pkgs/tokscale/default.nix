@@ -6,11 +6,14 @@
   openssl,
   sqlite,
   zstd,
+  coreutils,
+  cacert,
+  python3,
   versionCheckHook,
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tokscale";
-  version = "4.20.1";
+  version = "4.28.0";
 
   __structuredAttrs = true;
 
@@ -18,16 +21,35 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "junhoyeo";
     repo = "tokscale";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-0oDX180SDNlnKr2U3mBE4AOKat+DagennCpmxu4P0Tk=";
+    hash = "sha256-LJTJ2xLzeRURB7a7mv7c7dz/ikj+hx6sxrS85nL1Fk8=";
   };
 
-  cargoHash = "sha256-Oh57ILq8GYWMXW5Ok/xhGnALHJx00bD+fmv7qoMU37w=";
+  cargoHash = "sha256-rOmCQf/hZ0hVAMG6IfTGO1hatxj2q7KS45NyeDrC46k=";
 
   nativeBuildInputs = [pkg-config];
   # The pinned Cargo hook selects system zstd; zstd-sys requests --static.
   buildInputs = [openssl sqlite (zstd.override {enableStatic = true;})];
 
   env.OPENSSL_NO_VENDOR = true;
+
+  # The tests expect sleep, cat and kill in /bin or /usr/bin, which the build
+  # sandbox does not have, and write under HOME.
+  postPatch = ''
+    substituteInPlace crates/tokscale-cli/src/antigravity.rs \
+      --replace-fail 'Command::new("sleep")' 'Command::new("${coreutils}/bin/sleep")'
+    # The fake amp and security commands call these by their FHS paths.
+    substituteInPlace crates/tokscale-cli/tests/amp_sync.rs \
+      --replace-fail /bin/sleep ${coreutils}/bin/sleep \
+      --replace-fail /bin/cat ${coreutils}/bin/cat
+    substituteInPlace crates/tokscale-cli/tests/helpers/tui_startup_probe.py \
+      --replace-fail /bin/sleep ${coreutils}/bin/sleep
+    substituteInPlace crates/tokscale-cli/src/commands/usage/antigravity.rs \
+      --replace-fail '"/usr/bin:/bin"' '"${coreutils}/bin:/bin"'
+  '';
+  preCheck = ''
+    export HOME="$TMPDIR"
+    export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
+  '';
 
   checkFlags = [
     # Assert systemd unit paths that are not set up on darwin builders
@@ -41,6 +63,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=test_submit_dry_run_preserves_local_date_ahead_of_utc"
     "--skip=test_unpinned_first_scan_still_buckets_by_the_host_timezone"
   ];
+
+  # The macOS terminal tests drive the binary from a Python script.
+  nativeCheckInputs = [python3];
 
   nativeInstallCheckInputs = [versionCheckHook];
   doInstallCheck = true;
