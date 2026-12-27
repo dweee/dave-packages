@@ -133,10 +133,10 @@
       url = "github:adriadam10/mkw-recomp/c0923754193632fb51a7bebc106b390f38069c22";
       flake = false;
     };
-    # Swift and SwiftPM 6.2.4+ are required by Pared.
-    pared-nixpkgs.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+    # Swift and SwiftPM 6.4+ are required by Pared.
+    pared-nixpkgs.url = "github:NixOS/nixpkgs/1fbe61b5b2777efca71359c92e61e1a638760997";
     pared = {
-      url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
+      url = "github:4evy/pared/6e620924b4110112b64e270aeaf2a6426b780574";
       inputs.nixpkgs.follows = "pared-nixpkgs";
     };
     # Held at the 0.36.0-dev.14 release (b3c8852); 0.36.0-dev.16, dev.17 and the "maps" head are newer.
