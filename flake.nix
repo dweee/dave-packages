@@ -101,7 +101,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
-      url = "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2";
+      url = "github:Noelo-Lab/kuna/5e8f99d69ea16ba9064c5769cb9459dafd8e8de0";
       flake = false;
     };
     slskd-mcp = {
