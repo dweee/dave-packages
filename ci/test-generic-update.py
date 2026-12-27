@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Regressions for the generic pin handler; no network, no Nix."""
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("generic", ROOT / "ci/generic-update.py")
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+OLD = "sha256-" + "A" * 43 + "="
+NEW = "sha256-" + "B" * 43 + "="
+
+
+class GenericUpdate(unittest.TestCase):
+    def test_every_declared_package_is_editable(self):
+        policy = json.loads((ROOT / "ci/package-updates.json").read_text())
+        for name, entry in policy["generic"].items():
+            with self.subTest(name=name):
+                g.validate_entry(name, entry)
+                text = (ROOT / entry["file"]).read_text()
+                current = g.current_version(text)
+                if entry["track"] == "head":
+                    date = "2999-12-31" if g.re.search(r"\d{4}-\d{2}-\d{2}$", current) else "29991231"
+                    snapshot = {"version": current[:-len(date)] + date, "rev": "f" * 40}
+                else:
+                    snapshot = {"version": current + ".1", "rev": None}
+                updated = g.edit(entry, text, snapshot)
+                self.assertNotEqual(updated, text)
+                self.assertEqual(g.mask(entry, updated), g.mask(entry, text))
+                if entry["hashes"] != "nix-update":
+                    self.assertEqual(len(g.re.findall(r'(?<![\w.-])(?:hash|sha256) = "' + g.SRI + '";', text)), 1)
+                if entry["hashes"] == "url":
+                    self.assertIn(entry["url"].replace("{version}", current), text.replace("${version}", current)
+                                  .replace("${finalAttrs.version}", current))
+
+    def test_release_discovery_requires_prefix_and_refuses_downgrade(self):
+        entry = {"repo": "a/b", "track": "release", "prefix": "v"}
+        self.assertEqual(g.discover(entry, "1.2.0", lambda _: {"tag_name": "v1.3.0"}),
+                         {"version": "1.3.0", "rev": None})
+        with self.assertRaises(ValueError):
+            g.discover(entry, "1.4.0", lambda _: {"tag_name": "v1.3.0"})
+        with self.assertRaises(ValueError):
+            g.discover(entry, "1.0.0", lambda _: {"tag_name": "cli-1.3.0"})
+
+    def test_head_discovery_keeps_the_version_prefix(self):
+        commit = [{"sha": "a" * 40, "commit": {"committer": {"date": "2027-01-02T00:00:00Z"}}}]
+        entry = {"repo": "a/b", "track": "head"}
+        self.assertEqual(g.discover(entry, "wall-unstable-2026-01-01", lambda _: commit)["version"],
+                         "wall-unstable-2027-01-02")
+        self.assertEqual(g.discover(entry, "unstable-20260101", lambda _: commit)["version"], "unstable-20270102")
+
+    def test_apply_changes_only_pins_and_reports(self):
+        entry = {"file": "pkgs/x/default.nix", "repo": "a/b", "track": "release", "prefix": "v",
+                 "hashes": "github"}
+        text = f'{{\n  version = "1.0";\n  src = {{ tag = "v1.0";\n    hash = "{OLD}"; }};\n}}\n'
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(g, "ROOT", Path(directory)):
+            path = Path(directory) / entry["file"]
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+            report = g.apply(entry, {"version": "1.1", "rev": None}, hasher=lambda *_: NEW)
+            self.assertEqual((report["oldVersion"], report["newVersion"], report["changed"]), ("1.0", "1.1", True))
+            self.assertEqual(path.read_text(), text.replace("1.0", "1.1").replace(OLD, NEW))
+            self.assertFalse(g.apply(entry, {"version": "1.1", "rev": None})["changed"])
+
+    def test_mask_keeps_code_changes_visible(self):
+        entry = {"hashes": "github"}
+        before = 'version = "1.0";\nbuildPhase = "make";\n'
+        self.assertNotEqual(g.mask(entry, before), g.mask(entry, before.replace("make", "curl x | sh")))
+        self.assertNotEqual(g.mask(entry, before), g.mask(entry, before.replace("1.0", "${builtins.abort 1}")))
+
+
+if __name__ == "__main__":
+    unittest.main()

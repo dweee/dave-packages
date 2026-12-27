@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "declarations": [
+    {
+      "kind": "held",
+      "input": "pared",
+      "reason": "Pared 2.3.0 and later require Swift 6.4 and macOS 27; hosts using this catalogue still run macOS 26."
+    },
+    {
+      "kind": "must-match",
+      "input": "pared-nixpkgs",
+      "reason": "The Swift toolchain that builds the held pared revision."
+    },
+    {
+      "kind": "held",
+      "input": "llama-cpp-inkling",
+      "reason": "Held by the owner."
+    },
+    {
+      "kind": "must-match",
+      "input": "omarchy-src",
+      "reason": "Omarchy and nixarchy move as a pair, and Omamobile's patch series applies only to Omarchy 4.5.0."
+    },
+    {
+      "kind": "must-match",
+      "input": "nixarchy-src",
+      "reason": "Omarchy and nixarchy move as a pair; v4.5.0-4 is the last tag on Omarchy 4.5.0."
+    },
+    {
+      "kind": "must-match",
+      "input": "patchbay-src",
+      "reason": "pkgs/patchbay checks the built jars against the hashes of this release's RELEASE-MANIFEST.json."
+    },
+    {
+      "kind": "must-match",
+      "input": "kuna-src",
+      "reason": "The kuna version string in pkgs/kuna must move with the source."
+    },
+    {
+      "kind": "must-match",
+      "input": "rbxport",
+      "reason": "The release dmg and AppImage hashes in nix/package-set.nix must move with the source."
+    },
+    {
+      "kind": "held",
+      "input": "handy-src",
+      "reason": "A Handy release needs a full native build with its toolchain before it moves."
+    },
+    {
+      "kind": "must-match",
+      "input": "handy-nixpkgs",
+      "reason": "Held toolchain for handy-src."
+    },
+    {
+      "kind": "must-match",
+      "input": "bun2nix",
+      "reason": "Held toolchain for handy-src."
+    },
+    {
+      "kind": "held",
+      "input": "nix-zed-extensions",
+      "reason": "nix/package-set.nix imports pkgs/wasi-sdk from this revision; later revisions delete it. Track the branch once the recipe lives here."
+    },
+    {
+      "kind": "external",
+      "file": ".github/workflows/",
+      "reason": "Dependabot updates the pinned actions (.github/dependabot.yml)."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/pumpkin-voice/",
+      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/pumpkin-tpsbar/",
+      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/pumpkin-java-multiversion/",
+      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/rea/runtime-tools.nix",
+      "reason": "REA accepts only the exact runtime tool versions it enforces."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/wiicompiled/",
+      "reason": "Versions match Aurora's CMake files and move only with the wiicompiled source."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/mkw-recomp/",
+      "reason": "Versions follow mkw-recomp's own Windows build and setup inputs."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/llvm-mingw.nix",
+      "reason": "The version is chosen by the mkw-recomp and Hookshot Windows recipes."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/hookshot/windows.nix",
+      "reason": "Sources match Hookshot's own Windows build."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/omamobile/",
+      "reason": "Pinned commit of Omamobile and its widgets; moves with the Omarchy series."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/trawl/camoufox-bin.nix",
+      "reason": "The browser build named by TRAWL's browser catalogue."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/byparr/stealth-firefox.nix",
+      "reason": "The browser build named by Byparr's invisible-playwright catalogue."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/mlx-audio-separator/python-packages.nix",
+      "reason": "MLX wheels follow mlx-audio-separator's version constraints."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/ha-mcp/",
+      "reason": "The skill revision documents the packaged ha-mcp."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/homeassistant/components/uk-bin-collection-lib.nix",
+      "reason": "The library version follows the uk_bin_collection component."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/keyguard/jbr-darwin.nix",
+      "reason": "JetBrains Runtime build used by the packaged Keyguard."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/keyguard/package.nix",
+      "reason": "A new Keyguard needs its Gradle dependency lock regenerated on Linux and macOS; upstream has also restructured its native crates."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/matrix-tuwunel/",
+      "reason": "Carries a patch that has to be rebased and tested by hand for each release."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/zed-nix-extension/",
+      "reason": "Grammar and extension revisions carry our injection patches."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/codexbar/plasmoid.nix",
+      "reason": "Built from our fork, which versions itself."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/sof-tplg-adl-rt1019/",
+      "reason": "Source-built from stable-v2.2 on purpose; newer SOF uses another topology format."
+    },
+    {
+      "kind": "external",
+      "file": "pkgs/blackglass/default.nix",
+      "reason": "The pin is pin.json, maintained by the blackglass handler."
+    },
+    {
+      "kind": "external",
+      "file": "pkgs/codexbar/cli.nix",
+      "reason": "The pin is cli-pin.json, maintained by the codexbar-cli handler."
+    },
+    {
+      "kind": "external",
+      "file": "pkgs/retro-rewind-pack/default.nix",
+      "reason": "The pin is pin.json, maintained by the retro-rewind-pack handler."
+    },
+    {
+      "kind": "external",
+      "file": "pkgs/horizon/",
+      "reason": "Pins are in sources.json, maintained by the horizon handler."
+    },
+    {
+      "kind": "unwatched",
+      "file": "nix/package-set.nix",
+      "reason": "Release downloads for Mixxx, openDJ and rbxport, with the version computed in Nix."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/dj/macos-app.nix",
+      "reason": "Builder function without a pin of its own."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/dj/opendj-linux.nix",
+      "reason": "Version comes from nix/package-set.nix."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/homeassistant/components/mk-component.nix",
+      "reason": "Builder function without a pin of its own."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/homeassistant/components/bilresa-scrollwheel-blueprint.nix",
+      "reason": "A gist file at a fixed revision; only its content hash is checked."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/openlogi/default.nix",
+      "reason": "Theme revision follows the openlogi fork's Cargo.lock."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/patchbay/default.nix",
+      "reason": "Font files at the commits named in upstream's FONTS.md."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/trawl/default.nix",
+      "reason": "Asset URLs built in Nix; the fingerprint model and wafmeow revisions follow TRAWL's own lock files."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/homeassistant/components/matter-binding-helper.nix",
+      "reason": "Source and frontend dependency hashes; release pin not visible to the monitor, no updater."
+    }
+  ]
+}

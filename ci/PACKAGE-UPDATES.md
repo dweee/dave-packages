@@ -54,6 +54,41 @@ Current package handlers:
   package installs optional Plasma 6, Aurorae, Kvantum, SDDM and wallpaper
   assets into their proper data directories; it does not select a theme.
 
+## Generic pins
+
+Plain GitHub pins are listed under `generic` in `ci/package-updates.json` and
+handled by `ci/generic-update.py`; no per-package script is needed. An entry
+names the pin file, the repository, what to follow (`release` or the default
+branch `head`), and how hashes are recomputed:
+
+- `github`: the source hash of the repository at the new tag or commit;
+- `url`: the hash of the release asset named by the `url` template;
+- `nix-update`: source and dependency hashes through
+  `nix-update --version=skip` for the flake package `attr`.
+
+The publisher accepts changes to literal `version`, `rev`, `tag` and hash
+fields (and the templated `url`) only. A new version that needs a recipe change
+fails in the PR's native builds; fix it in an ordinary PR.
+
+## Failing handlers
+
+A handler that fails is left out with its files restored, the others are still
+proposed, and the PR lists it. The run then fails in `report-failures`.
+
+## Holds and unwatched pins
+
+`ci/pin-holds.json` records, with a reason, every pin that no updater moves on
+purpose: `held`, `must-match` (moves only with something else), `external`
+(another updater, such as Dependabot) and `unwatched` (the monitor cannot read
+a pin from the file). Entries name a `file` (a trailing `/` covers a
+directory), optionally a `repository`, or a flake `input`.
+
+The weekly monitor fails on a stale pin that has neither a handler nor a
+declaration (`unwatched` does not excuse one), on a file it cannot read that is
+not explained, and on an input pinned to a revision without a reason. Add a
+handler or a declaration; do not add a declaration only to silence a pin that
+should be updated.
+
 For a reproducible local preparation on a clean owning-repository checkout:
 
 ```sh

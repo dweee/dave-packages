@@ -32,6 +32,8 @@ jobs:
       - name: Handler and publication regressions
         run: |
           python3 ci/test-package-updates.py
+          python3 ci/test-generic-update.py
+          python3 ci/test-pin-holds.py
           python3 ci/test-codexbar-update.py
           python3 ci/test-retro-rewind-update.py
           python3 ci/test-yaas-update.py
@@ -47,6 +49,7 @@ jobs:
     timeout-minutes: 120
     outputs:
       changed: ${{ steps.prepare.outputs.changed }}
+      failed: ${{ steps.prepare.outputs.failed }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -128,3 +131,16 @@ jobs:
         env:
           AUTOMATION_TOKEN: ${{ secrets.UPDATE_TOKEN || github.token }}
         run: python3 ci/package-updates.py publish --proposal "$RUNNER_TEMP/package-proposal/package-update-proposal.json"
+  report-failures:
+    # The PR carries the pins that did update; the run still ends red.
+    needs: prepare
+    if: ${{ needs.prepare.outputs.failed != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail for handlers left out of the proposal
+        env:
+          FAILED_HANDLERS: ${{ needs.prepare.outputs.failed }}
+        run: |
+          echo "::error::Package updaters failed: $FAILED_HANDLERS"
+          exit 1

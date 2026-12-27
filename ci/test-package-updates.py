@@ -254,6 +254,45 @@ print(json.dumps({'changed':old!=new}))
         self.assertEqual(again["files"], {})
         self.assertEqual(self.g("status", "--porcelain"), "")
 
+    def test_a_failing_handler_is_left_out_without_blocking_the_others(self):
+        other = "pkgs/blackglass/pin.json"
+        good = self.root / "pkgs/codexbar/update.py"
+        good.write_text("""import argparse,pathlib,json
+p=argparse.ArgumentParser();p.add_argument('--write-snapshot');p.add_argument('--snapshot');p.add_argument('--apply',action='store_true');a=p.parse_args()
+f=pathlib.Path('pkgs/codexbar/cli-pin.json')
+if a.write_snapshot:pathlib.Path(a.write_snapshot).write_text('{}')
+if a.apply:f.write_text(json.dumps(dict(json.loads(f.read_text()),version='2.0.0'))+'\\n');print('{}')
+""")
+        bad = self.root / "pkgs/blackglass/update.py"
+        bad.parent.mkdir(parents=True)
+        bad.write_text("""import pathlib,sys
+if '--apply' in sys.argv:
+    pathlib.Path('pkgs/blackglass/pin.json').write_text('half written')
+    pathlib.Path('stray').write_text('x')
+    sys.exit(1)
+if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
+""")
+        (self.root / other).write_text("{}\n")
+        self.g("add", ".")
+        self.g("commit", "-qm", "fixture handlers")
+        policy = {"handlers": {"broken": {"script": "pkgs/blackglass/update.py", "files": [other]},
+                               "codexbar-cli": {"script": "pkgs/codexbar/update.py", "files": [PIN]}}}
+        self.config_mock.return_value = policy, self.rules, {PIN, other}
+        value = u.prepare(Path(self.temporary.name) / "prepared.json")
+        self.assertEqual(set(value["files"]), {PIN})
+        self.assertEqual(set(value["failed"]), {"broken"})
+        self.assertEqual((self.root / other).read_text(), "{}\n")
+        self.assertFalse((self.root / "stray").exists())
+        self.assertIn("`broken`", u.left_out(value["failed"]))
+
+    def test_generic_pin_normalizer_allows_pins_only(self):
+        entry = {"hashes": "github"}
+        with patch.dict(u.GENERIC, {"pkgs/x.nix": entry}):
+            before = b'version = "1.0";\ninstallPhase = "cp";\n'
+            u.validate_change("pkgs/x.nix", before, before.replace(b"1.0", b"1.1"))
+            with self.assertRaises(ValueError):
+                u.validate_change("pkgs/x.nix", before, before.replace(b'"cp"', b'"rm"'))
+
 
 class GuardTests(unittest.TestCase):
     def test_actual_handler_registry_has_disjoint_scoped_files(self):

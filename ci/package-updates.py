@@ -24,6 +24,12 @@ spec = importlib.util.spec_from_file_location("package_forge", ROOT / "ci/automa
 forge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(forge)
 channel = forge.channel
+spec = importlib.util.spec_from_file_location("generic_update", ROOT / "ci/generic-update.py")
+generic = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(generic)
+GENERIC_SCRIPT = "ci/generic-update.py"
+# Pin file -> declared generic entry, filled by configuration() from the trusted checkout.
+GENERIC = {}
 
 
 def git(*args, env=None):
@@ -51,10 +57,21 @@ def configuration():
                 or entry.get("files") != list(forge.INPUT_FILES)
                 or entry.get("publication") != "ci/automation-forge.py inputs"):
             raise ValueError("Invalid input handler inventory")
+    GENERIC.clear()
+    for name, declared in policy.get("generic", {}).items():
+        generic.validate_entry(name, declared)
+        if name in policy["handlers"]:
+            raise ValueError("Duplicate package handler")
+        policy["handlers"][name] = {"script": GENERIC_SCRIPT, "args": ["--package", name],
+                                    "files": [declared["file"]]}
+        GENERIC[declared["file"]] = declared
     files = []
     for name, entry in policy["handlers"].items():
         if not re.fullmatch(r"[a-z][a-z0-9-]+", name):
             raise ValueError("Invalid package handler")
+        if entry["script"] == GENERIC_SCRIPT and entry["files"][0] in GENERIC:
+            files.extend(entry["files"])
+            continue
         if ".." in entry["script"] or (entry["script"] != "scripts/update-geoip.py" and not re.fullmatch(r"pkgs/[a-z0-9._/-]+[.]py", entry["script"])):
             raise ValueError("Invalid package updater script")
         for path in entry["files"]:
@@ -68,6 +85,8 @@ def configuration():
 
 def normalized(path, content):
     """Allow data changes, never executable changes hidden in a routine pin PR."""
+    if path in GENERIC:
+        return generic.mask(GENERIC[path], content.decode())
     if path == "pkgs/yaas/default.nix":
         text = content.decode()
         for name, valid in [("version", DATED), ("rev", SHA), ("hash", SRI), ("cargoHash", SRI)]:
@@ -159,6 +178,51 @@ def validate_change(path, old, new):
         raise ValueError("Preserving manual source edits in " + path)
 
 
+def dirty():
+    changed = git("diff", "HEAD", "--no-renames", "--name-only").splitlines()
+    return set(changed), set(git("ls-files", "--others", "--exclude-standard").splitlines())
+
+
+def restore(keep):
+    """Drop every change except the pins that earlier handlers completed."""
+    changed, untracked = dirty()
+    if changed - keep:
+        git("checkout", "HEAD", "--", *sorted(changed - keep))
+    for path in untracked:
+        (ROOT / path).unlink()
+
+
+def run_handler(entry, snapshot, frozen, before, done):
+    script = [sys.executable, str(ROOT / entry["script"]), *entry.get("args", [])]
+    # Resolve once, then apply that exact snapshot. Discovery cannot chase
+    # a moving upstream while coordinated hashes are being regenerated.
+    if frozen:
+        if snapshot.is_symlink() or not snapshot.is_file():
+            raise ValueError("Missing frozen handler snapshot")
+        subprocess.run([*script, "--snapshot", str(snapshot)], cwd=ROOT, check=True, timeout=1800)
+    else:
+        subprocess.run([*script, "--write-snapshot", str(snapshot)], cwd=ROOT, check=True, timeout=1800)
+    result = subprocess.run([*script, "--snapshot", str(snapshot), "--apply"], cwd=ROOT,
+                            check=True, text=True, capture_output=True, timeout=3600)
+    report = json.loads(result.stdout)
+    changed, untracked = dirty()
+    changed -= done
+    if untracked or not changed <= set(entry["files"]):
+        raise ValueError("Updater changed files outside its declared pin scope")
+    changes = {}
+    for path in sorted(changed):
+        candidate = ROOT / path
+        if candidate.is_symlink() or not candidate.is_file():
+            raise ValueError("Updater removed or replaced a pin file")
+        new = candidate.read_bytes()
+        if len(new) > 4 * 1024 * 1024:
+            raise ValueError("Oversize generated pin file")
+        validate_change(path, before[path], new)
+        changes[path] = {"oldSHA256": digest(before[path]), "newSHA256": digest(new),
+                         "content": base64.b64encode(new).decode()}
+    return report, changes
+
+
 def prepare(proposal, snapshots=None, handler="all"):
     policy, rules, allowed = configuration()
     handlers = policy["handlers"]
@@ -171,46 +235,30 @@ def prepare(proposal, snapshots=None, handler="all"):
         raise ValueError("Package preparation requires a clean checkout")
     base = git("rev-parse", "HEAD^{commit}")
     before = {name: (ROOT / name).read_bytes() for name in allowed}
-    reports = {}
+    reports, failed, files = {}, {}, {}
     with tempfile.TemporaryDirectory(prefix="package-discovery-") as directory:
         for name, entry in handlers.items():
             forge.phase("discover-" + name)
             snapshot = (snapshots or Path(directory)) / (name + ".json")
-            script = [sys.executable, str(ROOT / entry["script"])]
-            # Resolve once, then apply that exact snapshot. Discovery cannot chase
-            # a moving upstream while coordinated hashes are being regenerated.
-            if snapshots:
-                if snapshot.is_symlink() or not snapshot.is_file():
-                    raise ValueError("Missing frozen handler snapshot: " + name)
-                subprocess.run([*script, "--snapshot", str(snapshot)], cwd=ROOT, check=True, timeout=1800)
-            else:
-                subprocess.run([*script, "--write-snapshot", str(snapshot)], cwd=ROOT, check=True, timeout=1800)
-            result = subprocess.run([*script, "--snapshot", str(snapshot), "--apply"], cwd=ROOT,
-                                    check=True, text=True, capture_output=True, timeout=3600)
-            reports[name] = json.loads(result.stdout)
-    changed = git("diff", "HEAD", "--no-renames", "--name-only").splitlines()
-    untracked = git("ls-files", "--others", "--exclude-standard").splitlines()
-    if untracked or not set(changed) <= allowed:
-        raise ValueError("Updater changed files outside its declared pin scope")
-    files = {}
-    for path in changed:
-        candidate = ROOT / path
-        if candidate.is_symlink() or not candidate.is_file():
-            raise ValueError("Updater removed or replaced a pin file")
-        new = candidate.read_bytes()
-        if len(new) > 4 * 1024 * 1024:
-            raise ValueError("Oversize generated pin file")
-        validate_change(path, before[path], new)
-        files[path] = {"oldSHA256": digest(before[path]), "newSHA256": digest(new),
-                       "content": base64.b64encode(new).decode()}
+            try:
+                report, changes = run_handler(entry, snapshot, bool(snapshots), before, set(files))
+            except Exception as error:
+                # One broken upstream or recipe must not block the other pins.
+                restore(set(files))
+                failed[name] = forge.failure_detail(error)
+                print(f"Package handler {name} left out: {failed[name]}", file=sys.stderr)
+                continue
+            reports[name] = report
+            files.update(changes)
     if git("rev-parse", "HEAD^{commit}") != base:
         raise ValueError("Source ref changed during package discovery")
     value = {"version": 1, "repository": rules["repository"], "base": base,
-             "files": files, "reports": reports}
+             "files": files, "reports": reports, "failed": failed}
     proposal.write_text(json.dumps(value, indent=2) + "\n")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
             output.write("changed=" + str(bool(files)).lower() + "\n")
+            output.write("failed=" + " ".join(sorted(failed)) + "\n")
     return value
 
 
@@ -321,6 +369,16 @@ def protect_legacy_pr_family(rules, prs, base, env, label, prefix, legacy_files)
             raise ValueError(f"Preserving existing {label} PR; incorporate its reviewed ancestry before publishing another")
 
 
+def left_out(failed):
+    if not isinstance(failed, dict) or not failed:
+        return ""
+    lines = [f"- `{name}`: {reason}" for name, reason in sorted(failed.items())
+             if re.fullmatch(r"[a-z][a-z0-9-]+", name) and re.fullmatch(r"[ -~]{0,400}", str(reason))
+             and not set("`@<") & set(str(reason))]
+    return ("Left out because their updater failed; these pins are unchanged:\n\n"
+            + "\n".join(lines) + "\n\n")
+
+
 def publish(proposal):
     _, rules, allowed = configuration()
     if proposal.is_symlink() or proposal.stat().st_size > 16 * 1024 * 1024:
@@ -389,7 +447,8 @@ def publish(proposal):
                 head = new_head
     body = ("Deterministic package discovery and coordinated source/hash regeneration. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
-            "No activation is performed.\n\n```json\n" + json.dumps(value.get("reports", {}), indent=2) + "\n```\n\n" + MARKER)
+            "No activation is performed.\n\n" + left_out(value.get("failed", {}))
+            + "```json\n" + json.dumps(value.get("reports", {}), indent=2) + "\n```\n\n" + MARKER)
     if current:
         # The branch can be updated before GitHub refreshes the PR. Retry
         # only reads of our own previous head, never a write or a third SHA.
