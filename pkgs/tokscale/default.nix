@@ -10,7 +10,7 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "tokscale";
-  version = "4.20.1";
+  version = "4.28.0";
 
   __structuredAttrs = true;
 
@@ -18,10 +18,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "junhoyeo";
     repo = "tokscale";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-0oDX180SDNlnKr2U3mBE4AOKat+DagennCpmxu4P0Tk=";
+    hash = "sha256-LJTJ2xLzeRURB7a7mv7c7dz/ikj+hx6sxrS85nL1Fk8=";
   };
 
-  cargoHash = "sha256-Oh57ILq8GYWMXW5Ok/xhGnALHJx00bD+fmv7qoMU37w=";
+  cargoHash = "sha256-rOmCQf/hZ0hVAMG6IfTGO1hatxj2q7KS45NyeDrC46k=";
 
   nativeBuildInputs = [pkg-config];
   # The pinned Cargo hook selects system zstd; zstd-sys requests --static.
