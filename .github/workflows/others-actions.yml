@@ -27,7 +27,7 @@ jobs:
       publish_matrix: ${{ steps.matrix.outputs.publish_matrix }}
       has_publish_jobs: ${{ steps.matrix.outputs.has_publish_jobs }}
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
         fetch-depth: 0
@@ -39,7 +39,7 @@ jobs:
         python3 ci/test-cache-only.py
         python3 ci/test-public-source.py
         python3 ci/test-retain-build-outputs.py
-    - uses: DeterminateSystems/determinate-nix-action@92957199488000b908fdad19f63711000965d8f3
+    - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
       with:
         source-tag: v3.24.1
         summarize: false
@@ -72,7 +72,7 @@ jobs:
       max-parallel: 16
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
         submodules: recursive
@@ -83,7 +83,7 @@ jobs:
         # Closure exports and artifact staging still write outside /nix.
         root-safe-haven: '16384'
         witness-carnage: true
-    - uses: DeterminateSystems/determinate-nix-action@92957199488000b908fdad19f63711000965d8f3
+    - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
       with:
         source-tag: v3.24.1
         summarize: false
@@ -183,7 +183,7 @@ jobs:
       run: python3 ci/transfer-closures.py export --directory closure-transfer --manifest cache-outputs.txt
       id: cache_transfer
       if: ${{ always() && !cancelled() && !matrix.build_only && hashFiles('cache-outputs.txt') != '' }}
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
         name: nix-${{ matrix.system }}-${{ matrix.package }}-${{ github.sha }}
         path: closure-transfer/
@@ -211,10 +211,10 @@ jobs:
       max-parallel: 6
       matrix: ${{ fromJSON(needs.plan.outputs.publish_matrix) }}
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
-    - uses: DeterminateSystems/determinate-nix-action@92957199488000b908fdad19f63711000965d8f3
+    - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
       with:
         source-tag: v3.24.1
         summarize: false
@@ -225,7 +225,7 @@ jobs:
           accept-flake-config = false
           substituters = https://cache.nixos.org/
           extra-substituters =
-    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
       with:
         name: nix-${{ matrix.system }}-${{ matrix.package }}-${{ github.sha }}
         path: closure-transfer
