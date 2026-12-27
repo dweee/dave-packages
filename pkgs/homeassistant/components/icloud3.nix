@@ -7,12 +7,13 @@ mkGithubComponent {
   owner = "gcobb321";
   repo = "icloud3";
   domain = "icloud3";
-  version = "3.7.5";
-  hash = "sha256-zAEMgcrz5NB+lHCz6zY0OxwbW1LebRdNCrcYoc+93Zc=";
+  version = "3.8.4";
+  hash = "sha256-DF8Zhit9+p9Iu6lzwPvJbsXfbAsAUHhY5j2bM2yZeoc=";
 
   dependencies = with home-assistant.python3Packages; [
     srp
     fido2
+    curl-cffi
   ];
 
   meta = with lib; {
