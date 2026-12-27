@@ -13,16 +13,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "baken";
-  version = "4.15.2";
+  version = "4.20.1";
 
   src = fetchFromGitHub {
     owner = "M-Igashi";
     repo = "baken";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-zG8cPCnL+sw7uVqG2YGa5mqKUnLevZ9jON9HUc1yV6w=";
+    hash = "sha256-n2PcBXYAHDFWyscAqr4ZwEIIGzEiL4clV7TkI2rV5iA=";
   };
 
-  cargoHash = "sha256-aSYIbZF6Lw7CjuXY9JfM8MRd1o23jpMvo4KK7HtUMnA=";
+  cargoHash = "sha256-Roya9AnorZ35hcEgqwWy6e4XHcvYGV9wAV7d1LlOPXM=";
 
   nativeBuildInputs = [
     makeWrapper
