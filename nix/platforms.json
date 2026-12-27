@@ -87,7 +87,8 @@
     "wiicompiled-translator",
     "zed-nix-extension",
     "zed-rust-toolchain",
-    "zword"
+    "zword",
+    "amll-player"
   ],
   "x86_64-linux": [
     "atuin",
@@ -209,7 +210,11 @@
     "wiicompiled-translator",
     "yaas",
     "zed-nix-extension",
-    "zword"
+    "zword",
+    "amll-player",
+    "bxt-launcher",
+    "sung",
+    "wizarr"
   ],
   "aarch64-linux": [
     "atuin",
@@ -305,6 +310,8 @@
     "wiicompiled-setup-unwrapped",
     "wiicompiled-translator",
     "zed-nix-extension",
-    "zword"
+    "zword",
+    "sung",
+    "wizarr"
   ]
 }

@@ -40,8 +40,12 @@ def validate_entry(name, entry):
         if entry["track"] != "release" or not entry.get("url", "").startswith(
                 "https://github.com/" + entry["repo"] + "/releases/download/"):
             raise ValueError("Invalid release asset template: " + name)
-    if entry["hashes"] == "nix-update" and not re.fullmatch(r"[a-z][a-z0-9-]+", entry.get("attr", "")):
+    if entry["hashes"] == "nix-update" and not re.fullmatch(
+            r"(cacheOnlyPackages[.]x86_64-linux[.])?[a-z][a-z0-9-]+", entry.get("attr", "")):
         raise ValueError("nix-update entries need a flake package attribute: " + name)
+    if "subpackage" in entry and (entry["hashes"] != "nix-update"
+                                  or not re.fullmatch(r"[a-z][a-z0-9-]*", entry["subpackage"])):
+        raise ValueError("Invalid subpackage: " + name)
 
 
 def entry_for(name):
@@ -155,6 +159,15 @@ def source_hash(entry, snapshot):
     return json.loads(run("nix", "flake", "prefetch", "--json", f'github:{entry["repo"]}/{ref}'))["hash"]
 
 
+def nix_update(entry):
+    command = ["nix-update", "--flake", entry["attr"], "--version=skip",
+               "--override-filename", entry["file"]]
+    # A nested dependency hash (a frontend's npmDeps) is only seen when named.
+    if "subpackage" in entry:
+        command += ["--subpackage", entry["subpackage"]]
+    return command
+
+
 def apply(entry, snapshot, hasher=source_hash):
     path = ROOT / entry["file"]
     text = path.read_text()
@@ -166,8 +179,7 @@ def apply(entry, snapshot, hasher=source_hash):
     if entry["hashes"] == "nix-update":
         path.write_text(updated)
         # stdout is this handler's JSON report; keep nix-update's output on stderr.
-        subprocess.run(["nix-update", "--flake", entry["attr"], "--version=skip",
-                        "--override-filename", entry["file"]],
+        subprocess.run(nix_update(entry),
                        cwd=ROOT, check=True, stdout=sys.stderr, timeout=3000)
     else:
         hashes = re.findall(r'(?<![\w.-])(hash|sha256) = "(' + SRI + ')";', updated)

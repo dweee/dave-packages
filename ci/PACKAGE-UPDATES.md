@@ -64,7 +64,9 @@ branch `head`), and how hashes are recomputed:
 - `github`: the source hash of the repository at the new tag or commit;
 - `url`: the hash of the release asset named by the `url` template;
 - `nix-update`: source and dependency hashes through
-  `nix-update --version=skip` for the flake package `attr`.
+  `nix-update --version=skip` for the flake package `attr` (a
+  `cacheOnlyPackages.x86_64-linux.` prefix for unfree ones). `subpackage` names
+  a nested dependency hash, such as a frontend's.
 
 The publisher accepts changes to literal `version`, `rev`, `tag` and hash
 fields (and the templated `url`) only. A new version that needs a recipe change

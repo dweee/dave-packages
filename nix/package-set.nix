@@ -46,7 +46,14 @@ let
   rbxportVersion = (lib.importJSON "${inputs.rbxport}/src-tauri/tauri.conf.json").version;
   opendjVersion = "0.9.8";
   definitions = {
+    amll-player = final.callPackage ../pkgs/amll-player { };
     baken = final.callPackage ../pkgs/dj/baken.nix { };
+    bxt-launcher = final.callPackage ../pkgs/bxt-launcher { };
+    sung = final.callPackage ../pkgs/sung { };
+    wizarr = final.callPackage ../pkgs/wizarr {
+      inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
+    };
+
     mixxx =
       if prev.stdenv.hostPlatform.isDarwin then
         macosDjApp rec {
@@ -160,30 +167,24 @@ let
     # that still declare it. Passing an argument a recipe lacks is an error.
     chow-phaser = audioPackage "chow/chow-phaser.nix" { };
     chow-centaur = final.callPackage "${inputs.audio}/chow/chow-centaur.nix" { };
-    chow-kick =
-      (audioPackage "chow/chow-kick.nix" { gtk2-x11 = null; }).overrideAttrs
-        (old: {
-          patches = (old.patches or [ ]) ++ [ ../pkgs/chow/rectangle-dimensions.patch ];
-          # The pinned chowdsp_wdf subproject still declares CMake 3.1 policies.
-          cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
-        });
-    chow-tape-model =
-      (audioPackage "chow/chow-tape-model.nix" { }).overrideAttrs
-        (old: {
-          # The bundled RTNeural still declares CMake 3.1 policies.
-          cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
-          # Backport JUCE ce8aff22c31c4d932a8414bc6f6185381dc970db for std::exchange.
-          postPatch = (old.postPatch or "") + ''
-            substituteInPlace modules/JUCE/modules/juce_core/system/juce_StandardHeader.h \
-              --replace-fail '#include <unordered_set>' $'#include <unordered_set>\n#include <utility>'
-          '';
-        });
-    chow-multitool =
-      (audioPackage "chow/chow-multitool.nix" { }).overrideAttrs
-        (old: {
-          patches = (old.patches or [ ]) ++ [ ../pkgs/chow/rectangle-dimensions.patch ];
-          cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
-        });
+    chow-kick = (audioPackage "chow/chow-kick.nix" { gtk2-x11 = null; }).overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ../pkgs/chow/rectangle-dimensions.patch ];
+      # The pinned chowdsp_wdf subproject still declares CMake 3.1 policies.
+      cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
+    });
+    chow-tape-model = (audioPackage "chow/chow-tape-model.nix" { }).overrideAttrs (old: {
+      # The bundled RTNeural still declares CMake 3.1 policies.
+      cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
+      # Backport JUCE ce8aff22c31c4d932a8414bc6f6185381dc970db for std::exchange.
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace modules/JUCE/modules/juce_core/system/juce_StandardHeader.h \
+          --replace-fail '#include <unordered_set>' $'#include <unordered_set>\n#include <utility>'
+      '';
+    });
+    chow-multitool = (audioPackage "chow/chow-multitool.nix" { }).overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ../pkgs/chow/rectangle-dimensions.patch ];
+      cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" ];
+    });
     papu = audioPackage "vst/papu.nix" { };
     paulxstretch = audioPackage "vst/paulxstretch.nix" { };
 
@@ -199,18 +200,24 @@ let
       # and the wrong version, and Gradle no longer accepts it as a JetBrains
       # toolchain. The brackets in "(NixOS)" also break JetBrains' script.
       # Drop them; the version check still needs a vendor string it can match.
-      preBuild = (old.preBuild or "") + ''
-        configureFlags+=("--with-jobs=''${NIX_BUILD_CORES}")
-      '' + prev.lib.optionalString (builtins.elem "--with-vendor-version-string=(NixOS)" (old.configureFlags or [ ])) ''
-        keptFlags=()
-        for flag in "''${configureFlags[@]}"; do
-          case "$flag" in
-            --with-vendor-*|--with-version-string=*) ;;
-            *) keptFlags+=("$flag") ;;
-          esac
-        done
-        configureFlags=("''${keptFlags[@]}" '--with-vendor-version-string="nix/JBR-${old.version}"')
-      '';
+      preBuild =
+        (old.preBuild or "")
+        + ''
+          configureFlags+=("--with-jobs=''${NIX_BUILD_CORES}")
+        ''
+        +
+          prev.lib.optionalString
+            (builtins.elem "--with-vendor-version-string=(NixOS)" (old.configureFlags or [ ]))
+            ''
+              keptFlags=()
+              for flag in "''${configureFlags[@]}"; do
+                case "$flag" in
+                  --with-vendor-*|--with-version-string=*) ;;
+                  *) keptFlags+=("$flag") ;;
+                esac
+              done
+              configureFlags=("''${keptFlags[@]}" '--with-vendor-version-string="nix/JBR-${old.version}"')
+            '';
     });
     homeassistant-base = prev.home-assistant.overrideAttrs (_: {
       doInstallCheck = false;
@@ -235,36 +242,39 @@ let
       forceEnableBackdrops = true;
       forceDisablePreferFmp4 = true;
     };
-    caddy-custom = (prev.caddy.withPlugins {
-      plugins = [
-        "github.com/caddyserver/transform-encoder@v0.0.0-20261214190648-aa38ba9fac31"
-        "github.com/caddy-dns/porkbun@v0.3.1"
-        "github.com/mholt/caddy-webdav@v0.0.0-20260127042217-fa2f366b0d75"
-        "github.com/caddy-dns/njalla@v1.0.0"
-        "github.com/tailscale/caddy-tailscale@v0.0.0-20261209051128-6aee672bb174"
-        "github.com/caddyserver/cache-handler@v0.17.0"
-        "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
-      ];
-      hash = "sha256-y/iPEDbw5dd3UKaEgkdgbPsRvCENqxSK0cm+BMP0ahw=";
-    }).overrideAttrs (old: {
-      # xcaddy writes the exact Go version into go.mod, which changed the hash above
-      # with every Go patch release. Write the highest version that a module asks for,
-      # or this Go's first patch release if that is newer.
-      src = old.src.overrideAttrs (src: {
-        installPhase = ''
-          (
-            cd buildenv*
-            have=${prev.caddy.go.version}
-            need=$(sed -nE 's/^## (explicit; )?go //p' vendor/modules.txt | sort -V | tail -n 1)
-            if [ -z "$need" ] || [ "$(printf '%s\n' "$need" "$have" | sort -V | tail -n 1)" != "$have" ]; then
-              echo "vendored modules ask for Go '$need', but the toolchain is $have" >&2
-              exit 1
-            fi
-            go mod edit -go="$(printf '%s\n' "$need" ${prev.lib.versions.majorMinor prev.caddy.go.version}.0 | sort -V | tail -n 1)"
-          )
-        '' + src.installPhase;
-      });
-    });
+    caddy-custom =
+      (prev.caddy.withPlugins {
+        plugins = [
+          "github.com/caddyserver/transform-encoder@v0.0.0-20261214190648-aa38ba9fac31"
+          "github.com/caddy-dns/porkbun@v0.3.1"
+          "github.com/mholt/caddy-webdav@v0.0.0-20260127042217-fa2f366b0d75"
+          "github.com/caddy-dns/njalla@v1.0.0"
+          "github.com/tailscale/caddy-tailscale@v0.0.0-20261209051128-6aee672bb174"
+          "github.com/caddyserver/cache-handler@v0.17.0"
+          "github.com/darkweak/storages/simplefs/caddy@v0.0.23"
+        ];
+        hash = "sha256-y/iPEDbw5dd3UKaEgkdgbPsRvCENqxSK0cm+BMP0ahw=";
+      }).overrideAttrs
+        (old: {
+          # xcaddy writes the exact Go version into go.mod, which changed the hash above
+          # with every Go patch release. Write the highest version that a module asks for,
+          # or this Go's first patch release if that is newer.
+          src = old.src.overrideAttrs (src: {
+            installPhase = ''
+              (
+                cd buildenv*
+                have=${prev.caddy.go.version}
+                need=$(sed -nE 's/^## (explicit; )?go //p' vendor/modules.txt | sort -V | tail -n 1)
+                if [ -z "$need" ] || [ "$(printf '%s\n' "$need" "$have" | sort -V | tail -n 1)" != "$have" ]; then
+                  echo "vendored modules ask for Go '$need', but the toolchain is $have" >&2
+                  exit 1
+                fi
+                go mod edit -go="$(printf '%s\n' "$need" ${prev.lib.versions.majorMinor prev.caddy.go.version}.0 | sort -V | tail -n 1)"
+              )
+            ''
+            + src.installPhase;
+          });
+        });
     lightning-matrix-client = final.qt6.callPackage ../pkgs/lightning { };
     matrix-tuwunel = final.callPackage ../pkgs/matrix-tuwunel {
       inherit (prev) matrix-tuwunel;

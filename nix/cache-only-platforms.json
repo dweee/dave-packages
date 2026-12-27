@@ -6,19 +6,24 @@
     "nvidia-580",
     "keyguard",
     "stemlab",
-    "retro-rewind-pack"
+    "retro-rewind-pack",
+    "flaresolverr-go",
+    "synclyrics"
   ],
   "aarch64-linux": [
     "veracrypt",
     "ffmpeg-full",
     "keyguard",
-    "retro-rewind-pack"
+    "retro-rewind-pack",
+    "flaresolverr-go",
+    "synclyrics"
   ],
   "aarch64-darwin": [
     "ffmpeg-full",
     "keyguard",
     "spotify",
     "stemlab",
-    "retro-rewind-pack"
+    "retro-rewind-pack",
+    "synclyrics"
   ]
 }

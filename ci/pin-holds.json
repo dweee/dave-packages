@@ -225,6 +225,16 @@
       "kind": "unwatched",
       "file": "pkgs/homeassistant/components/matter-binding-helper.nix",
       "reason": "Source and frontend dependency hashes; release pin not visible to the monitor, no updater."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/amll-player/",
+      "reason": "Upstream re-uploads one rolling tag (main-player-dev) named by build number; no handler follows it."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/homeassistant/components/matter-time-sync.nix",
+      "reason": "Upstream main was rewound to 1.0.4; following it would downgrade the pinned 2.2.2."
     }
   ]
 }

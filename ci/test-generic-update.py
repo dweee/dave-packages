@@ -39,6 +39,16 @@ class GenericUpdate(unittest.TestCase):
                     self.assertIn(entry["url"].replace("{version}", current), text.replace("${version}", current)
                                   .replace("${finalAttrs.version}", current))
 
+    def test_nix_update_covers_nested_hashes_and_cache_only_packages(self):
+        entry = {"file": "pkgs/a/default.nix", "repo": "o/a", "track": "release", "hashes": "nix-update",
+                 "attr": "cacheOnlyPackages.x86_64-linux.ab", "subpackage": "frontend"}
+        g.validate_entry("a-pkg", entry)
+        self.assertEqual(g.nix_update(entry)[-2:], ["--subpackage", "frontend"])
+        for bad in ({"attr": "cacheOnlyPackages.aarch64-darwin.ab"}, {"attr": "a.b"},
+                    {"subpackage": "a b"}, {"hashes": "github"}):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                g.validate_entry("a-pkg", dict(entry, **bad))
+
     def test_release_discovery_requires_prefix_and_refuses_downgrade(self):
         entry = {"repo": "a/b", "track": "release", "prefix": "v"}
         self.assertEqual(g.discover(entry, "1.2.0", lambda _: {"tag_name": "v1.3.0"}),
