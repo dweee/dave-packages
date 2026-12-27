@@ -26,7 +26,7 @@
   undmg,
 }: let
   pname = "wheelwizard";
-  version = "2.6.2";
+  version = "2.6.17";
 
   # Official self-contained Avalonia/.NET 10 builds. nixpkgs#wheelwizard is
   # still 2.4.11 (.NET 8); nixpkgs PR 557011 is 2.5.1 from source. Drop this
@@ -34,22 +34,22 @@
   linuxSources = {
     x86_64-linux = {
       url = "https://github.com/TeamWheelWizard/WheelWizard/releases/download/v${version}/WheelWizard_Linux";
-      hash = "sha256-FAPl0ZcFYgk4VR6EUROQlc6ZcJNCH+K4xYPzvhI3k2E=";
+      hash = "sha256-69gIHDCINZSRuPdMtYkaIf6/znfDw0j+Z+frCacQ2NE=";
     };
     aarch64-linux = {
       url = "https://github.com/TeamWheelWizard/WheelWizard/releases/download/v${version}/WheelWizard_arm64_Linux";
-      hash = "sha256-6+uK/ul8QhLA+ptVqnWSLzvknr7xMalfU2gMU0TytRM=";
+      hash = "sha256-d3xLfN0XDqyXxCuaAYBx4mt2Joees9163lFag7X82QU=";
     };
   };
 
   darwinSources = {
     aarch64-darwin = {
       url = "https://github.com/TeamWheelWizard/WheelWizard/releases/download/v${version}/WheelWizard-macOSarm64.dmg";
-      hash = "sha256-iHidZrX6RkcuGinAHPxkFqA0JkcJE3CbFhvbnDgR6Pw=";
+      hash = "sha256-kU6rbBX82QKg+YVAW7oz8uttZU1gXhXpLhdDehysR5A=";
     };
     x86_64-darwin = {
       url = "https://github.com/TeamWheelWizard/WheelWizard/releases/download/v${version}/WheelWizard-macOSintel.dmg";
-      hash = "sha256-YGPfR/knr75LQr+7edUD9/27AA/UroMEblV07S2ULvE=";
+      hash = "sha256-IdCLkFoHo39SLDHnVv22MJKiliNvheuq+/O0tRySKV4=";
     };
   };
 

@@ -2,7 +2,6 @@
   lib,
   runCommand,
   fetchFromGitHub,
-  applyPatches,
   makeRustPlatform,
   rust-bin,
   pumpkin,
@@ -17,8 +16,8 @@
   upstream = fetchFromGitHub {
     owner = "PingGai";
     repo = "Pumpkin-TPSBar";
-    rev = "ae4271716bce76519944681c4b105c16f34f8643";
-    hash = "sha256-joxLEujrikoEI5CrIM70XDBodALh5oho2GC4gG8fQkU=";
+    tag = "v0.3+0.2.1";
+    hash = "sha256-kIVJ2ANYdKxJwDUzwEZeZ9Ww9ZWygeBOASp+y8UyrBc=";
   };
   # Upstream pins a different API revision. Compile against precisely the
   # server's API and WIT files; the 0.1 version alone does not ensure compatibility.
@@ -26,19 +25,16 @@
     cp -r ${upstream} $out
     chmod -R u+w $out
     substituteInPlace $out/Cargo.toml \
-      --replace-fail 'version = "0.1.0", git = "https://github.com/Pumpkin-MC/Pumpkin.git", rev = "0844e929112d5cda772bc8b0de51e38930142704", package = "pumpkin-plugin-api"' \
+      --replace-fail 'version = "0.2.0", git = "https://github.com/Pumpkin-MC/Pumpkin.git", rev = "224f9f8144ca53a8d0800acb87607d714196e2a6", package = "pumpkin-plugin-api"' \
       'path = "${pumpkin.src}/crates/pumpkin-plugin-api"'
     cp ${../Cargo.lock} $out/Cargo.lock
   '';
 in
   rustPlatform.buildRustPackage {
     pname = "pumpkin-tpsbar";
-    version = "0.1.0-pumpkin-0.2";
-    src = applyPatches {
-      src = source;
-      patches = [../pumpkin-0.2.patch];
-    };
-    cargoHash = "sha256-2If2ywOfUexZqOUUDGFSe4IgfAtMa3SJJ8qXnGk0sL0=";
+    version = "0.3.0-pumpkin-0.2";
+    src = source;
+    cargoHash = "sha256-Qhj/QrF5cqoS5e4DOO4dN1R1RQe08f7TY+SwFx5gsiU=";
     buildPhase = ''
       runHook preBuild
       cargo build --frozen --release --target wasm32-wasip2

@@ -9,11 +9,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "bitwig-theme-editor";
-  version = "2.3.2";
+  version = "2.5.0";
 
   src = fetchurl {
     url = "https://github.com/Berikai/bitwig-theme-editor/releases/download/${version}/bitwig-theme-editor-${version}.jar";
-    hash = "sha256-FNG+io1yEK6A7Bv1TCsE2e0JGVLFaErd2k6qxVaE4co=";
+    hash = "sha256-XuEn+s+Ccod65oES7GaDCt1APH4nwQfgyGeUNyVfNXs=";
   };
 
   dontUnpack = true;

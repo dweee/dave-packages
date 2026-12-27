@@ -4,11 +4,11 @@
 }:
 pkgs.stdenv.mkDerivation rec {
   pname = "modcheck";
-  version = "3.1.1";
+  version = "3.2.0";
 
   src = pkgs.fetchurl {
     url = "https://github.com/tildejustin/modcheck/releases/download/${version}/modcheck-${version}.jar";
-    hash = "sha256-qAMZmoW74ExQls47GE2biiibTvHyKsOpXOJWu41q10k=";
+    hash = "sha256-7FM6quIMPs/++OnsNxxjHnafRawvR2KaVukOhNVK9Fk=";
   };
   dontUnpack = true;
 

@@ -6,10 +6,10 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "splayer-next";
-  version = "1.1.0";
+  version = "1.2.1";
   src = fetchurl {
-    url = "https://github.com/SPlayer-Dev/SPlayer-Next/releases/download/v1.1.0/SPlayer-Next-1.1.0-arm64.zip";
-    hash = "sha256-eGY4JDiHrYThtaTDt7U1ctj2g1MTT/GJzD8wERLj9SI=";
+    url = "https://github.com/SPlayer-Dev/SPlayer-Next/releases/download/v1.2.1/SPlayer-Next-1.2.1-arm64.zip";
+    hash = "sha256-DLyYdFgfUHgePD929RGgzc4szFvYcyN91XHrr+YGHb0=";
   };
   nativeBuildInputs = [unzip];
   sourceRoot = ".";
