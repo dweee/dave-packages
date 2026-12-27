@@ -4,32 +4,32 @@
   fetchPypi,
   hatchling,
   invisible-core,
-  playwright,
+  greenlet,
+  platformdirs,
   psutil,
+  pyee,
 }:
 buildPythonPackage rec {
   pname = "invisible-playwright";
-  version = "0.7.2";
+  version = "0.45.0";
   pyproject = true;
 
   src = fetchPypi {
     pname = "invisible_playwright";
     inherit version;
-    hash = "sha256-PxoZuvYv/26aG/CzXr5JWI88EldoDrszz6lI8RUnh6Q=";
+    hash = "sha256-IIKNoLKuIPxUsnmRewgFUJqPALmOXA8w4FY0HzujYkM=";
   };
 
   build-system = [hatchling];
 
-  pythonRelaxDeps = ["playwright"];
-
-  # nixpkgs playwright is 1.63; stealth Firefox seal is 1.55–1.61. Import-time
-  # assert otherwise fails pythonImportsCheck. Runtime wrap sets the same.
-  env.INVISIBLE_PLAYWRIGHT_SKEW = "allow";
-
+  # Since 0.45 the package carries its own Playwright client and Juggler server,
+  # so neither the playwright package nor Node is needed.
   dependencies = [
     invisible-core
-    playwright
+    greenlet
+    platformdirs
     psutil
+    pyee
   ];
 
   pythonImportsCheck = ["invisible_playwright"];

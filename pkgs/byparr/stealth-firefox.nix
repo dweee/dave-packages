@@ -45,14 +45,14 @@
 }: let
   assets = {
     x86_64-linux = {
-      url = "https://github.com/feder-cr/firefox_antidetect_patch/releases/download/firefox-20/firefox-151.0-stealth-linux-x86_64.tar.gz";
-      hash = "sha256-1WWIgMv41sNPjXEEOhiscujKWilpKOtffvnjKkZR2IQ=";
-      cacheName = "firefox-20_151.0_20260817150018";
+      url = "https://github.com/feder-cr/firefox_antidetect_patch/releases/download/firefox-55/firefox-159.0-stealth-linux-x86_64.tar.gz";
+      hash = "sha256-H18c4NG18lnlYQotjzUNPcqfed+bOUZd4acD6khhKXQ=";
+      cacheName = "firefox-55_159.0_20261104013450";
     };
     aarch64-linux = {
-      url = "https://github.com/feder-cr/firefox_antidetect_patch/releases/download/firefox-20/firefox-151.0-stealth-linux-arm64.tar.gz";
-      hash = "sha256-HtWeTLvqbAxDB5kBXcuyW1vLY+JxqJQ45VqwpBufmLY=";
-      cacheName = "firefox-20_151.0_20260817145957";
+      url = "https://github.com/feder-cr/firefox_antidetect_patch/releases/download/firefox-55/firefox-159.0-stealth-linux-arm64.tar.gz";
+      hash = "sha256-Foi4E7S6ULQTn7hV6WU1eofyhqU4YvO34DgnWjzEfqE=";
+      cacheName = "firefox-55_159.0_20261104013450";
     };
   };
 
@@ -62,7 +62,7 @@
 in
   stdenv.mkDerivation {
     pname = "stealth-firefox";
-    version = "151.0";
+    version = "159.0";
 
     src = fetchurl {
       inherit (asset) url hash;
@@ -155,7 +155,7 @@ in
     };
 
     meta = {
-      description = "Patched stealth Firefox 151 for invisible-playwright";
+      description = "Patched stealth Firefox 159 for invisible-playwright";
       homepage = "https://github.com/feder-cr/firefox_antidetect_patch";
       license = lib.licenses.mpl20;
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];

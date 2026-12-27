@@ -35,20 +35,19 @@
 in
   python313Packages.buildPythonApplication rec {
     pname = "byparr";
-    version = "3.0.4";
+    version = "3.1.1";
     pyproject = true;
 
     src = fetchFromGitHub {
       owner = "ThePhaseless";
       repo = "Byparr";
       rev = "v${version}";
-      hash = "sha256-coyi6e0dEy31gaiX8Mx+0pPZAI0eDNq1f+zrUqu3bVk=";
+      hash = "sha256-YKymoOInKjpMx2L1y0ge87jUB0tcX3BnBJl81a0qf8k=";
     };
 
     # Upstream is `uv run main.py` with no build-system or console script.
     postPatch = ''
             substituteInPlace pyproject.toml \
-              --replace-fail 'playwright==1.60.*' 'playwright>=1.60' \
               --replace-fail 'version = "0.1.0"' 'version = "${version}"'
 
             cat >> pyproject.toml <<'EOF'
@@ -97,8 +96,7 @@ in
 
     nativeBuildInputs = [unzip];
 
-    # The extraction API used by src/owui.py is also available in 2.3. Upstream
-    # allows only fastapi 0.141; nixpkgs has a newer one since 2026-12.
+    # Upstream allows one minor release of each; nixpkgs has newer ones.
     pythonRelaxDeps = ["fastapi" "playwright" "trafilatura"];
 
     dependencies =
@@ -107,6 +105,7 @@ in
         python313Packages.pydantic-settings
         python313Packages.playwright
         python313Packages.trafilatura
+        python313Packages.tzlocal
         invisible-playwright
         playwright-captcha
       ]
@@ -122,11 +121,7 @@ in
         ]
       );
 
-    pythonImportsCheck = ["src.consts" "src.owui"];
-    # Use the same explicit skew allowance as the installed runtime wrapper.
-    # Python builds use structured attrs: only `env` reaches the import check.
-    env.INVISIBLE_PLAYWRIGHT_SKEW = "allow";
-
+    pythonImportsCheck = ["src.consts" "src.utils" "src.owui"];
     doCheck = false;
 
     makeWrapperArgs = [
@@ -140,13 +135,10 @@ in
       "PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS"
       "true"
       "--set"
-      "INVISIBLE_PLAYWRIGHT_SKEW"
-      "allow"
-      "--set"
       "INVPW_BINARY_PATH"
       "${stealthFirefox}/firefox"
       "--set-default"
-      "INVISIBLE_PLAYWRIGHT_CACHE_DIR"
+      "INVISIBLE_PLAYWRIGHT_ENGINE_DIR"
       "${placeholder "out"}/share/byparr/engine"
       "--set"
       "STEALTHFOX_GEOIP_MMDB"
