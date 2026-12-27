@@ -57,11 +57,6 @@
       "reason": "Held toolchain for handy-src."
     },
     {
-      "kind": "held",
-      "input": "nix-zed-extensions",
-      "reason": "nix/package-set.nix imports pkgs/wasi-sdk from this revision; later revisions delete it. Track the branch once the recipe lives here."
-    },
-    {
       "kind": "external",
       "file": ".github/workflows/",
       "reason": "Dependabot updates the pinned actions (.github/dependabot.yml)."
