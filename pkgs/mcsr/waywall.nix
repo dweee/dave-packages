@@ -3,11 +3,11 @@
   fetchFromGitHub,
 }:
 waywall.overrideAttrs (_old: {
-  version = "wall-unstable-2026-10-12";
+  version = "wall-unstable-2026-11-16";
   src = fetchFromGitHub {
     owner = "tesselslate";
     repo = "waywall";
-    rev = "300868207819618025d71ce98b03972868adafd5";
-    hash = "sha256-mBm4C0t809NWI0/HR53eQGuGSGj7Jrgv9sDh36kxvqM=";
+    rev = "3a52ddc81403f3cddb7ce5446fd04ce9783770ab";
+    hash = "sha256-hkkyq8b8fEclftEaCHSrUeRDJtkZssdYhP4ke9w0ptA=";
   };
 })

@@ -6,13 +6,13 @@
 }:
 buildGoModule.override {go = go_1_26;} rec {
   pname = "spank";
-  version = "1.3.0-unstable-2026-08-23";
+  version = "1.3.0-unstable-2026-12-26";
 
   src = fetchFromGitHub {
     owner = "taigrr";
     repo = "spank";
-    rev = "a5f95a002fb29dfc3f705b74565d656239976a54";
-    hash = "sha256-ODylZ9hGk/xGH2BCrQ3sOQW3GNKLCHPUmYc0Ca4xRxw=";
+    rev = "a8fce7d8ec57081c633eaeecf9c1148f422c928d";
+    hash = "sha256-GGlbz1NEnK76EQ1ALaE5Iwi9G2Q9XpfmKcI0JQQAaVY=";
   };
 
   vendorHash = "sha256-7kF9yM952tWcrRRqxAxpfo5430VHloCVCIIwLxw5Mqk=";
