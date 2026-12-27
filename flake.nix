@@ -148,7 +148,7 @@
       flake = false;
     };
     rbxport = {
-      url = "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13";
+      url = "github:chrisle/rbxport/54a81211c634cdeb2b263f94e4947c443046d513";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gdb-mcp = {

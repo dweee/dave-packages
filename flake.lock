@@ -1064,17 +1064,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1795822347,
-        "narHash": "sha256-VZxQ33xR3V0iLMXFbIo598MsGFaWmnBjigK5aGPu+Q0=",
+        "lastModified": 1798009375,
+        "narHash": "sha256-1Sm8EsHPLXm/oBkq1FQR/cPMz0HnmhMxTHtLYf+NXKw=",
         "owner": "chrisle",
         "repo": "rbxport",
-        "rev": "243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13",
+        "rev": "54a81211c634cdeb2b263f94e4947c443046d513",
         "type": "github"
       },
       "original": {
         "owner": "chrisle",
         "repo": "rbxport",
-        "rev": "243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13",
+        "rev": "54a81211c634cdeb2b263f94e4947c443046d513",
         "type": "github"
       }
     },
