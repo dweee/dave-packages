@@ -37,6 +37,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   };
 
   cargoTestFlags = [ "--workspace" ];
+  # Compares baken's own probe with the ffprobe in the sandbox; nixpkgs' ffmpeg
+  # reports another nominal bitrate for the Vorbis sample (112 against 32 kbps).
+  checkFlags = [ "--skip=probe_says_what_ffprobe_said" ];
 
   postInstall = ''
     wrapProgram "$out/bin/baken" \
