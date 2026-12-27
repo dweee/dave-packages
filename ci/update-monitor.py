@@ -142,7 +142,10 @@ def declared(items, file, repository=None):
 
 def handler_files():
     """Map each pin file to the repository its handler follows (None: all of the file)."""
-    policy = json.loads((ROOT / 'ci/package-updates.json').read_text())
+    registry = ROOT / 'ci/package-updates.json'
+    if not registry.exists():
+        return {}
+    policy = json.loads(registry.read_text())
     files = {path: None for entry in policy['handlers'].values() for path in entry['files']}
     files.update({entry['file']: entry['repo'] for entry in policy.get('generic', {}).values()})
     return files
@@ -270,7 +273,11 @@ def scan():
         except (OSError, subprocess.SubprocessError):
             report['errors'].append({'command': command, 'error': 'check failed'})
     report['manualReview'] = sorted(set(report['manualReview']))
-    inputs = json.loads((ROOT / 'ci/tracking-inputs.json').read_text())['inputs']
+    # This helper is shared; only repositories that declare their holds enforce ownership.
+    if not (ROOT / 'ci/pin-holds.json').exists():
+        return report
+    tracking = ROOT / 'ci/tracking-inputs.json'
+    inputs = json.loads(tracking.read_text())['inputs'] if tracking.exists() else {}
     return classify(report, declarations(), handler_files(), inputs)
 
 
@@ -285,11 +292,11 @@ if __name__ == '__main__':
                 out.write('### Manual version monitoring\n\n' + json.dumps(report, indent=2).join(['```json\n', '\n```\n']))
         print(str(len(report['updates'])) + ' source update candidates; ' + str(len(report['errors'])) + ' failed checks; '
               + str(len(report['manualReview'])) + ' files require manual review')
-        for entry in report['stale']:
+        for entry in report.get('stale', []):
             print(f"::error file={entry['file']}::Stale and nobody is updating it: {entry['repository']} -> {entry['latest']}")
-        for name in report['unclassified']:
+        for name in report.get('unclassified', []):
             print(f'::error file={name}::No updater reads this file and ci/pin-holds.json does not explain it')
-        for name in report['undeclaredInputs']:
+        for name in report.get('undeclaredInputs', []):
             print(f'::error file=ci/pin-holds.json::Input {name} is pinned to a revision without a declared reason')
         sys.exit(1 if failures(report) else 0)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError):
