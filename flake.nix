@@ -139,12 +139,11 @@
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
     };
-    # Held at the 0.36.0-dev.14 release (b3c8852); 0.36.0-dev.16, dev.17 and the "maps" head are newer.
-    # pkgs/patchbay checks the built tool and modkit jars against the sha256 values of the dev.9 and
-    # dev.14 RELEASE-MANIFEST.json, so a source move is only valid together with the newer manifest's
-    # hashes, which only a full build can confirm. Move source and hashes in one reviewed change.
+    # Held at the 0.36.0-dev.17 release. pkgs/patchbay checks the built tool and modkit jars against
+    # that release's RELEASE-MANIFEST.json, so a source move is only valid together with the newer
+    # manifest's hashes, which only a full build can confirm. Move source and hashes together.
     patchbay-src = {
-      url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
+      url = "github:shaboogen-dev/Patchbay/2dd780331657a2ef41c326143e8c8a7c836c5cd4";
       flake = false;
     };
     rbxport = {
