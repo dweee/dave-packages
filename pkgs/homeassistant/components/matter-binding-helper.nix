@@ -9,9 +9,9 @@
   repo = "ha-matter-binding-helper";
   domain = "matter_binding_helper";
   # Bump: nix shell nixpkgs#nix-prefetch-github -c nix-prefetch-github cedricziel ha-matter-binding-helper --rev main
-  rev = "v0.35.11";
-  version = "0.35.11";
-  hash = "sha256-mBBbA5y81IqDGiApl6pa9duMnjDIalB74xV9jzZgsR0=";
+  rev = "v0.36.1";
+  version = "0.36.1";
+  hash = "sha256-hd0DoBHzTtTCzGJ4hmPxst3ZcPFi0x0d6kBiaXsdpn4=";
 
   src = fetchFromGitHub {
     inherit owner repo rev hash;
@@ -42,7 +42,7 @@
       name = "matter-binding-helper-frontend-npm-deps";
       # After changing package-lock / HTTPS patch: patch lock locally then
       # nix shell nixpkgs#prefetch-npm-deps -c prefetch-npm-deps package-lock.json
-      hash = "sha256-n9FQurl5e9D6EGD/1ItbYLcldbk7f1aARyuWr68RoIM=";
+      hash = "sha256-VqGvqJn2Cs0lepKqRoSYeAy/dAW8mg0ly2SgfFcpmYw=";
       postPatch = patchGithubSshToHttps;
     };
 
@@ -54,10 +54,6 @@
           --replace-fail \
             'file: "../custom_components/matter_binding_helper/frontend/matter-binding-panel.js"' \
             'file: "dist/matter-binding-panel.js"'
-        substituteInPlace rollup.config.js \
-          --replace-fail \
-            'outDir: "../custom_components/matter_binding_helper/frontend"' \
-            'outDir: "dist"'
       '';
 
     makeCacheWritable = true;

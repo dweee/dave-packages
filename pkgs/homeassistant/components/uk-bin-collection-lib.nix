@@ -12,13 +12,13 @@
 in
   buildPythonPackage rec {
     pname = "uk-bin-collection";
-    version = "0.173.5";
+    version = "0.174.3";
 
     src = fetchFromGitHub {
       owner = "robbrad";
       repo = "UKBinCollectionData";
       rev = version;
-      hash = "sha256-6s5ZA2Hkm9MTCTn8+50991ztH30ncnm0FBgbPQKkJTs=";
+      hash = "sha256-WG6L+bRAZKWrCdo4yEWa9rbjIlW738mHL6VVSQfQACc=";
     };
 
     pyproject = true;
