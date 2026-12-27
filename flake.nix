@@ -42,12 +42,12 @@
       url = "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955";
       flake = false;
     };
-    # Preserve the toolchain used to build Handy 0.10.0.
-    handy-nixpkgs.url = "github:NixOS/nixpkgs/40aa5a0e9ff16a78d4b5d5c39e72f0382cb44061";
+    # Held toolchain for Handy; move it with a full Handy build.
+    handy-nixpkgs.url = "github:NixOS/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
     bun2nix = {
-      url = "github:nix-community/bun2nix/c843f477b15f51151f8c6bcc886954699440a6e1";
+      url = "github:nix-community/bun2nix/0f2a1f0b6f42cebe3b149bf62d38754c5e0e9729";
       inputs.nixpkgs.follows = "handy-nixpkgs";
-      # bun2nix 2.0.8 evaluates formatters for all listed systems.
+      # bun2nix evaluates formatters for all listed systems.
       inputs.systems.url = "github:nix-systems/triplet/6de7bc09397911ce03636afbcf6118745ab2cda0";
     };
     # Preserve the upstream runner toolchain for reproducible cache outputs.

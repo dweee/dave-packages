@@ -5,7 +5,7 @@
       "source": "github:polygon/audio.nix"
     },
     "bun2nix": {
-      "source": "github:nix-community/bun2nix/c843f477b15f51151f8c6bcc886954699440a6e1"
+      "source": "github:nix-community/bun2nix/0f2a1f0b6f42cebe3b149bf62d38754c5e0e9729"
     },
     "darwin": {
       "source": "github:nix-darwin/nix-darwin/master"
@@ -17,7 +17,7 @@
       "source": "github:bethington/ghidra-mcp/main"
     },
     "handy-nixpkgs": {
-      "source": "github:NixOS/nixpkgs/40aa5a0e9ff16a78d4b5d5c39e72f0382cb44061"
+      "source": "github:NixOS/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d"
     },
     "handy-src": {
       "source": "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955"
