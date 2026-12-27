@@ -34,6 +34,10 @@
       inputs.pyproject-nix.follows = "pyproject-nix";
       inputs.uv2nix.follows = "uv2nix";
     };
+    openlogi-src = {
+      url = "github:dweee/OpenLogi/3b07ad814e495fa1463f648656e4c7d4c44d590c";
+      flake = false;
+    };
     handy-src = {
       url = "github:cjpais/Handy/a822741f9c697b6f6a00c557e4817bf59ae70867";
       flake = false;
@@ -61,7 +65,7 @@
       url = "github:oxalica/rust-overlay/88bc42d9c5909c2ef279c8231f6f128805dae3a8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/25d73b383b49a3ed264d753964109005e90ccab7";
+    pumpkin-nixpkgs.url = "github:NixOS/nixpkgs/ae49e5fd710b7d3df8718ec382ed45b3afa5317b";
     audio = {
       url = "github:polygon/audio.nix/bccd94ebd0e122b9c5fb2b61e2c3c595fdfa09f6";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -70,7 +74,7 @@
       url = "github:nix-community/nixos-avf/d0a62c3f64b45a39570fde31a3a490b214bf19ee";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/70bd3dadd8a7f919029743463e5256865c00b23d";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/73c09620860c58b860d58d54a8cf42c46c68ce89";
     darwin = {
       url = "github:nix-darwin/nix-darwin/01dde221faa09bec1d8a34520c7dfba645eacb13";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -191,6 +195,13 @@
             pkgs.horizonPackages or self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.horizonPackages
           );
         };
+      openlogiModule =
+        module:
+        { lib, pkgs, ... }:
+        {
+          imports = [ module ];
+          programs.openlogi.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.openlogi;
+        };
       handyModule =
         namespace: module:
         { lib, pkgs, ... }:
@@ -289,6 +300,13 @@
       nixosModules.horizon = horizonModule ./pkgs/horizon/modules/nixos.nix;
       darwinModules.horizon = horizonModule ./pkgs/horizon/modules/darwin.nix;
       homeManagerModules.horizon = horizonModule ./pkgs/horizon/modules/home-manager.nix;
+      nixosModules.openlogi = {
+        # The fork's module also starts the agent with the graphical session.
+        # Only one module can declare programs.openlogi.enable and .package.
+        disabledModules = [ "programs/openlogi.nix" ];
+        imports = [ (openlogiModule (inputs.openlogi-src + "/packaging/linux/nixos-module.nix")) ];
+      };
+      darwinModules.openlogi = openlogiModule ./pkgs/openlogi/darwin.nix;
       nixosModules.handy = handyModule "programs" ./pkgs/handy/modules/nixos.nix;
       darwinModules.handy = handyModule "programs" ./pkgs/handy/modules/darwin.nix;
       homeManagerModules.handy = handyModule "services" ./pkgs/handy/modules/home-manager.nix;

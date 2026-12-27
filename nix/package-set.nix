@@ -315,6 +315,10 @@ let
     slopbro = final.callPackage ../pkgs/slopbro { };
     lg-webos-dashboard = final.callPackage ../pkgs/lg-webos-mqtt { };
     byparr = final.callPackage ../pkgs/byparr { };
+    openlogi = prev.callPackage ../pkgs/openlogi {
+      inherit (prev) openlogi;
+      source = inputs.openlogi-src.outPath;
+    };
     openghub = final.callPackage ../pkgs/openghub { };
     yaas = final.callPackage ../pkgs/yaas { };
     trawl = final.callPackage ../pkgs/trawl { };
