@@ -21,18 +21,18 @@
 }:
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "openghub";
-  version = "0.1.3";
+  version = "0.1.4";
 
   src = fetchFromGitHub {
     owner = "Slyvan25";
     repo = "OpenGHub";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-szNHEZ6fSPkEtIPnfhP6xpQ9IYwxyVl4In6EzrfG+40=";
+    hash = "sha256-vd2gpFsoAuH3trFtxdmlBMfIqoMrDx0E9aDUxeeV2XU=";
   };
 
   cargoRoot = "src-tauri";
   buildAndTestSubdir = finalAttrs.cargoRoot;
-  cargoHash = "sha256-o20rsU94aDi38WD6/GLEBK1pnfb9XSq92XiuOG335ko=";
+  cargoHash = "sha256-TZFZzf4dVuM14UvlDdNAfbf0iBGdvcUu9w14/GVt2NY=";
 
   # Upstream's full LTO and single codegen unit exceed the bounded fleet
   # builder's source-build budget. Keep release optimization, with parallel
@@ -45,7 +45,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   npmDeps = fetchNpmDeps {
     name = "${finalAttrs.pname}-${finalAttrs.version}-npm-deps";
     inherit (finalAttrs) src;
-    hash = "sha256-f2s1c+eIIIGqXMLuNWCHxP0zZ+mCPymxxAZTZ/mqs+Y=";
+    hash = "sha256-CmgM47u/1HxhejwNISX+P4LjsSJBs+HX8e0rHKW180Y=";
   };
 
   nativeBuildInputs = [

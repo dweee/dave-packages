@@ -1,6 +1,8 @@
+diff --git a/crates/git-twig/src/compact.rs b/crates/git-twig/src/compact.rs
+index 945af27..0ad84b6 100644
 --- a/crates/git-twig/src/compact.rs
 +++ b/crates/git-twig/src/compact.rs
-@@ -519,6 +519,15 @@
+@@ -553,6 +553,15 @@ mod tests {
          // Stands in for an indexer that opens a file Twig has just closed.
          let opener = File::open(root.join("probe"))?;
          let busy = retire(&parent, c"probe").expect_err("open files are busy");
@@ -16,9 +18,11 @@
          assert_eq!(busy.raw_os_error(), Some(libc::EBUSY));
          let closer = std::thread::spawn(move || {
              std::thread::sleep(std::time::Duration::from_millis(200));
+diff --git a/crates/git-twig/tests/cases/adopt_compact.rs b/crates/git-twig/tests/cases/adopt_compact.rs
+index 4abb63b..1cf6e9c 100644
 --- a/crates/git-twig/tests/cases/adopt_compact.rs
 +++ b/crates/git-twig/tests/cases/adopt_compact.rs
-@@ -35,6 +35,23 @@
+@@ -35,6 +35,23 @@ fn compact(f: &Fixture, root: &Path, extra: &[&str]) -> Result<Output> {
      args.extend_from_slice(extra);
      f.twig(&args)
  }
@@ -42,7 +46,7 @@
  /// Compaction keeps recovery state under Git metadata, which moves with main.
  /// Nothing Twig-owned may appear beside the checkouts.
  fn recoveries(f: &Fixture) -> Result<Vec<PathBuf>> {
-@@ -156,7 +173,11 @@
+@@ -156,7 +173,11 @@ fn offline_compaction_preserves_target_metadata_and_dirty_staged_bytes() -> Resu
      let inode = fs::metadata(target.join("hello.txt"))?.ino();
      let before_index = index(&target)?;
      let root = f.root.join("managed");
@@ -55,7 +59,7 @@
      let out = String::from_utf8_lossy(&result.stdout);
      assert!(out.contains("compaction-result"), "{out}");
      let adopted = root.join("feat-existing");
-@@ -225,6 +246,9 @@
+@@ -225,6 +246,9 @@ fn an_open_original_is_not_retired_and_recovery_keeps_its_late_writes() -> Resul
      let old_inode = writer.metadata()?.ino();
      let root = f.root.join("managed");
      let output = compact(&f, &root, &[])?;
@@ -65,7 +69,7 @@
      assert!(!output.status.success(), "{output:?}");
      assert!(
          String::from_utf8_lossy(&output.stderr).contains("both versions retained"),
-@@ -281,7 +305,11 @@
+@@ -281,7 +305,11 @@ fn odd_names_resource_forks_hardlinks_and_symlinks_survive() -> Result<()> {
      )?;
      let before_index = index(&target)?;
      let root = f.root.join("managed");
@@ -78,3 +82,49 @@
      let adopted = root.join("feat-existing");
      assert_ne!(fs::metadata(adopted.join(&odd))?.ino(), odd_inode);
      assert_eq!(fs::read(adopted.join(&odd))?, b"odd bytes\0\xff");
+diff --git a/crates/git-twig/tests/cases/adopt_layout.rs b/crates/git-twig/tests/cases/adopt_layout.rs
+index e621e33..54cd0e7 100644
+--- a/crates/git-twig/tests/cases/adopt_layout.rs
++++ b/crates/git-twig/tests/cases/adopt_layout.rs
+@@ -660,17 +660,30 @@ fn adopts_linked_worktrees_of_a_git_submodule_and_keeps_main_in_place() -> Resul
+     };
+ 
+     #[cfg(target_os = "macos")]
+-    let output = checked(twig(
+-        &submodule,
+-        &[
+-            "adopt",
+-            "--compact",
+-            "--offline",
+-            "--yes",
+-            "--worktrees-dir",
+-            wt_root.to_str().unwrap(),
+-        ],
+-    )?)?;
++    let output = {
++        let result = twig(
++            &submodule,
++            &[
++                "adopt",
++                "--compact",
++                "--offline",
++                "--yes",
++                "--worktrees-dir",
++                wt_root.to_str().unwrap(),
++            ],
++        )?;
++        // As in adopt_compact.rs: a kernel without AT_NODELETEBUSY is refused,
++        // which must leave the linked worktree where it was.
++        if String::from_utf8_lossy(&result.stderr)
++            .contains("busy-unlink guard is not supported: Invalid argument")
++        {
++            assert!(!result.status.success(), "{result:?}");
++            assert!(original_wt.join("hello.txt").is_file(), "{result:?}");
++            assert!(!wt_root.join("feat-sub").exists(), "{result:?}");
++            return Ok(());
++        }
++        checked(result)?
++    };
+     #[cfg(not(target_os = "macos"))]
+     let output = checked(apply(&submodule, &wt_root, None)?)?;
+     let stdout = String::from_utf8_lossy(&output.stdout);

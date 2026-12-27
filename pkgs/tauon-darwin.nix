@@ -7,10 +7,10 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "tauon";
-  version = "13.0.0";
+  version = "15.2.0";
   src = fetchurl {
-    url = "https://github.com/Taiko2k/Tauon/releases/download/v13.0.0/Tauon-signed.dmg";
-    hash = "sha256-eornjwMWK1gkIfVs8r6CSKBHtp73+3pghjeSDqjuJJA=";
+    url = "https://github.com/Taiko2k/Tauon/releases/download/v15.2.0/Tauon.dmg";
+    hash = "sha256-p7SQZu7g98atZvRfQ9NUYJQW/U9eBlxowQhBPOTPkZI=";
   };
   nativeBuildInputs = [undmg];
   sourceRoot = ".";

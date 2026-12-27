@@ -44,7 +44,7 @@ let
     + "-${inputs.mkw-recomp-src.shortRev}";
   macosDjApp = final.callPackage ../pkgs/dj/macos-app.nix { };
   rbxportVersion = (lib.importJSON "${inputs.rbxport}/src-tauri/tauri.conf.json").version;
-  opendjVersion = "0.9.6";
+  opendjVersion = "0.9.8";
   definitions = {
     baken = final.callPackage ../pkgs/dj/baken.nix { };
     mixxx =
@@ -67,7 +67,7 @@ let
           pname = "opendj";
           version = opendjVersion;
           url = "https://github.com/openwave-studio/opendj/releases/download/v${version}/openDJ-${version}-macos.zip";
-          hash = "sha256-qMp5FEgqoUx/quxgQeYrdG3UpmgLiV50tiKW5HNkEKA=";
+          hash = "sha256-YPJLzpWeCu9TE5eYus+pDaRYGupyJPJlf2XfR3JWwxo=";
           appName = "openDJ";
           description = "Digital DJ mixing software with stems and library import";
           homepage = "https://github.com/openwave-studio/opendj";
@@ -315,6 +315,10 @@ let
     slopbro = final.callPackage ../pkgs/slopbro { };
     lg-webos-dashboard = final.callPackage ../pkgs/lg-webos-mqtt { };
     byparr = final.callPackage ../pkgs/byparr { };
+    openlogi = prev.callPackage ../pkgs/openlogi {
+      inherit (prev) openlogi;
+      source = inputs.openlogi-src.outPath;
+    };
     openghub = final.callPackage ../pkgs/openghub { };
     yaas = final.callPackage ../pkgs/yaas { };
     trawl = final.callPackage ../pkgs/trawl { };

@@ -4,6 +4,7 @@
   fetchurl,
   autoPatchelfHook,
   alsa-lib,
+  dbus,
   fontconfig,
   libglvnd,
   libxkbcommon,
@@ -15,6 +16,7 @@
   vulkan-loader,
   wayland,
   udev,
+  pipewire,
   version,
 }:
 
@@ -24,13 +26,15 @@ stdenv.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/openwave-studio/opendj/releases/download/v${finalAttrs.version}/opendj-${finalAttrs.version}-linux-x86_64.tar.gz";
-    hash = "sha256-XOEZJRpPH9mX7LvGAFh9K/Lz2zILnc3rSbgHT3U16gA=";
+    hash = "sha256-pUaslpQ8InnBbcu0VelOI0bWqi2KvGZqEL96dimSyBE=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];
   buildInputs = [
     alsa-lib
+    dbus
     fontconfig
+    pipewire
     libxkbcommon
     stdenv.cc.cc.lib
     udev

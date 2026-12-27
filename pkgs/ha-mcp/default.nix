@@ -6,8 +6,8 @@ let
   skills = fetchFromGitHub {
     owner = "homeassistant-ai";
     repo = "skills";
-    rev = "bc73bdac9f2be4b7e62bb3fcfe8b826050dcf851";
-    hash = "sha256-IgZfwQDH36McOJMdrmEOwGOiEg94Nem7aBuHYHckSz4=";
+    rev = "8ef001ece48c9cddc79fe037a31bdf8233ec5afc";
+    hash = "sha256-DgUbKQWKXG60cC4s1SA3xJb3lzIjEkf0mT+30SUgMDY=";
   };
 in
 ha-mcp.overridePythonAttrs (old: {

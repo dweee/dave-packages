@@ -15,6 +15,20 @@ Use `overlays.default` with the pinned nixpkgs to consume the packages from
 NixOS, nix-darwin or Home Manager. The current pin supports Apple Silicon Darwin
 and both Linux architectures; Intel Darwin is not exposed.
 
+## OpenLogi
+
+The catalog builds the OpenLogi fork on all three platforms. Its input
+tracker follows `dweee/OpenLogi` on `flakey` and records an exact revision
+in the flake. The native jobs build the CLI, desktop app, agent and overlay.
+
+Import `nixosModules.openlogi` on NixOS or `darwinModules.openlogi` on
+nix-darwin, then set `programs.openlogi.enable = true;`. Both modules start
+the user agent at graphical login by default. Set
+`programs.openlogi.launchAtLogin = false;` for manual startup. On Linux
+enable `hardware.uinput` for remapping and avoid running another device
+manager on the same receiver. On macOS grant the app and agent their
+requested input permissions.
+
 ## Reverse engineering
 
 `kuna` supplies the standalone source-built CLI and agent skill. `zword` supplies
@@ -181,6 +195,7 @@ GitHub OIDC; no cache credential is stored in the repository.
 | omarchy-omamobile | - | yes | yes |
 | opendj | yes | yes | - |
 | openghub | - | yes | yes |
+| openlogi | yes | yes | yes |
 | paceman-tracker | - | yes | yes |
 | paneru | yes | - | - |
 | paneru-lua | yes | - | - |

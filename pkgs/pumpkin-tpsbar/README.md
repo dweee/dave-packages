@@ -2,10 +2,9 @@
 
 Upstream: https://github.com/PingGai/Pumpkin-TPSBar
 
-Pinned at `ae4271716bce76519944681c4b105c16f34f8643` and rebuilt against the
-`pumpkin-nixpkgs` input's Pumpkin 0.2 source and exact WIT interfaces.
-`pumpkin-0.2.patch` adapts plugin lifecycle hooks with a mutex for the scheduler
-task ID and uses the consuming command/text builder API.
+Pinned at release `v0.3+0.2.1` and rebuilt against the `pumpkin-nixpkgs`
+input's Pumpkin 0.2 source and exact WIT interfaces. Releases from `v0.4+0.3.1`
+need a Pumpkin 0.3 server.
 
 ```sh
 nix build .#pumpkin-tpsbar

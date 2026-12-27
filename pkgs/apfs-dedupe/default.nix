@@ -9,13 +9,13 @@
 }:
 stdenvNoCC.mkDerivation (_finalAttrs: {
   pname = "apfs-dedupe";
-  version = "0.1.0";
+  version = "0.5.7";
 
   src = fetchFromGitHub {
     owner = "curlewlabs-com";
     repo = "apfs-dedupe";
-    rev = "6a757ba5044879e4e1b6d4b4f58293245a47c33d";
-    hash = "sha256-O2eOW7G4SlDwkEKZ0FhFqUmm9WvPcrkcg5eOWyv7eVE=";
+    tag = "v0.5.7";
+    hash = "sha256-i/l1zVquE41/lk4t2DUTJs4nSQO1JhkFTZA41yvtim8=";
   };
 
   nativeBuildInputs = [ makeWrapper ];

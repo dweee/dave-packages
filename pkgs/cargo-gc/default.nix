@@ -7,16 +7,16 @@
 }:
 rustPlatform.buildRustPackage {
   pname = "cargo-gc";
-  version = "0.1.0";
+  version = "0.2.0";
 
   src = fetchFromGitHub {
     owner = "leostera";
     repo = "cargo-gc";
-    rev = "378714d7c5a346cc0c4883b19350882ab906c843";
-    hash = "sha256-phrFB4dyZJQ8YIIO+4qe0J6g+/81+x0UbEkavwBRpeA=";
+    tag = "v0.2";
+    hash = "sha256-4aojN1tzzj4bRm+SgMIw5BtJ32PDSbdpJbNMFCzeSQQ=";
   };
 
-  cargoHash = "sha256-5a0Tydk3JhXvsJnVFpPiSPhZWLOM1ifi9/n3tIPnLRc=";
+  cargoHash = "sha256-OTm+31X5nPWkskcJYh1CzZrHhpZR+X+XwyALM1cxD6I=";
   cargoBuildFlags = [
     "-p"
     "cargo-gc"

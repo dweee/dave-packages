@@ -6,17 +6,17 @@
   openssh,
   curl,
 }:
-# On-TV Node 0.12 agent (tvweb). This package vendors upstream and wraps
+# On-TV Node 0.12 agent (tvweb; upstream is now called Glasshouse). This package vendors upstream and wraps
 # deploy.sh for workstations; it does not run on NixOS.
 stdenvNoCC.mkDerivation rec {
   pname = "lg-webos-dashboard";
-  version = "0.105.2";
+  version = "0.196.0";
 
   src = fetchFromGitHub {
     owner = "rorygallagher2024";
-    repo = "lg-webos-dashboard";
+    repo = "glasshouse";
     rev = "v${version}";
-    hash = "sha256-cV7Xnr0rV8QnH/MNxs7kqKdq7kw9ZU9AWGSgufCiJpc=";
+    hash = "sha256-fCNCO8hN2pq5VHxwE/kiSsQBvFbfjQ67hfW6kkLBulc=";
   };
 
   nativeBuildInputs = [makeWrapper];
@@ -37,7 +37,7 @@ stdenvNoCC.mkDerivation rec {
 
   meta = {
     description = "On-TV dashboard/MQTT bridge for rooted LG webOS (deploy wrapper)";
-    homepage = "https://github.com/rorygallagher2024/lg-webos-dashboard";
+    homepage = "https://github.com/rorygallagher2024/glasshouse";
     license = lib.licenses.mit;
     mainProgram = "lg-tvweb-deploy";
     platforms = lib.platforms.unix;
