@@ -43,7 +43,7 @@
   },
   "sonora": {
     "repository": "https://github.com/dweee/sonora",
-    "revision": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
+    "revision": "6bdc128bb2b3c234e4b61863c799eb9447e56826",
     "branch": "flakey",
     "packages": [
       "sonora"
