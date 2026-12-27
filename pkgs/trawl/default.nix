@@ -57,7 +57,7 @@
     pname = "powsolve";
     inherit version src;
     sourceRoot = "${src.name}/native/powsolve";
-    cargoLock.lockFile = "${src}/native/powsolve/Cargo.lock";
+    cargoHash = "sha256-KITzJE4m35Bfc04HL9xLDF4LKkZUPUOEJjlgpfnzqrk=";
   };
 
   # The pinned fingerprint model that camoufox's fpgen-js would download.
