@@ -1,6 +1,7 @@
-# Camoufox Firefox binary (not built from source). Pins match germondai/trawl
-# apps/api/Dockerfile: v152.0.4-beta.28 plus baked GeoLite2-City and uBlock Origin
-# so camoufox-js does not fetch those at runtime.
+# Camoufox Firefox binary (not built from source). The version and hashes are
+# TRAWL's packages/browser/browser-catalog.json, and the steps follow its
+# apps/api/Dockerfile. uBlock Origin is bundled with the browser; the GeoIP
+# database is pinned here so that nothing fetches it at runtime.
 {
   lib,
   stdenv,
@@ -31,6 +32,8 @@
   pciutils,
   pipewire,
   curl,
+  python3,
+  trawlSrc,
   libx11,
   libxcomposite,
   libxcursor,
@@ -44,16 +47,16 @@
   libxtst,
   libxcb,
 }: let
-  version = "152.0.4-beta.28";
+  version = "159.0-beta.43";
 
   camoufoxAssets = {
     x86_64-linux = {
-      zip = "camoufox-152.0.4-beta.28-lin.x86_64.zip";
-      hash = "sha256-kk8xCczW1HzWoDhNZ6NF+t+XXUi2MZ+Nu9WVTFiJgr0=";
+      zip = "camoufox-159.0-beta.43-lin.x86_64.zip";
+      hash = "sha256-kxX/M3tzC2l6FymLN1dZRQNqJge4iHWekAvDH3+RDLI=";
     };
     aarch64-linux = {
-      zip = "camoufox-152.0.4-beta.28-lin.arm64.zip";
-      hash = "sha256-OhBaL8kp6Ap5tLf84sk+1ixPssh388HtKl1mocT+lo8=";
+      zip = "camoufox-159.0-beta.43-lin.arm64.zip";
+      hash = "sha256-S1fLpa6IOIwkQCANryJXviQM8erCwrOt/x4uzaGQDBY=";
     };
   };
 
@@ -68,11 +71,6 @@
     inherit (geoipPin) url hash;
   };
 
-  ublockOrigin = fetchurl {
-    name = "ublock_origin-1.73.0.xpi";
-    url = "https://addons.mozilla.org/firefox/downloads/file/4940584/ublock_origin-1.73.0.xpi";
-    hash = "sha256-vMxRp3MVCvSvbh/WLHv963I4t5/yOBuZj6ny449keGo=";
-  };
 in
   stdenv.mkDerivation {
     pname = "camoufox-bin";
@@ -88,6 +86,7 @@ in
       unzip
       autoPatchelfHook
       patchelfUnstable
+      python3
     ];
 
     buildInputs = [
@@ -155,15 +154,16 @@ in
       mkdir -p $out
       cp -a . $out/
 
-      printf '{"version":"152.0.4","release":"beta.28"}\n' > $out/version.json
+      printf '{"version":"159.0","release":"beta.43"}\n' > $out/version.json
 
       cp ${geoip} $out/GeoLite2-City.mmdb
 
-      mkdir -p $out/addons/UBO
-      unzip -q ${ublockOrigin} -d $out/addons/UBO
-      test -f $out/addons/UBO/manifest.json
+      # Linux-only profiles, as upstream's image: drop the macOS and Windows fonts.
+      rm -rf $out/fonts/M $out/fonts/W $out/fonts/MW $out/fonts/macos $out/fonts/windows
 
-      rm -rf $out/fonts/macos $out/fonts/windows
+      chmod -R u+w $out
+      # Load the bundled certificate revocations before the first pooled window.
+      python3 ${trawlSrc}/packages/browser/security/prepare-onecrl.py $out
 
       chmod -R u+w $out
       find $out -type f \( -name camoufox-bin -o -name firefox -o -name firefox-bin -o -name camoufox \) -exec chmod 755 {} +
@@ -171,15 +171,14 @@ in
       runHook postInstall
     '';
 
-    # CAMOUFOX_INSTALL_DIR is this output; camoufox-js execs $out/camoufox-bin (ELF, not a wrapper).
+    # CAMOUFOX_EXECUTABLE_PATH is $out/camoufox (ELF, not a wrapper).
     passthru = {
       geoipRelease = geoipPin.release;
       inherit geoip;
-      ublockVersion = "1.73.0";
     };
 
     meta = {
-      description = "Camoufox Firefox binary with baked GeoLite2-City and uBlock Origin";
+      description = "Camoufox Firefox binary for TRAWL";
       homepage = "https://github.com/daijro/camoufox";
       license = lib.licenses.mpl20;
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
