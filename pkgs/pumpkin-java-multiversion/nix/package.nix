@@ -5,8 +5,13 @@
   makeRustPlatform,
   rust-bin,
   pumpkin,
+  fetchurl,
+  linkFarm,
+  jdk17_headless,
+  aws-lc,
+  pkg-config,
 }: let
-  toolchain = rust-bin.stable.latest.minimal.override {targets = ["wasm32-wasip2"];};
+  toolchain = rust-bin.stable."1.100.1".minimal.override {targets = ["wasm32-wasip2"];};
   rustPlatform = makeRustPlatform {
     cargo = toolchain;
     rustc = toolchain;
@@ -14,24 +19,43 @@
   upstream = fetchFromGitHub {
     owner = "Pumpkin-MC";
     repo = "pumpkin-java-multiversion";
-    rev = "74cccd2a98819038bc7b91253f05f4c882ce7dba";
-    hash = "sha256-0gRE9Oye8hHLg5+EbXyMNhacDUmxElgt1H/PWOz5GZI=";
+    rev = "da3e63172ac07efd97c4db89fed39d126bc031d6";
+    hash = "sha256-FiHXQ8vA/fQqMtiXXJ8FyX0MWvVN4DZyPWGf2nnlh5E=";
   };
+  # build.rs takes Minecraft registries from Mojang's server jars and, before
+  # 1.19.4, from their data generator. Fetch them here; keys are its versions.
+  serverJars = linkFarm "minecraft-server-jars" (
+    lib.mapAttrsToList (version: jar: {
+      name = "${version}.jar";
+      path = fetchurl jar;
+    }) (import ./server-jars.nix)
+  );
+  # The plugin and Pumpkin side by side, as Cargo.toml and build.rs expect.
   source = runCommand "pumpkin-java-multiversion-pinned-api-source" {} ''
-    cp -r ${upstream} $out
+    mkdir $out
+    cp -r ${upstream} $out/plugin
+    cp -r ${pumpkin.src} $out/Pumpkin
     chmod -R u+w $out
-    substituteInPlace $out/Cargo.toml \
-      --replace-fail '../Pumpkin/crates/' '${pumpkin.src}/crates/'
-    cp ${../Cargo.lock} $out/Cargo.lock
+    cp ${../Cargo.lock} $out/plugin/Cargo.lock
   '';
 in
   rustPlatform.buildRustPackage {
     pname = "pumpkin-java-multiversion";
-    version = "0.1.0-pumpkin-0.2";
+    version = "0.1.0-unstable-2026-12-26-pumpkin-0.3.1";
     src = source;
-    cargoHash = "sha256-2MMFMa1qsp96YFi1BR9DqYAueHJQDnAnKBDmPpTMVE0=";
+    sourceRoot = "${source.name}/plugin";
+    # pumpkin-data unpacks the datapack into Pumpkin's assets.
+    postUnpack = "chmod -R u+w ${source.name}/Pumpkin";
+    cargoHash = "sha256-Z0PwK0vV90y7IU63lyOigU2EGvDJpujfSJEgSo3rZys=";
+    # build.rs links reqwest for the host; cargoSetupHook makes aws-lc-sys use
+    # the system library.
+    nativeBuildInputs = [pkg-config];
+    buildInputs = [aws-lc];
     env = {
       RUST_MIN_STACK = "33554432";
+      PUMPKIN_MINECRAFT_JAR_DIR = serverJars;
+      PUMPKIN_JAVA = lib.getExe jdk17_headless;
+      PUMPKIN_MINECRAFT_SERVER_JAR = pumpkin.serverJar;
       # Avoid expensive O3 optimization of the generated Minecraft data tables.
       CARGO_PROFILE_RELEASE_OPT_LEVEL = "1";
     };

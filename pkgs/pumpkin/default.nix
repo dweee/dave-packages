@@ -1,0 +1,52 @@
+# nixpkgs' recipe with an explicit source: its 0.3.0+26.4-26.70 package still
+# fetches the 0.2.0+26.3-26.51 tag with that tag's hashes.
+{
+  fetchFromGitHub,
+  fetchurl,
+  pumpkin,
+  rustPlatform,
+}:
+let
+  version = "0.3.1+26.4.1-26.70";
+  # pumpkin-data's build script takes the vanilla datapack from this jar, which
+  # it cannot download in the sandbox. URL and hash follow upstream's flake.nix;
+  # keep them in step with MC_VERSION in crates/pumpkin-data/build.rs.
+  serverJar = fetchurl {
+    url = "https://piston-data.mojang.com/v1/objects/20079a472e74225dc17f924ae69eb7710b372f58/server.jar";
+    hash = "sha256-yp/2obJ+YD1KuzZg6wCIQBlnVHH4z+maT0ZZ0sef+pY=";
+  };
+in
+pumpkin.overrideAttrs (
+  finalAttrs: old: {
+    inherit version;
+    env = old.env // {
+      PUMPKIN_MINECRAFT_SERVER_JAR = serverJar;
+    };
+    passthru = old.passthru // {
+      inherit serverJar;
+    };
+    src = fetchFromGitHub {
+      owner = "Pumpkin-MC";
+      repo = "Pumpkin";
+      tag = version;
+      hash = "sha256-M9hWIvx4i0BT7/iZsa3BwtMryrRtH55RCXFMOPSGUWk=";
+    };
+    cargoDeps = rustPlatform.fetchCargoVendor {
+      inherit (finalAttrs) src;
+      name = "pumpkin-0.3.1-vendor";
+      hash = "sha256-qC7hggbYEMBtUGpBsgEg0PrNCbTjtzOOu07tnd5rUTE=";
+    };
+    # The server has no --version. Its startup banner prints the crate version,
+    # so start it in an empty directory and read that.
+    doInstallCheck = true;
+    installCheckPhase = ''
+      runHook preInstallCheck
+      (
+        mkdir "$TMPDIR/server" && cd "$TMPDIR/server"
+        HOME="$TMPDIR/server" timeout 60 "$out/bin/pumpkin" nogui </dev/null >../server.log 2>&1 || true
+      )
+      grep -aF ${version} "$TMPDIR/server.log" || { cat "$TMPDIR/server.log"; exit 1; }
+      runHook postInstallCheck
+    '';
+  }
+)

@@ -274,7 +274,9 @@ let
       let
         pumpkinPkgs = inputs.pumpkin-nixpkgs.legacyPackages.${system};
       in
-      pumpkinPkgs.pumpkin.overrideAttrs (old: {
+      (final.callPackage ../pkgs/pumpkin {
+        inherit (pumpkinPkgs) pumpkin rustPlatform;
+      }).overrideAttrs (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pumpkinPkgs.pkg-config ];
         # zstd-sys probes the system library with pkg-config's static mode.
         buildInputs = (old.buildInputs or [ ]) ++ [
