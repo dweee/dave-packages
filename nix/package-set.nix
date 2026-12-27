@@ -222,7 +222,7 @@ let
         targets = [ "wasm32-wasip2" ];
       };
     };
-    wasi-sdk = prev.callPackage "${inputs.nix-zed-extensions}/pkgs/wasi-sdk" { };
+    wasi-sdk = prev.callPackage ../pkgs/wasi-sdk { };
     mcp-nix = inputs.mcp-nix.packages.${system}.default;
     zed-nix-extension = import ../pkgs/zed-nix-extension {
       pkgs = final;

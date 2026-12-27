@@ -6,10 +6,8 @@
       flake = false;
     };
     nixpkgs.url = "github:nixos/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
-    # Held at 0ca9e9c: later revisions (32545a2, 2026-12-05) delete pkgs/wasi-sdk, which
-    # nix/package-set.nix imports for the wasi-sdk package. Move it when that recipe is rehomed.
     nix-zed-extensions = {
-      url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
+      url = "github:SwornSystems/nix-zed-extensions/32545a259f5428f7c4a73d65482a4082f72f9944";
       flake = false;
     };
     mcp-nix = {
