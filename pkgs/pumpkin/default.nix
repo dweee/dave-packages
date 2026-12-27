@@ -1,6 +1,7 @@
 # nixpkgs' recipe with an explicit source: its 0.3.0+26.4-26.70 package still
 # fetches the 0.2.0+26.3-26.51 tag with that tag's hashes.
 {
+  aws-lc,
   fetchFromGitHub,
   fetchurl,
   pumpkin,
@@ -19,6 +20,8 @@ in
 pumpkin.overrideAttrs (
   finalAttrs: old: {
     inherit version;
+    # cargoSetupHook makes aws-lc-sys use the system library.
+    buildInputs = old.buildInputs ++ [ aws-lc ];
     env = old.env // {
       PUMPKIN_MINECRAFT_SERVER_JAR = serverJar;
     };
