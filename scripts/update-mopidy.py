@@ -20,9 +20,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 OVERLAY = 'nix/mopidy-4.nix'
-OWNED_COUNT = 11
+OWNED_COUNT = 12
 # Inherited from the catalog's nixpkgs pin, not bumped outside the reviewed group.
-INHERITED = ['mopidy-iris', 'mopidy-notify', 'mopidy-jellyfin', 'mopidy-tunein', 'mopidy-bandcamp']
+INHERITED = ['mopidy-iris', 'mopidy-notify', 'mopidy-jellyfin', 'mopidy-bandcamp']
 
 
 def run(*args, cwd=None):
