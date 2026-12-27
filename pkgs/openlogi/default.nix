@@ -43,6 +43,12 @@ openlogi.overrideAttrs (old: {
     # Keep the GPUI desktop and its release test binary within runner memory.
     CARGO_PROFILE_RELEASE_OPT_LEVEL = "1";
   };
+  # Compiling GPUI crates side by side exhausts a 16 GiB builder.
+  preBuild =
+    (old.preBuild or "")
+    + lib.optionalString stdenv.hostPlatform.isLinux ''
+      if [ "$NIX_BUILD_CORES" -gt 2 ]; then export NIX_BUILD_CORES=2; fi
+    '';
   postPatch = ''
     grep -Fq 'longbridge/gpui-kit?tag=v0.8.1#${themes.rev}' Cargo.lock
     substituteInPlace .cargo/config.toml --replace-fail 'runner = ".cargo/run-macos.sh"' ""
