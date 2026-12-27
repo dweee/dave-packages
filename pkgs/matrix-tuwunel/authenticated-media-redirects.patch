@@ -1,5 +1,5 @@
 diff --git a/src/api/client/media.rs b/src/api/client/media.rs
-index 703fb6d4..fd742064 100644
+index 8c8d0b0..8e499cd 100644
 --- a/src/api/client/media.rs
 +++ b/src/api/client/media.rs
 @@ -1,6 +1,10 @@
@@ -14,19 +14,19 @@ index 703fb6d4..fd742064 100644
  use reqwest::Url;
  use ruma::{
  	MilliSecondsSinceUnixEpoch, Mxc, UserId,
-@@ -24,7 +28,7 @@ use tuwunel_service::{
+@@ -24,7 +28,7 @@
  	media::{Animate, CACHE_CONTROL_IMMUTABLE, CORP_CROSS_ORIGIN, Dim, MXC_LENGTH, Media},
  };
  
--use crate::{ClientIp, Ruma};
-+use crate::{ClientIp, Ruma, RumaResponse};
+-use crate::{ClientIp, Ruma, RumaInline};
++use crate::{ClientIp, Ruma, RumaInline, RumaResponse};
  
  /// # `GET /_matrix/client/v1/media/config`
  pub(crate) async fn get_media_config_route(
 @@ -166,7 +170,7 @@ pub(crate) async fn get_content_thumbnail_route(
  	State(services): State<crate::State>,
  	ClientIp(client): ClientIp,
- 	body: Ruma<get_content_thumbnail::v1::Request>,
+ 	body: RumaInline<get_content_thumbnail::v1::Request>,
 -) -> Result<get_content_thumbnail::v1::Response> {
 +) -> Result<Response> {
  	let user = body.sender_user();
@@ -73,7 +73,7 @@ index 703fb6d4..fd742064 100644
 @@ -204,25 +225,34 @@ pub(crate) async fn get_content_route(
  	State(services): State<crate::State>,
  	ClientIp(client): ClientIp,
- 	body: Ruma<get_content::v1::Request>,
+ 	body: RumaInline<get_content::v1::Request>,
 -) -> Result<get_content::v1::Response> {
 +) -> Result<Response> {
  	let mxc = Mxc {
@@ -110,7 +110,7 @@ index 703fb6d4..fd742064 100644
 @@ -238,25 +268,34 @@ pub(crate) async fn get_content_as_filename_route(
  	State(services): State<crate::State>,
  	ClientIp(client): ClientIp,
- 	body: Ruma<get_content_as_filename::v1::Request>,
+ 	body: RumaInline<get_content_as_filename::v1::Request>,
 -) -> Result<get_content_as_filename::v1::Response> {
 +) -> Result<Response> {
  	let mxc = Mxc {
@@ -161,10 +161,10 @@ index 703fb6d4..fd742064 100644
 +	response
 +}
 diff --git a/src/api/client/routes.rs b/src/api/client/routes.rs
-index 7302b943..86631709 100644
+index 58ca1cc..0666037 100644
 --- a/src/api/client/routes.rs
 +++ b/src/api/client/routes.rs
-@@ -7,7 +7,11 @@ use const_str::{concat, join, replace};
+@@ -7,7 +7,11 @@
  use http::{HeaderValue, header};
  use ruma::api::{
  	IncomingRequest,
@@ -177,7 +177,7 @@ index 7302b943..86631709 100644
  	path_builder::PathBuilder,
  };
  use tower_http::set_header::SetResponseHeaderLayer;
-@@ -263,10 +267,21 @@ fn register_client_media_and_device_routes(
+@@ -292,10 +296,21 @@ fn register_client_media_and_device_routes(
  	media_deny_framing: bool,
  	media_deny_inline_styles: bool,
  ) -> Router<State> {
@@ -204,10 +204,10 @@ index 7302b943..86631709 100644
  	let media_content_router =
  		media_content_headers(media_content_router, media_deny_framing, media_deny_inline_styles);
 diff --git a/src/service/media/mod.rs b/src/service/media/mod.rs
-index 6c90aab2..c9d8f50d 100644
+index 2e14e56..86687b1 100644
 --- a/src/service/media/mod.rs
 +++ b/src/service/media/mod.rs
-@@ -18,7 +18,7 @@ use async_trait::async_trait;
+@@ -18,7 +18,7 @@
  use base64::{Engine as _, engine::general_purpose};
  use futures::{FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt, pin_mut};
  use http::StatusCode;
@@ -216,7 +216,7 @@ index 6c90aab2..c9d8f50d 100644
  use ruma::{
  	Mxc, OwnedMxcUri, OwnedUserId, UserId,
  	api::error::{ErrorKind, RetryAfter},
-@@ -305,7 +305,7 @@ impl Service {
+@@ -305,7 +305,7 @@ pub async fn create(
  		)?;
  
  		//TODO: Dangling metadata in database if creation fails
@@ -225,7 +225,7 @@ index 6c90aab2..c9d8f50d 100644
  			.map_ok(|()| walk.animates())
  			.await
  	}
-@@ -616,6 +616,54 @@ impl Service {
+@@ -617,6 +617,54 @@ pub async fn redirect_url(
  		Ok(urls.next().await)
  	}
  
@@ -280,7 +280,7 @@ index 6c90aab2..c9d8f50d 100644
  	/// Gets all the MXC URIs in our media database
  	pub async fn get_all_mxcs(&self) -> Result<Vec<OwnedMxcUri>> {
  		let all_keys = self.db.get_all_media_keys().await;
-@@ -963,7 +1011,14 @@ impl Service {
+@@ -964,7 +1012,14 @@ async fn remove_media_file(&self, key: &[u8]) -> Result {
  			.await
  	}
  
@@ -296,7 +296,7 @@ index 6c90aab2..c9d8f50d 100644
  		self.upload_providers()
  			.try_stream()
  			.and_then(async |provider| {
-@@ -976,7 +1031,7 @@ impl Service {
+@@ -977,7 +1032,7 @@ async fn create_media_file(&self, key: &[u8], file: &[u8]) -> Result {
  				);
  
  				if let Err(e) = provider
@@ -305,7 +305,7 @@ index 6c90aab2..c9d8f50d 100644
  					.await
  				{
  					return Err!(Database(error!(
-@@ -1077,8 +1132,31 @@ fn selected_providers(
+@@ -1078,8 +1133,31 @@ fn selected_providers(
  
  #[inline]
  #[must_use]
@@ -339,7 +339,7 @@ index 6c90aab2..c9d8f50d 100644
 +	])
 +}
 diff --git a/src/service/media/thumbnail/generate.rs b/src/service/media/thumbnail/generate.rs
-index efe1305c..b4f0eb54 100644
+index efe1305..b4f0eb5 100644
 --- a/src/service/media/thumbnail/generate.rs
 +++ b/src/service/media/thumbnail/generate.rs
 @@ -281,7 +281,8 @@ pub(super) async fn store_encoded(
@@ -353,10 +353,10 @@ index efe1305c..b4f0eb54 100644
  	let media = Media {
  		content,
 diff --git a/src/service/media/thumbnail/request.rs b/src/service/media/thumbnail/request.rs
-index df2d894b..7cf18ce2 100644
+index 8df323a..53f079d 100644
 --- a/src/service/media/thumbnail/request.rs
 +++ b/src/service/media/thumbnail/request.rs
-@@ -43,7 +43,8 @@ impl super::super::Service {
+@@ -43,7 +43,8 @@ pub async fn upload_thumbnail(
  				.create_file_metadata(mxc, None, dim, content_disposition, content_type)?;
  
  		// TODO: Remove dangling metadata when file creation fails.
@@ -367,10 +367,10 @@ index df2d894b..7cf18ce2 100644
  		Ok(())
  	}
 diff --git a/src/service/storage/provider.rs b/src/service/storage/provider.rs
-index 57269614..03ccd38c 100644
+index 4cc69c7..3f6a24b 100644
 --- a/src/service/storage/provider.rs
 +++ b/src/service/storage/provider.rs
-@@ -44,10 +44,10 @@ use futures::{FutureExt, Stream, StreamExt, TryFutureExt, TryStreamExt};
+@@ -44,10 +44,10 @@
  #[cfg(any(feature = "gcs_storage", feature = "s3_storage"))]
  use http::Method;
  #[cfg(any(feature = "gcs_storage", feature = "s3_storage"))]
@@ -383,7 +383,7 @@ index 57269614..03ccd38c 100644
  };
  use tuwunel_core::{
  	Error, Result,
-@@ -160,7 +160,9 @@ where
+@@ -156,7 +156,9 @@ pub async fn put<S, T>(&self, path: &str, size: Option<usize>, input: S) -> Resu
  	PutPayload: From<T> + From<PutPayload>,
  {
  	if size.is_none_or(|size| size >= self.multipart_threshold()) {
@@ -394,7 +394,7 @@ index 57269614..03ccd38c 100644
  	}
  
  	debug!(
-@@ -177,7 +179,8 @@ where
+@@ -173,7 +175,8 @@ pub async fn put<S, T>(&self, path: &str, size: Option<usize>, input: S) -> Resu
  		.map(Bytes::from)
  		.collect();
  
@@ -404,7 +404,7 @@ index 57269614..03ccd38c 100644
  }
  
  /// Stores one contiguous object under `path`.
-@@ -198,10 +201,33 @@ pub async fn put_one<T>(&self, path: &str, input: T) -> Result<PutResult>
+@@ -194,10 +197,33 @@ pub async fn put_one<T>(&self, path: &str, input: T) -> Result<PutResult>
  where
  	PutPayload: From<T> + From<PutPayload>,
  {
@@ -439,7 +439,7 @@ index 57269614..03ccd38c 100644
  	}
  
  	let part_size = self.multipart_part_size();
-@@ -213,7 +239,7 @@ where
+@@ -209,7 +235,7 @@ pub async fn put_one<T>(&self, path: &str, input: T) -> Result<PutResult>
  		"Selecting multi-part upload..."
  	);
  
@@ -448,7 +448,7 @@ index 57269614..03ccd38c 100644
  		.await
  }
  
-@@ -231,7 +257,7 @@ where
+@@ -227,7 +253,7 @@ pub async fn put_one<T>(&self, path: &str, input: T) -> Result<PutResult>
  		?path,
  	)
  )]
@@ -457,7 +457,7 @@ index 57269614..03ccd38c 100644
  where
  	S: Stream<Item = Result<T>> + Send,
  	PutPayload: From<T> + From<PutPayload>,
-@@ -239,7 +265,7 @@ where
+@@ -235,7 +261,7 @@ async fn put_multi<S, T>(&self, path: &str, input: S) -> Result<PutResult>
  	let path = self.to_abs_path(path)?;
  	let mut handle = self
  		.provider
@@ -466,7 +466,7 @@ index 57269614..03ccd38c 100644
  		.map_err(Error::from)
  		.await?;
  
-@@ -248,7 +274,7 @@ where
+@@ -244,7 +270,7 @@ async fn put_multi<S, T>(&self, path: &str, input: S) -> Result<PutResult>
  		.inspect_err(|e| error!(?path, chain = %error_chain(e), "Failed to store object"))
  		.await
  	{
@@ -475,7 +475,7 @@ index 57269614..03ccd38c 100644
  			handle
  				.complete()
  				.map_err(Error::from)
-@@ -259,9 +285,10 @@ where
+@@ -255,9 +281,10 @@ async fn put_multi<S, T>(&self, path: &str, input: S) -> Result<PutResult>
  						"Failed to store object during completion",
  					);
  				})
@@ -488,7 +488,7 @@ index 57269614..03ccd38c 100644
  			handle
  				.abort()
  				.map_ok(|()| Err(e))
-@@ -273,7 +300,8 @@ where
+@@ -269,7 +296,8 @@ async fn put_multi<S, T>(&self, path: &str, input: S) -> Result<PutResult>
  						"Additional errors during error handling",
  					);
  				})
@@ -498,7 +498,7 @@ index 57269614..03ccd38c 100644
  	}
  }
  
-@@ -291,11 +319,16 @@ where
+@@ -287,11 +315,16 @@ async fn put_multi<S, T>(&self, path: &str, input: S) -> Result<PutResult>
  		?path,
  	)
  )]
@@ -517,7 +517,7 @@ index 57269614..03ccd38c 100644
  		.map_err(Error::from)
  		.await
  }
-@@ -447,6 +480,48 @@ pub async fn signed_get_url(&self, _path: &str, _ttl: Duration) -> Result<Option
+@@ -443,6 +476,48 @@ pub async fn signed_get_url(&self, _path: &str, _ttl: Duration) -> Result<Option
  	Ok(None)
  }
  

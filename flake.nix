@@ -6,10 +6,8 @@
       flake = false;
     };
     nixpkgs.url = "github:nixos/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
-    # Held at 0ca9e9c: later revisions (32545a2, 2026-12-05) delete pkgs/wasi-sdk, which
-    # nix/package-set.nix imports for the wasi-sdk package. Move it when that recipe is rehomed.
     nix-zed-extensions = {
-      url = "github:SwornSystems/nix-zed-extensions/0ca9e9c917b649b074080fec0247c00ee77dd3cd";
+      url = "github:SwornSystems/nix-zed-extensions/32545a259f5428f7c4a73d65482a4082f72f9944";
       flake = false;
     };
     mcp-nix = {
@@ -101,7 +99,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
-      url = "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2";
+      url = "github:Noelo-Lab/kuna/5e8f99d69ea16ba9064c5769cb9459dafd8e8de0";
       flake = false;
     };
     slskd-mcp = {
@@ -135,20 +133,21 @@
     };
     # Swift and SwiftPM 6.2.4+ are required by Pared.
     pared-nixpkgs.url = "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55";
+    # Held: Pared 2.3.0 and later require Swift 6.4 and macOS 27, and hosts using
+    # this catalogue still run macOS 26. No newer release supports macOS 26.
     pared = {
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
     };
-    # Held at the 0.36.0-dev.14 release (b3c8852); 0.36.0-dev.16, dev.17 and the "maps" head are newer.
-    # pkgs/patchbay checks the built tool and modkit jars against the sha256 values of the dev.9 and
-    # dev.14 RELEASE-MANIFEST.json, so a source move is only valid together with the newer manifest's
-    # hashes, which only a full build can confirm. Move source and hashes in one reviewed change.
+    # Held at the 0.36.0-dev.17 release. pkgs/patchbay checks the built tool and modkit jars against
+    # that release's RELEASE-MANIFEST.json, so a source move is only valid together with the newer
+    # manifest's hashes, which only a full build can confirm. Move source and hashes together.
     patchbay-src = {
-      url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
+      url = "github:shaboogen-dev/Patchbay/2dd780331657a2ef41c326143e8c8a7c836c5cd4";
       flake = false;
     };
     rbxport = {
-      url = "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13";
+      url = "github:chrisle/rbxport/54a81211c634cdeb2b263f94e4947c443046d513";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gdb-mcp = {
