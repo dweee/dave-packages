@@ -7,12 +7,9 @@ let
       (import "${inputs.nix-zed-extensions}/overlays")
     ]
   );
-  # WASI needs rustc/cargo/std, without the default profile's docs and linters.
   buildZedRustExtension =
     extensionPkgs.callPackage "${inputs.nix-zed-extensions}/pkgs/buildZedRustExtension"
-      {
-        rust-bin.stable.latest.default = extensionPkgs.rust-bin.stable.latest.minimal;
-      };
+      { };
   # Carry the injection changes from zed-extensions/nix#49 and
   # nix-community/tree-sitter-nix#166 on current upstream sources.
   nixGrammar = extensionPkgs.zed-grammars.nix_nix.overrideAttrs (old: {
@@ -24,7 +21,7 @@ let
       hash = "sha256-fAdq5luxS6klTenlFOztDSnCgtE9JfA+VJpYcDAJz/Q=";
     };
     patches = (old.patches or [ ]) ++ [ ./zed-patches/tree-sitter-nix-injections.patch ];
-    nativeBuildInputs = old.nativeBuildInputs ++ [
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
       pkgs.nodejs
       pkgs.tree-sitter
       pkgs.writableTmpDirAsHomeHook
@@ -46,7 +43,7 @@ let
       # Run the parser corpus independently of upstream's highlighting tests.
       rm -rf "$TMPDIR/zed-nix-tests/test/highlight"
       pushd "$TMPDIR/zed-nix-tests"
-      # The test runner compiles a native parser; avoid wasi-sdk's clang.
+      # The test runner compiles a native parser; not the WASI cross compiler.
       CC=${pkgs.stdenv.cc}/bin/cc tree-sitter test --overview-only
       popd
       runHook postCheck

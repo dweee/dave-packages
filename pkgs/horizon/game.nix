@@ -16,6 +16,7 @@
   fetchurl,
   pkg-config,
   makeWrapper,
+  cmake,
   wrapFolder,
   alsa-lib,
   udev,
@@ -87,6 +88,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   inherit (pin) cargoHash;
 
   nativeBuildInputs = [
+    # sdl3-sys builds SDL3 from source with CMake.
+    cmake
     pkg-config
     makeWrapper
   ]
@@ -96,6 +99,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     alsa-lib
     udev
   ];
+
+  # CMake is only for that crate; the package itself is a Cargo build.
+  dontUseCmakeConfigure = true;
 
   # game-build.yml's build: the release builds of exactly these programs.
   cargoBuildFlags = [
