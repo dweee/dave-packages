@@ -33,7 +33,7 @@
       inputs.uv2nix.follows = "uv2nix";
     };
     openlogi-src = {
-      url = "github:dweee/OpenLogi/6463b80a808242d1d2fe1d7fb652c3c96f3f372f";
+      url = "github:dweee/OpenLogi/3d1d89527919cb07b60ebc98a3a0df18e484d492";
       flake = false;
     };
     handy-src = {

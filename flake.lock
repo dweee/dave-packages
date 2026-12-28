@@ -879,17 +879,17 @@
     "openlogi-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798423098,
-        "narHash": "sha256-n8NjfhkRV8xrXMEBSDdBapUQXMjm1VxVhOtIMm2zV38=",
+        "lastModified": 1798439790,
+        "narHash": "sha256-juVx4DtL+6DPP/81HGcdQ5eGASsRpM+hJo7UElos1dk=",
         "owner": "dweee",
         "repo": "OpenLogi",
-        "rev": "6463b80a808242d1d2fe1d7fb652c3c96f3f372f",
+        "rev": "3d1d89527919cb07b60ebc98a3a0df18e484d492",
         "type": "github"
       },
       "original": {
         "owner": "dweee",
         "repo": "OpenLogi",
-        "rev": "6463b80a808242d1d2fe1d7fb652c3c96f3f372f",
+        "rev": "3d1d89527919cb07b60ebc98a3a0df18e484d492",
         "type": "github"
       }
     },
