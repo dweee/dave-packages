@@ -36,12 +36,12 @@ let
 in
   stdenv.mkDerivation {
     pname = "stemlab";
-    version = "0.2.0-alpha.1-unstable-2026-10-15";
+    version = "0.2.0-alpha.1-unstable-2026-10-19";
     src = fetchFromGitHub {
       owner = "808SGN-Labs";
       repo = "stem-separator";
-      rev = "a30f6f8ff85e5142c6374496efd0624443976ada";
-      hash = "sha256-xwqRpSc4NW9gg6kugSwxXkIHu9CnO1J5UE0/lhBiJ6k=";
+      rev = "7a55b8c74aaf69033c647a5708eabedfea75acf1";
+      hash = "sha256-BqWepOxPvcSDAKT+CA3KsjIiXokG2yfure8cDmmAPZU=";
     };
     patches = [./case-sensitive-test.patch];
     # These interpreters occur inside generated fixture scripts, so the normal

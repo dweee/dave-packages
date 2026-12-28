@@ -81,19 +81,19 @@ let
           pname = "rbxport";
           version = rbxportVersion;
           url = "https://download.rbxport.com/rbxport-${version}-darwin-aarch64.dmg";
-          hash = "sha256-e8S5uXS1YIwwEFT2ONWiu8q4a2eDcwEabkOvUdhPuHM=";
+          hash = "sha256-xEZoruBAwi5YIf73V6hVh2tF3PKnZzVBaG3G57sPwOM=";
           appName = "rbxport";
           description = "Rekordbox-compatible export-mode library manager";
           homepage = "https://rbxport.com";
           license = lib.licenses.gpl2Plus;
         }
       else
-        # The flake at tag v1.11.0 still pins the 1.10.0 AppImage. Reuse its
-        # NixOS launcher with the matching 1.11.0 release artifact.
+        # A tagged flake can still pin the previous AppImage. Reuse its NixOS
+        # launcher with the release artifact matching the source version.
         (inputs.rbxport.packages.${system}.default.override {
           appimage = final.fetchurl {
             url = "https://download.rbxport.com/rbxport-${rbxportVersion}-linux-x86_64.AppImage";
-            hash = "sha256-OlbUHQThnD6DwWFyCqAImtd0tahVNBQe5z5JavDJRJ4=";
+            hash = "sha256-5+meWv1RnQXbe4E2Siqc/QZx/BZGmA0lssicoFFXEwU=";
           };
         }).overrideAttrs
           { version = rbxportVersion; };
@@ -222,7 +222,7 @@ let
         targets = [ "wasm32-wasip2" ];
       };
     };
-    wasi-sdk = prev.callPackage "${inputs.nix-zed-extensions}/pkgs/wasi-sdk" { };
+    wasi-sdk = prev.callPackage ../pkgs/wasi-sdk { };
     mcp-nix = inputs.mcp-nix.packages.${system}.default;
     zed-nix-extension = import ../pkgs/zed-nix-extension {
       pkgs = final;
@@ -328,6 +328,9 @@ let
     qobuzify = final.callPackage ../pkgs/qobuzify { };
     codexbar-cli = final.callPackage ../pkgs/codexbar/cli.nix { };
     codexbar-plasmoid = final.callPackage ../pkgs/codexbar/plasmoid.nix { };
+    ha-hub-plasmoid = final.callPackage ../pkgs/ha-plasmoids/ha-hub.nix { };
+    home-assistant-plasmoid = final.callPackage ../pkgs/ha-plasmoids/home-assistant-plasmoid.nix { };
+    plasma-homeassistant = final.callPackage ../pkgs/ha-plasmoids/plasma-homeassistant.nix { };
     photogimp = final.callPackage ../pkgs/photogimp { };
     modcheck = final.callPackage ../pkgs/mcsr/modcheck.nix { };
     paceman-tracker = final.callPackage ../pkgs/mcsr/paceman.nix { };

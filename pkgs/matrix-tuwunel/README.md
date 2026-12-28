@@ -1,6 +1,6 @@
 # Tuwunel authenticated media redirects
 
-This package overrides nixpkgs' `matrix-tuwunel` to upstream v2.1.0 (pinned
+This package overrides nixpkgs' `matrix-tuwunel` to upstream v2.1.1 (pinned
 source and cargo hash, so a nixpkgs bump cannot change the version) and patches it to support HTTP 307
 redirects for authenticated media downloads and thumbnails. With
 `media_allow_redirect = true`, eligible S3 objects use five-minute signed URLs.
@@ -31,12 +31,19 @@ Rust tests run serially because each database test starts a CPU-scaled worker
 pool, and simultaneous pools can exhaust a container's task limit. Compilation
 remains parallel. One race-prone test,
 `integrity::tests::mappings::joined_members_read_an_outlier_copy_found_before_a_damaged_mapping`,
-is skipped; it still exists in v2.1.0.
+is skipped; it still exists in v2.1.1.
 
-The build adds the `email` and `s3_storage` features to nixpkgs' list. nixpkgs'
-v2.1.0 also enables `livekit`, which is inherited unchanged. Flakey's
-MatrixRTC calls run on a separate LiveKit and lk-jwt-service; Tuwunel only
-advertises them through `well_known.livekit_url`.
+The build adds the `email` and `s3_storage` features to nixpkgs' list. nixpkgs
+also enables `livekit`, which is inherited unchanged. Deployments that run a
+separate LiveKit and lk-jwt-service only advertise it through
+`well_known.livekit_url`.
+
+Upstream 2.1.1 changed a LiveKit default (MSC4595): with native LiveKit, callers
+from other servers are receive-only unless their server matches
+`remote_publish_servers` under `[global.livekit]`; `['.*']` restores the 2.1.0
+behaviour. lk-jwt-service made the same change in 0.11.0 through
+`LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS`. `well_known.livekit_url`, when set,
+must now be a full HTTPS URL or the server does not start.
 
 Configure the existing Matrix service to use this package. Supply S3 credentials
 through its runtime secret mechanism, with a private bucket and the correct

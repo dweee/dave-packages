@@ -81,8 +81,19 @@ jobs:
       with:
         hatchet-protocol: cleave
         # Closure exports and artifact staging still write outside /nix.
-        root-safe-haven: '16384'
+        # OpenLogi also keeps its swap file there.
+        root-safe-haven: ${{ matrix.package == 'openlogi' && '32768' || '16384' }}
         witness-carnage: true
+    - name: Add swap for the OpenLogi desktop compile
+      if: ${{ matrix.package == 'openlogi' && runner.os == 'Linux' }}
+      # rustc on openlogi-desktop outgrows the runner's memory and is killed.
+      run: |
+        set -euo pipefail
+        sudo fallocate -l 12G /openlogi.swap
+        sudo chmod 600 /openlogi.swap
+        sudo mkswap /openlogi.swap
+        sudo swapon /openlogi.swap
+        free -h
     - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
       with:
         source-tag: v3.24.1
