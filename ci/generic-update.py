@@ -15,7 +15,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,11 +72,22 @@ def current_version(text):
     return found[0]
 
 
+class GitHubOnly(HTTPRedirectHandler):
+    """urllib forwards the Authorization header on redirects; never to another origin."""
+
+    def redirect_request(self, request, fp, code, message, headers, url):
+        target = urlsplit(url)
+        if (target.scheme, target.netloc) != ("https", "api.github.com"):
+            raise ValueError("Refusing a redirect away from https://api.github.com")
+        return super().redirect_request(request, fp, code, message, headers, url)
+
+
 def api(path):
     headers = {"User-Agent": "package-updater", "Accept": "application/vnd.github+json"}
     if os.environ.get("GH_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    with urlopen(Request("https://api.github.com" + path, headers=headers), timeout=45) as response:
+    opener = build_opener(GitHubOnly())
+    with opener.open(Request("https://api.github.com" + path, headers=headers), timeout=45) as response:
         return json.loads(response.read(8 * 1024 * 1024))
 
 
@@ -145,8 +157,8 @@ def verify(entry, old, new, fetch=None):
 
     Version, commit, tag and asset URL are resolved again from upstream metadata
     and applied to the checked-out file. Nothing from the proposal is executed or
-    evaluated. Source and dependency hashes cannot be re-derived without building,
-    so they are not checked here; the PR's native builds verify them.
+    evaluated. Source and dependency hashes are not checked here; check_hashes
+    recomputes them in the PR's gate job.
     """
     fetch = fetch or api
     target = discover(entry, current_version(old), fetch)
@@ -218,6 +230,29 @@ def nix_update(entry):
     if "subpackage" in entry:
         command += ["--subpackage", entry["subpackage"]]
     return command
+
+
+def check_hashes(entry, hasher=source_hash):
+    """Recompute the file's hashes from upstream and require them unchanged.
+
+    A package build cannot show this: a stale source hash resolves to the cached
+    contents of the previous version. nix-update also covers dependency hashes.
+    """
+    path = ROOT / entry["file"]
+    text = path.read_text()
+    if entry["hashes"] == "nix-update":
+        try:
+            subprocess.run(nix_update(entry), cwd=ROOT, check=True, stdout=sys.stderr, timeout=3000)
+            if path.read_text() != text:
+                raise ValueError("Committed hashes differ from upstream: " + entry["file"])
+        finally:
+            path.write_text(text)
+        return
+    revisions = re.findall(r'(?<![\w.-])rev = "(' + SHA + ')";', text)
+    snapshot = {"version": current_version(text), "rev": revisions[0] if entry["track"] == "head" else None}
+    hashes = re.findall(r'(?<![\w.-])(?:hash|sha256) = "(' + SRI + ')";', text)
+    if len(hashes) != 1 or hasher(entry, snapshot) != hashes[0]:
+        raise ValueError("Committed hash differs from upstream: " + entry["file"])
 
 
 def apply(entry, snapshot, hasher=source_hash):

@@ -53,8 +53,9 @@ class Publication(unittest.TestCase):
         self.config_patch = patch.object(u, "configuration", return_value=({}, self.rules, {PIN}))
         self.config_mock = self.config_patch.start()
         self.addCleanup(self.config_patch.stop)
-        for name, kwargs in [("api", {"side_effect": self.api}), ("dispatch_input_checks", {"return_value": None})]:
-            p = patch.object(u.forge, name, **kwargs)
+        api_patch = patch.object(u.forge, "api", side_effect=self.api)
+        self.dispatch_patch = patch.object(u.forge, "dispatch_input_checks", return_value=None)
+        for p in (api_patch, self.dispatch_patch):
             p.start()
             self.addCleanup(p.stop)
 
@@ -283,7 +284,85 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
         self.assertEqual(set(value["failed"]), {"broken"})
         self.assertEqual((self.root / other).read_text(), "{}\n")
         self.assertFalse((self.root / "stray").exists())
-        self.assertIn("`broken`", u.left_out(value["failed"]))
+        self.assertIn('"broken"', u.report_block(value["failed"], {}))
+
+    def test_lookups_never_run_with_the_publication_token(self):
+        workflow = (SOURCE / ".github/workflows/package-updates.yml").read_text()
+        publish = workflow[workflow.index("\n  publish:\n"):workflow.index("\n  report-failures:\n")]
+        self.assertNotIn("GH_TOKEN: ${{ github.token }}\n          # Read-only", publish)
+        self.assertNotIn("package-updates.py verify", publish)
+        self.assertIn("needs: [prepare, verify]", publish)
+        verify = workflow[workflow.index("\n  verify:\n"):workflow.index("\n  publish:\n")]
+        self.assertNotIn("write", verify.split("steps:")[0])
+        proposal = self.proposal()
+        with patch.object(u.generic, "api", side_effect=AssertionError("publication looked up upstream")), \
+                self.assertRaises(ValueError):
+            u.publish(proposal, "0" * 64)
+
+    def test_the_pull_request_gate_selects_and_reports_every_handler(self):
+        policy, _, _ = self.registry()
+        self.assertEqual(u.pins_to_check(policy, {"pkgs/infrared/default.nix"}), ["infrared"])
+        self.assertEqual(u.pins_to_check(policy, {"pkgs/horizon/sources.json"}), ["horizon"])
+        self.assertEqual(u.pins_to_check(policy, {"README.md", "pkgs/yaas/default.nix"}), [])
+        self.assertLessEqual({"geoip", "horizon", "lightning"},
+                             set(u.pins_to_check(policy, {"ci/package-updates.py"})))
+        ran = []
+
+        def failing(name):
+            ran.append(name)
+            if name == "horizon":
+                raise ValueError("broken")
+
+        with patch.object(u, "configuration", return_value=(policy, None, set())), \
+                patch.object(u, "gate", side_effect=failing), self.assertRaises(ValueError):
+            u.check_pins(["horizon", "lightning"])
+        self.assertEqual(ran, ["horizon", "lightning"])
+
+    def registry(self):
+        """The real handler registry, read from the source checkout."""
+        self.config_patch.stop()
+        try:
+            with patch.object(u, "ROOT", SOURCE):
+                return u.configuration()
+        finally:
+            self.config_patch.start()
+
+    def test_the_gate_job_is_read_only(self):
+        workflow = (SOURCE / ".github/workflows/package-updates.yml").read_text()
+        job = workflow[workflow.index("\n  gate:\n"):workflow.index("\n  prepare:\n")]
+        self.assertIn("    permissions:\n      contents: read\n    env:", job)
+        self.assertIn("persist-credentials: false", job)
+        self.assertNotIn("secrets.", job)
+        self.assertIn("github.event_name == 'pull_request'", job)
+
+    def test_an_unapproved_pull_request_run_does_not_suppress_the_dispatch(self):
+        posted = []
+
+        def api(rules, method, endpoint, data=None):
+            if method == "POST":
+                posted.append(endpoint)
+                return {}
+            # Only the bot's unapproved pull_request run exists for this commit.
+            return {"workflow_runs": [] if "event=workflow_dispatch" in endpoint else [{"id": 1}]}
+
+        self.dispatch_patch.stop()
+        try:
+            with patch.object(u.forge, "api", side_effect=api):
+                u.forge.dispatch_input_checks({"forge": "github", "inputCheckWorkflows": ["package-updates.yml"]},
+                                              "/repos/o/r", {"head": {"ref": "b", "sha": "a" * 40}})
+        finally:
+            self.dispatch_patch.start()
+        self.assertTrue(any("package-updates.yml" in endpoint for endpoint in posted), posted)
+
+    def test_failure_text_cannot_become_markdown(self):
+        hostile = "[click](https://evil.invalid) @someone\n```\n# title ![x](https://evil.invalid/p)"
+        text = u.report_block({"demo": hostile, "linked": "[click](https://evil.invalid/plain)"},
+                              {"other": {"newVersion": "```\n[v](https://evil.invalid)"}})
+        lines = text.split("\n")
+        fences = [index for index, line in enumerate(lines) if line.lstrip().startswith("```")]
+        self.assertEqual(len(fences), 2, text)
+        outside = lines[:fences[0]] + lines[fences[1] + 1:]
+        self.assertNotIn("evil.invalid", "\n".join(outside))
 
     def test_generic_pin_normalizer_allows_pins_only(self):
         entry = {"hashes": "github"}
@@ -355,13 +434,15 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
                 value["reports"]["demo"] = {"newVersion": "x"}
                 proposal.write_text(json.dumps(value))
                 self.pr = None
-                head = u.publish(proposal)
+                checked = Path(self.temporary.name) / "verified.json"
+                u.verify(proposal, checked)
+                head = u.publish(checked, u.digest(checked.read_bytes()))
                 published = self.g("show", head + ":" + entry["file"])
                 self.assertEqual(published, (new if label == "agrees" else old).strip())
                 # The other package is published either way.
                 self.assertEqual(self.g("show", head + ":" + PIN), pins("3.0.0").decode().strip())
                 body = [data for method, endpoint, data in self.calls if method == "POST" and endpoint.endswith("/pulls")][-1]["body"]
-                self.assertEqual("`demo`" in body, label != "agrees")
+                self.assertEqual('"demo": "' in body, label != "agrees")
                 self.g("reset", "-q", "--hard", self.base)
                 self.g("push", "-q", "origin", ":refs/heads/" + u.BRANCH)
 

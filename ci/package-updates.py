@@ -232,6 +232,58 @@ def gate(name):
         subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, timeout=3600)
 
 
+GATED = ("geoip", "horizon", "lightning")
+GATE_CODE = {"ci/package-updates.py", "ci/public-closure.py", ".github/workflows/package-updates.yml"}
+
+
+def pins_to_check(policy, changed):
+    """Handlers whose proposal can be re-checked and whose files, or checks, changed."""
+    names = []
+    for name, entry in policy["handlers"].items():
+        generic_entry = GENERIC.get(entry["files"][0])
+        if generic_entry is None and name not in GATED:
+            continue  # only their own tests and the native builds check these
+        if (changed & set(entry["files"]) or name in GATED and changed & GATE_CODE
+                # Prefetching a source is cheap: recheck them all when the handler changes.
+                or generic_entry and generic_entry["hashes"] != "nix-update" and "ci/generic-update.py" in changed):
+            names.append(name)
+    return sorted(names)
+
+
+def changed_since(base_ref):
+    base = git("merge-base", base_ref, "HEAD")
+    return set(git("diff", "--no-renames", "--name-only", base, "HEAD").splitlines())
+
+
+def geoip_hashes():
+    for path in sorted((ROOT / "pkgs").glob("*/geoip.json")):
+        pin = json.loads(path.read_text())
+        result = subprocess.run(["nix", "store", "prefetch-file", "--json", pin["url"]], cwd=ROOT,
+                                check=True, text=True, stdout=subprocess.PIPE, timeout=3000)
+        if json.loads(result.stdout)["hash"] != pin["hash"]:
+            raise ValueError("Committed hash differs from upstream: " + str(path.relative_to(ROOT)))
+
+
+def check_pins(names):
+    """Run each handler's gates and hash checks on the checkout; report every failure."""
+    policy, _, _ = configuration()
+    failed = []
+    for name in names:
+        entry = policy["handlers"][name]
+        print("Checking " + name, flush=True)
+        try:
+            if name == "geoip":
+                geoip_hashes()
+            elif entry["files"][0] in GENERIC:
+                generic.check_hashes(GENERIC[entry["files"][0]])
+            gate(name)
+        except Exception as error:
+            failed.append(name)
+            print(f"::error::Pin checks failed for {name}: {forge.failure_detail(error)}", flush=True)
+    if failed:
+        raise ValueError("Pin checks failed: " + " ".join(failed))
+
+
 def run_handler(entry, snapshot, frozen, before, done):
     script = [sys.executable, str(ROOT / entry["script"]), *entry.get("args", [])]
     # Resolve once, then apply that exact snapshot. Discovery cannot chase
@@ -410,17 +462,22 @@ def protect_legacy_pr_family(rules, prs, base, env, label, prefix, legacy_files)
             raise ValueError(f"Preserving existing {label} PR; incorporate its reviewed ancestry before publishing another")
 
 
-def left_out(failed):
-    if not isinstance(failed, dict) or not failed:
-        return ""
-    lines = [f"- `{name}`: {reason}" for name, reason in sorted(failed.items())
-             if re.fullmatch(r"[a-z][a-z0-9-]+", name) and re.fullmatch(r"[ -~]{0,400}", str(reason))
-             and not set("`@<") & set(str(reason))]
-    return ("Left out because their updater failed; these pins are unchanged:\n\n"
-            + "\n".join(lines) + "\n\n")
+def report_block(failed, reports):
+    """The PR text's data, inside one JSON fence so that no Markdown in it is read.
+
+    Failure reasons and versions can carry upstream text. JSON keeps every line
+    break inside a string escaped, so no value can close the fence.
+    """
+    value = {"failed": {name: str(reason)[:400] for name, reason in sorted(failed.items())
+                        if re.fullmatch(r"[a-z][a-z0-9-]+", name)},
+             "reports": reports}
+    note = ("Updaters listed under `failed` were left out; their pins are unchanged.\n\n"
+            if value["failed"] else "")
+    return note + "```json\n" + json.dumps(value, indent=2) + "\n```\n\n"
 
 
-def publish(proposal):
+def load_proposal(proposal):
+    """Read a data-only proposal and check it against this checkout."""
     _, rules, allowed = configuration()
     if proposal.is_symlink() or proposal.stat().st_size > 16 * 1024 * 1024:
         raise ValueError("Invalid data-only package proposal")
@@ -440,6 +497,17 @@ def publish(proposal):
             raise ValueError("Package pin content hash mismatch")
         validate_change(path, old, new)
         files[path] = new
+    return rules, allowed, value, base, files
+
+
+def verify(proposal, output):
+    """Resolve every generic target from upstream again, with a read-only token.
+
+    This runs apart from publication so that no lookup ever carries a token that
+    can write. A package that does not match is dropped, not the whole proposal.
+    Hashes are not looked at here; the gate job checks them on the PR.
+    """
+    _, _, value, _, files = load_proposal(proposal)
     failed = dict(value.get("failed", {}))
     reports = dict(value.get("reports", {}))
     for path in sorted(set(files) & set(GENERIC)):
@@ -449,10 +517,23 @@ def publish(proposal):
             # The proposal is data from another job: resolve the target again.
             generic.verify(GENERIC[path], (ROOT / path).read_text(), files[path].decode())
         except Exception as error:
-            del files[path]
+            del value["files"][path]
             reports.pop(name, None)
             failed[name] = forge.failure_detail(error)
             print(f"::warning::Package {name} dropped before publication: {failed[name]}", file=sys.stderr)
+    output.write_text(json.dumps(dict(value, failed=failed, reports=reports), indent=2) + "\n")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            stream.write("sha256=" + digest(output.read_bytes()) + "\n")
+
+
+def publish(proposal, expected=None):
+    """Publish a verified proposal; `expected` is the digest the verify job reported."""
+    if expected is not None and (proposal.is_symlink() or digest(proposal.read_bytes()) != expected):
+        raise ValueError("Proposal is not the one the verify job checked")
+    rules, allowed, value, base, files = load_proposal(proposal)
+    failed = value.get("failed", {})
+    reports = value.get("reports", {})
     if not files:
         print("All package pins are unchanged")
         return None
@@ -500,9 +581,11 @@ def publish(proposal):
                 git("-c", "credential.helper=", "push", rules["remote"], new_head + ":refs/heads/" + BRANCH, env=env)
                 head = new_head
     body = ("Deterministic package discovery and coordinated source/hash regeneration. "
+            "The gate job of this workflow re-runs the GeoIP, Horizon and Lightning gates and recomputes the "
+            "hashes of GeoIP and generic pins on this branch; other handlers' hashes are only checked by "
+            "native builds. Never merged automatically. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
-            "No activation is performed.\n\n" + left_out(failed)
-            + "```json\n" + json.dumps(reports, indent=2) + "\n```\n\n" + MARKER)
+            "No activation is performed.\n\n" + report_block(failed, reports) + MARKER)
     if current:
         # The branch can be updated before GitHub refreshes the PR. Retry
         # only reads of our own previous head, never a write or a third SHA.
@@ -536,18 +619,39 @@ def publish(proposal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "publish"])
-    parser.add_argument("--proposal", type=Path, required=True)
+    parser.add_argument("action", choices=["prepare", "verify", "publish", "gate"])
+    parser.add_argument("--proposal", type=Path)
+    parser.add_argument("--output", type=Path, help="Where verify writes the checked proposal")
+    parser.add_argument("--expect-sha256", help="Digest of the checked proposal, required to publish")
     parser.add_argument("--snapshots", type=Path, help="Reuse an already frozen target set for reproducible preparation")
     parser.add_argument("--handler", default="all", help="Prepare one registered handler, or all")
+    parser.add_argument("--check", nargs="+", help="gate: handlers to check")
+    parser.add_argument("--list-since", help="gate: list handlers to check for changes since this ref")
     args = parser.parse_args()
     try:
-        if args.action == "prepare":
+        if args.action != "gate" and not args.proposal:
+            raise ValueError("This action needs --proposal")
+        if args.action == "gate":
+            if args.list_since:
+                names = " ".join(pins_to_check(configuration()[0], changed_since(args.list_since)))
+                print("handlers=" + names)
+                if os.environ.get("GITHUB_OUTPUT"):
+                    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                        output.write("handlers=" + names + "\n")
+            else:
+                check_pins(args.check or [])
+        elif args.action == "prepare":
             prepare(args.proposal, args.snapshots, args.handler)
+        elif args.snapshots or args.handler != "all":
+            raise ValueError("Snapshots apply only to preparation")
+        elif args.action == "verify":
+            if not args.output:
+                raise ValueError("verify needs --output")
+            verify(args.proposal, args.output)
         else:
-            if args.snapshots or args.handler != "all":
-                raise ValueError("Snapshots apply only to preparation")
-            publish(args.proposal)
+            if not args.expect_sha256:
+                raise ValueError("publish needs the digest of a verified proposal")
+            publish(args.proposal, args.expect_sha256)
     except Exception as error:
         print("Package update failed: " + forge.failure_detail(error), file=sys.stderr)
         return 1

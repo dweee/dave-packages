@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Regressions for the generic pin handler; no network, no Nix."""
+import email.message
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+import urllib.request
+import urllib.response
 from unittest import mock
 
 sys.dont_write_bytecode = True
@@ -108,6 +112,56 @@ class GenericUpdate(unittest.TestCase):
             self.assertEqual((report["oldVersion"], report["newVersion"], report["changed"]), ("1.0", "1.1", True))
             self.assertEqual(path.read_text(), text.replace("1.0", "1.1").replace(OLD, NEW))
             self.assertFalse(g.apply(entry, {"version": "1.1", "rev": None})["changed"])
+
+    def test_the_token_never_follows_a_redirect_to_another_origin(self):
+        def answer(location):
+            seen = []
+
+            def https_open(handler, request):
+                seen.append((request.full_url, request.get_header("Authorization")))
+                headers = email.message.Message()
+                body = io.BytesIO(b"{}")
+                code = 200
+                if len(seen) == 1:
+                    headers["Location"] = location
+                    code = 302
+                response = urllib.response.addinfourl(body, headers, request.full_url, code)
+                response.msg = "Found"
+                return response
+
+            with mock.patch.object(urllib.request.HTTPSHandler, "https_open", https_open), \
+                    mock.patch.dict(g.os.environ, {"GH_TOKEN": "secret"}):
+                try:
+                    g.api("/repos/a/b")
+                except ValueError:
+                    pass
+            return seen
+
+        for location in ["https://evil.invalid/x", "http://api.github.com/x", "https://api.github.com:8443/x"]:
+            self.assertEqual(len(answer(location)), 1, location)
+        self.assertEqual(len(answer("https://api.github.com/repositories/1")), 2)
+
+    def test_a_wrong_hash_is_found(self):
+        entry = {"file": "pkgs/x/default.nix", "repo": "a/b", "track": "release", "prefix": "v",
+                 "hashes": "github"}
+        text = f'{{ version = "1.0"; tag = "v1.0"; hash = "{OLD}"; }}\n'
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(g, "ROOT", Path(directory)):
+            path = Path(directory) / entry["file"]
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+            g.check_hashes(entry, hasher=lambda *_: OLD)
+            with self.assertRaises(ValueError):
+                g.check_hashes(entry, hasher=lambda *_: NEW)
+            # A secondary hash, as nix-update would correct it.
+            text = f'{{ version = "1.0"; hash = "{OLD}"; vendorHash = "{OLD}"; }}\n'
+            path.write_text(text)
+            nix = dict(entry, hashes="nix-update", attr="x")
+            fixes = lambda *a, **k: path.write_text(text.replace('vendorHash = "' + OLD, 'vendorHash = "' + NEW))
+            with mock.patch.object(g.subprocess, "run", side_effect=fixes), self.assertRaises(ValueError):
+                g.check_hashes(nix)
+            self.assertEqual(path.read_text(), text)
+            with mock.patch.object(g.subprocess, "run"):
+                g.check_hashes(nix)
 
     def test_mask_keeps_code_changes_visible(self):
         entry = {"hashes": "github"}
