@@ -31,13 +31,13 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       has_jobs: ${{ steps.matrix.outputs.has_jobs }}
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
         fetch-depth: 0
     - name: Check portable publication metadata
       run: python3 ci/test-public-source.py
-    - uses: DeterminateSystems/determinate-nix-action@92957199488000b908fdad19f63711000965d8f3
+    - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
       with:
         source-tag: v3.24.1
         summarize: false
@@ -68,7 +68,7 @@ jobs:
       max-parallel: 3
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
         persist-credentials: false
     - name: Reclaim unused Linux SDK space
@@ -89,7 +89,7 @@ jobs:
         fi
         free -h
         swapon --show
-    - uses: DeterminateSystems/determinate-nix-action@92957199488000b908fdad19f63711000965d8f3
+    - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
       with:
         source-tag: v3.24.1
         summarize: false
