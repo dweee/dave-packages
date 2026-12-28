@@ -228,6 +228,53 @@
       "repo": "Diolinux/PhotoGIMP",
       "track": "release",
       "hashes": "github"
+    },
+    "sung": {
+      "file": "pkgs/sung/default.nix",
+      "repo": "yappologistic/Sung",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "sung"
+    },
+    "wizarr": {
+      "file": "pkgs/wizarr/default.nix",
+      "repo": "wizarrrr/wizarr",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "wizarr",
+      "subpackage": "frontend"
+    },
+    "flaresolverr-go": {
+      "file": "pkgs/flaresolverr-go/default.nix",
+      "repo": "Rorqualx/flaresolverr-go",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "cacheOnlyPackages.x86_64-linux.flaresolverr-go"
+    },
+    "synclyrics": {
+      "file": "pkgs/synclyrics/default.nix",
+      "repo": "AnshulJ999/SyncLyrics",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "ikea-bilresa": {
+      "file": "pkgs/homeassistant/components/ikea-bilresa.nix",
+      "repo": "Vituhlos/ha-ikea-bilresa",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "bxt-launcher": {
+      "file": "pkgs/bxt-launcher/default.nix",
+      "repo": "YaLTeR/bxt-launcher",
+      "track": "release",
+      "hashes": "url",
+      "prefix": "v",
+      "url": "https://github.com/YaLTeR/bxt-launcher/releases/download/v{version}/bxt-launcher.zip"
     }
   }
 }

@@ -41,8 +41,12 @@ def validate_entry(name, entry):
         if entry["track"] != "release" or not entry.get("url", "").startswith(
                 "https://github.com/" + entry["repo"] + "/releases/download/"):
             raise ValueError("Invalid release asset template: " + name)
-    if entry["hashes"] == "nix-update" and not re.fullmatch(r"[a-z][a-z0-9-]+", entry.get("attr", "")):
+    if entry["hashes"] == "nix-update" and not re.fullmatch(
+            r"(cacheOnlyPackages[.]x86_64-linux[.])?[a-z][a-z0-9-]+", entry.get("attr", "")):
         raise ValueError("nix-update entries need a flake package attribute: " + name)
+    if "subpackage" in entry and (entry["hashes"] != "nix-update"
+                                  or not re.fullmatch(r"[a-z][a-z0-9-]*", entry["subpackage"])):
+        raise ValueError("Invalid subpackage: " + name)
 
 
 def entry_for(name):

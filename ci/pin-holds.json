@@ -241,6 +241,17 @@
       "reason": "Source and frontend dependency hashes; release pin not visible to the monitor, no updater."
     },
     {
+      "kind": "held",
+      "file": "pkgs/amll-player/",
+      "reason": "Upstream re-uploads one rolling tag (main-player-dev) named by build number; no handler follows it.",
+      "pins": 2
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/homeassistant/components/matter-time-sync.nix",
+      "reason": "Upstream main was rewound to 1.0.4; following it would downgrade the pinned 2.2.2."
+    },
+    {
       "kind": "unwatched",
       "file": "nix/mopidy-4.nix",
       "unreadable": 7,
@@ -297,11 +308,6 @@
       "kind": "unwatched",
       "file": "pkgs/wasi-sdk/default.nix",
       "reason": "Per-platform downloads chosen in Nix; no updater."
-    },
-    {
-      "kind": "held",
-      "file": "pkgs/homeassistant/components/matter-time-sync.nix",
-      "reason": "Loweack/Matter-Time-Sync was deleted upstream; the fixed hash pins its contents."
     },
     {
       "kind": "unwatched",
