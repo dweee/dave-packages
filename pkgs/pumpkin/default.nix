@@ -57,17 +57,12 @@ pumpkin.overrideAttrs (
     preCheck = (old.preCheck or "") + ''
       export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
     '';
-    # The server has no --version. Its startup banner prints the crate version,
-    # so start it in an empty directory and read that.
+    # nixpkgs once shipped an older source under a newer version. The server has
+    # no --version and prints nothing without a terminal, so look in the binary.
     doInstallCheck = true;
     installCheckPhase = ''
       runHook preInstallCheck
-      export SSL_CERT_FILE=${cacert}/etc/ssl/certs/ca-bundle.crt
-      (
-        mkdir "$TMPDIR/server" && cd "$TMPDIR/server"
-        HOME="$TMPDIR/server" timeout 60 "$out/bin/pumpkin" nogui </dev/null >../server.log 2>&1 || true
-      )
-      grep -aF ${version} "$TMPDIR/server.log" || { cat "$TMPDIR/server.log"; exit 1; }
+      grep -qaF ${version} "$out/bin/pumpkin"
       runHook postInstallCheck
     '';
   }
