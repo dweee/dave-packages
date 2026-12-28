@@ -1,4 +1,6 @@
-# dweee/Ha-hub (fork of Uni-Dev-Hub/Ha-hub). Needs kdePackages.qtwebsockets at runtime.
+# dweee/Ha-hub (fork of Uni-Dev-Hub/Ha-hub).
+# Runtime deps: kdePackages.qtwebsockets, kdePackages.knotifications,
+# kdePackages.plasma5support, kdePackages.kwallet, dbus, coreutils.
 {
   lib,
   stdenvNoCC,
@@ -7,13 +9,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "ha-hub-plasmoid";
-  version = "1.1.0-beta1-unstable-2026-11-27";
+  version = "1.2.0";
 
   src = fetchFromGitHub {
     owner = "dweee";
     repo = "Ha-hub";
-    rev = "a6dfdfcccf9bdc06e517bb62da8898967388cf3c";
-    hash = "sha256-y59yn2D6mK86+34E/J4rUJ7qcEB6ulMn0/88nucpdTg=";
+    rev = "a3be57ef89f74b4e9c2d8277897ae6f90109e799";
+    hash = "sha256-vDeO5eArsq/LjehxiCZ4ONgEhMqqXFiGi3XTZXzldHo=";
   };
 
   nativeBuildInputs = [ jq ];
@@ -25,7 +27,7 @@ stdenvNoCC.mkDerivation {
     pluginId=$(jq -er '.KPlugin.Id' metadata.json)
     dest="$out/share/plasma/plasmoids/$pluginId"
     mkdir -p "$dest"
-    # Avoid auto-enabling the widget in the system tray when installed globally.
+    # Ensure the widget does not auto-enable in the system tray when installed globally.
     jq 'del(.KPlugin.EnabledByDefault)' metadata.json > "$dest/metadata.json"
     cp -a contents "$dest/"
     runHook postInstall
