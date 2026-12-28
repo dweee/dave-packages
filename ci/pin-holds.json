@@ -119,7 +119,8 @@
     {
       "kind": "must-match",
       "file": "pkgs/mlx-audio-separator/python-packages.nix",
-      "reason": "MLX wheels follow mlx-audio-separator's version constraints."
+      "reason": "MLX wheels follow mlx-audio-separator's version constraints.",
+      "unreadable": 4
     },
     {
       "kind": "must-match",
@@ -214,7 +215,8 @@
     {
       "kind": "unwatched",
       "file": "pkgs/patchbay/default.nix",
-      "reason": "Font files at the commits named in upstream's FONTS.md."
+      "reason": "Font files at the commits named in upstream's FONTS.md.",
+      "unreadable": 5
     },
     {
       "kind": "unwatched",
@@ -225,6 +227,64 @@
       "kind": "unwatched",
       "file": "pkgs/homeassistant/components/matter-binding-helper.nix",
       "reason": "Source and frontend dependency hashes; release pin not visible to the monitor, no updater."
+    },
+    {
+      "kind": "unwatched",
+      "file": "nix/mopidy-4.nix",
+      "unreadable": 7,
+      "reason": "Mopidy 4 extensions from PyPI, moved together by hand; the monitor has no PyPI lookup."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/byparr/default.nix",
+      "reason": "The GeoIP download reads geoip.json, maintained by the geoip handler."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/byparr/invisible-core.nix",
+      "reason": "PyPI version follows Byparr's uv.lock."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/byparr/invisible-playwright.nix",
+      "reason": "PyPI version follows Byparr's uv.lock."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/byparr/playwright-captcha.nix",
+      "reason": "PyPI version follows Byparr's uv.lock."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/byparr/twocaptcha-python-async.nix",
+      "reason": "PyPI version follows Byparr's uv.lock."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/stemlab/audio-separator.nix",
+      "unreadable": 3,
+      "reason": "PyPI releases; the monitor has no PyPI lookup."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/sable-desktop/default.nix",
+      "reason": "Per-platform downloads chosen in Nix; the release tag is watched, each asset hash is not."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/spotatui/default.nix",
+      "reason": "Per-platform downloads chosen in Nix; no updater for their hashes."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/wheelwizard/default.nix",
+      "unreadable": 3,
+      "reason": "Per-platform downloads and an icon at a computed URL; no updater."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/wasi-sdk/default.nix",
+      "reason": "Per-platform downloads chosen in Nix; no updater."
     }
   ]
 }

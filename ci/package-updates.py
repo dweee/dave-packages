@@ -30,6 +30,7 @@ spec.loader.exec_module(generic)
 GENERIC_SCRIPT = "ci/generic-update.py"
 # Pin file -> declared generic entry, filled by configuration() from the trusted checkout.
 GENERIC = {}
+GENERIC_NAMES = {}
 
 
 def git(*args, env=None):
@@ -58,6 +59,7 @@ def configuration():
                 or entry.get("publication") != "ci/automation-forge.py inputs"):
             raise ValueError("Invalid input handler inventory")
     GENERIC.clear()
+    GENERIC_NAMES.clear()
     for name, declared in policy.get("generic", {}).items():
         generic.validate_entry(name, declared)
         if name in policy["handlers"]:
@@ -65,6 +67,7 @@ def configuration():
         policy["handlers"][name] = {"script": GENERIC_SCRIPT, "args": ["--package", name],
                                     "files": [declared["file"]]}
         GENERIC[declared["file"]] = declared
+        GENERIC_NAMES[declared["file"]] = name
     files = []
     for name, entry in policy["handlers"].items():
         if not re.fullmatch(r"[a-z][a-z0-9-]+", name):
@@ -192,6 +195,43 @@ def restore(keep):
         (ROOT / path).unlink()
 
 
+# Checks that must pass before a handler's pins may be proposed: public closure
+# policy, Horizon recipe evaluation and the real GeoIP asset fetches.
+HORIZON_SYSTEMS = ("x86_64-linux", "aarch64-linux", "aarch64-darwin")
+GEOIP_ASSETS = (".#packages.x86_64-linux.byparr.geoipMmdbZip",
+                ".#packages.x86_64-linux.trawl.camoufox-bin.geoip")
+
+
+def public_targets(wanted):
+    policy = json.loads((ROOT / "ci/channels.json").read_text())
+    return [".#" + target["attribute"] for targets in policy["targets"].values() for target in targets
+            if target["visibility"] == "public" and wanted(target["attribute"].rsplit(".", 1)[-1])]
+
+
+def gate_commands(name):
+    closure = [sys.executable, str(ROOT / "ci/public-closure.py")]
+    nix = ["--no-update-lock-file", "--no-write-lock-file"]
+    if name == "geoip":
+        targets = public_targets(lambda attr: attr in {"byparr", "trawl"}) + list(GEOIP_ASSETS)
+        return [*([*closure, target] for target in targets), ["nix", "build", "--no-link", *nix, *GEOIP_ASSETS]]
+    if name == "horizon":
+        commands = []
+        for system in HORIZON_SYSTEMS:
+            apply = ('ps: builtins.mapAttrs (_: p: p.drvPath) (builtins.removeAttrs ps (builtins.filter '
+                     '(n: !(builtins.elem "' + system + '" ps.${n}.meta.platforms)) (builtins.attrNames ps)))')
+            commands.append(["nix", "eval", "--json", *nix, f".#legacyPackages.{system}.horizonPackages.packages",
+                             "--apply", apply])
+        return commands + [[*closure, target] for target in public_targets(lambda attr: attr.startswith("horizon"))]
+    if name == "lightning":
+        return [[*closure, target] for target in public_targets(lambda attr: attr == "lightning-matrix-client")]
+    return []
+
+
+def gate(name):
+    for command in gate_commands(name):
+        subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, timeout=3600)
+
+
 def run_handler(entry, snapshot, frozen, before, done):
     script = [sys.executable, str(ROOT / entry["script"]), *entry.get("args", [])]
     # Resolve once, then apply that exact snapshot. Discovery cannot chase
@@ -242,6 +282,7 @@ def prepare(proposal, snapshots=None, handler="all"):
             snapshot = (snapshots or Path(directory)) / (name + ".json")
             try:
                 report, changes = run_handler(entry, snapshot, bool(snapshots), before, set(files))
+                gate(name)
             except Exception as error:
                 # One broken upstream or recipe must not block the other pins.
                 restore(set(files))
@@ -399,6 +440,19 @@ def publish(proposal):
             raise ValueError("Package pin content hash mismatch")
         validate_change(path, old, new)
         files[path] = new
+    failed = dict(value.get("failed", {}))
+    reports = dict(value.get("reports", {}))
+    for path in sorted(set(files) & set(GENERIC)):
+        name = GENERIC_NAMES[path]
+        forge.phase("discover-" + name)
+        try:
+            # The proposal is data from another job: resolve the target again.
+            generic.verify(GENERIC[path], (ROOT / path).read_text(), files[path].decode())
+        except Exception as error:
+            del files[path]
+            reports.pop(name, None)
+            failed[name] = forge.failure_detail(error)
+            print(f"::warning::Package {name} dropped before publication: {failed[name]}", file=sys.stderr)
     if not files:
         print("All package pins are unchanged")
         return None
@@ -447,8 +501,8 @@ def publish(proposal):
                 head = new_head
     body = ("Deterministic package discovery and coordinated source/hash regeneration. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
-            "No activation is performed.\n\n" + left_out(value.get("failed", {}))
-            + "```json\n" + json.dumps(value.get("reports", {}), indent=2) + "\n```\n\n" + MARKER)
+            "No activation is performed.\n\n" + left_out(failed)
+            + "```json\n" + json.dumps(reports, indent=2) + "\n```\n\n" + MARKER)
     if current:
         # The branch can be updated before GitHub refreshes the PR. Retry
         # only reads of our own previous head, never a write or a third SHA.

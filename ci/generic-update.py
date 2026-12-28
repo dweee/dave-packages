@@ -75,11 +75,34 @@ def api(path):
         return json.loads(response.read(8 * 1024 * 1024))
 
 
-def numbers(version):
-    return tuple(int(part) for part in re.findall(r"\d+", version))
+def natural(text):
+    """Digit runs compare as numbers, so rc10 is above rc9 (plain SemVer would say below)."""
+    return tuple((0, int(run)) if run.isdigit() else (1, run) for run in re.findall(r"\d+|[^\d]+", text))
 
 
-def discover(entry, current, fetch=api):
+def precedence(version):
+    """SemVer ordering, extended to any number of numeric parts and to dates."""
+    release, _, build = version.partition("+")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", release):
+        release = release.replace("-", ".")
+    core = re.match(r"\d+(?:\.\d+)*", release)
+    if not core:
+        raise ValueError("Cannot order version " + version)
+    parts = [int(part) for part in core[0].split(".")]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    rest = release[core.end():]
+    # A "-" suffix is a prerelease and sorts below the release. A suffix without
+    # one (1.2.3a) is a later patch of it.
+    if rest.startswith("-"):
+        stage = (0, tuple(natural(item) for item in re.split(r"[.-]", rest[1:])))
+    else:
+        stage = (1, natural(rest))
+    return tuple(parts), stage, natural(build)
+
+
+def discover(entry, current, fetch=None):
+    fetch = fetch or api
     repo, prefix = entry["repo"], entry.get("prefix", "")
     if entry["track"] == "head":
         commit = fetch(f"/repos/{repo}/commits?per_page=1")[0]
@@ -89,19 +112,48 @@ def discover(entry, current, fetch=api):
             raise ValueError("Branch tracking needs an ...unstable-<date> version")
         if "-" not in match[2]:
             date = date.replace("-", "")
+        if date < match[2]:
+            raise ValueError(f"Refusing to move {current} back to a commit of {date}")
         return {"version": match[1] + date, "rev": commit["sha"]}
     if entry.get("prereleases"):
         releases = fetch(f"/repos/{repo}/releases?per_page=30")
         tags = [item["tag_name"] for item in releases if not item["draft"]]
     else:
         tags = [fetch(f"/repos/{repo}/releases/latest")["tag_name"]]
-    for tag in tags:
-        version = tag[len(prefix):]
-        if tag.startswith(prefix) and re.fullmatch(VERSION, version):
-            if numbers(version) < numbers(current):
-                raise ValueError(f"Refusing to move {current} back to {version}")
-            return {"version": version, "rev": None}
-    raise ValueError("No release tag matches the declared prefix")
+    versions = [tag[len(prefix):] for tag in tags
+                if tag.startswith(prefix) and re.fullmatch(VERSION, tag[len(prefix):])]
+    if not versions:
+        raise ValueError("No release tag matches the declared prefix")
+    # The list is in creation order; a late patch of an old line must not win.
+    version = max(versions, key=precedence)
+    if precedence(version) < precedence(current):
+        raise ValueError(f"Refusing to move {current} back to {version}")
+    return {"version": version, "rev": None}
+
+
+def without_hashes(text):
+    return re.sub(r'(?<![\w.-])(hash|sha256|cargoHash|vendorHash|npmDepsHash) = "' + SRI + '";',
+                  r'\1 = "<hash>";', text)
+
+
+def verify(entry, old, new, fetch=None):
+    """Publisher check: the new file must be exactly the declared upstream target.
+
+    Version, commit, tag and asset URL are resolved again from upstream metadata
+    and applied to the checked-out file. Nothing from the proposal is executed or
+    evaluated. Source and dependency hashes cannot be re-derived without building,
+    so they are not checked here; the PR's native builds verify them.
+    """
+    fetch = fetch or api
+    target = discover(entry, current_version(old), fetch)
+    expected = edit(entry, old, target)
+    if expected is None or without_hashes(new) != without_hashes(expected):
+        raise ValueError("Proposal differs from the upstream target; upstream may have moved, retry next run")
+    if entry["track"] == "head":
+        before = re.findall(r'(?<![\w.-])rev = "(' + SHA + ')";', old)[0]
+        status = fetch(f'/repos/{entry["repo"]}/compare/{before}...{target["rev"]}').get("status")
+        if status != "ahead":
+            raise ValueError("The new commit does not descend from the pinned one")
 
 
 def validate_snapshot(value):

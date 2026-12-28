@@ -66,6 +66,15 @@ branch `head`), and how hashes are recomputed:
 - `nix-update`: source and dependency hashes through
   `nix-update --version=skip` for the flake package `attr`.
 
+Before publishing, the publisher resolves each generic target from upstream
+again and requires the proposed file to be exactly that edit; a package whose
+upstream moved is dropped and retried next run. Hashes cannot be re-derived
+there and are verified by the PR's builds. Release versions are ordered with
+SemVer precedence, so `2.0.0-rc.1` is below `2.0.0`.
+
+Public closure, Horizon evaluation and GeoIP fetch gates run inside their
+handler: a failing gate drops only that handler's pins.
+
 The publisher accepts changes to literal `version`, `rev`, `tag` and hash
 fields (and the templated `url`) only. A new version that needs a recipe change
 fails in the PR's native builds; fix it in an ordinary PR.
@@ -82,6 +91,10 @@ purpose: `held`, `must-match` (moves only with something else), `external`
 (another updater, such as Dependabot) and `unwatched` (the monitor cannot read
 a pin from the file). Entries name a `file` (a trailing `/` covers a
 directory), optionally a `repository`, or a flake `input`.
+
+An exact-file entry explains one unreadable fetcher; set `unreadable` to the
+number it explains when a file has more. A directory entry covers everything in
+it.
 
 The weekly monitor fails on a stale pin that has neither a handler nor a
 declaration (`unwatched` does not excuse one), on a file it cannot read that is

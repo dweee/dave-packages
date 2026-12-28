@@ -48,6 +48,37 @@ class GenericUpdate(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.discover(entry, "1.0.0", lambda _: {"tag_name": "cli-1.3.0"})
 
+    def test_prereleases_sort_below_their_release(self):
+        ordered = ["2.0.0-alpha.r2", "2.0.0-alpha.r10", "2.0.0-beta.1", "2.0.0-rc.1", "2.0.0", "2.0.1",
+                   "2.1", "2.1.0.1", "26.4.1"]
+        for low, high in zip(ordered, ordered[1:]):
+            self.assertLess(g.precedence(low), g.precedence(high), (low, high))
+        for low, high in [("0.3.1+26.3-26.51", "0.3.1+26.4.1-26.70"), ("159.0-beta.43", "159.0-beta.48"),
+                          ("2026-10-09", "2026-12-23"), ("20261020", "20261215"), ("1.2.3", "1.2.3a")]:
+            self.assertLess(g.precedence(low), g.precedence(high), (low, high))
+        entry = {"repo": "a/b", "track": "release", "prefix": "v", "prereleases": True}
+        final = [{"tag_name": "v2.0.0", "draft": False}]
+        self.assertEqual(g.discover(entry, "2.0.0-alpha.r2", lambda _: final)["version"], "2.0.0")
+        with self.assertRaises(ValueError):
+            g.discover(entry, "2.0.0", lambda _: [{"tag_name": "v2.0.0-alpha.r3", "draft": False}])
+        # A late patch of an old line is listed first and must not be chosen.
+        both = [{"tag_name": "v1.9.1", "draft": False}, *final]
+        self.assertEqual(g.discover(entry, "1.9.0", lambda _: both)["version"], "2.0.0")
+
+    def test_head_tracking_refuses_to_go_back(self):
+        entry = {"file": "x", "repo": "a/b", "track": "head", "hashes": "github"}
+        old = 'version = "0-unstable-2026-05-01";\nrev = "' + "a" * 40 + '";\nhash = "' + OLD + '";\n'
+        new = old.replace("05-01", "06-01").replace("a" * 40, "b" * 40).replace(OLD, NEW)
+
+        def upstream(date, status):
+            commit = [{"sha": "b" * 40, "commit": {"committer": {"date": date + "T00:00:00Z"}}}]
+            return lambda path: {"status": status} if "/compare/" in path else commit
+
+        g.verify(entry, old, new, upstream("2026-06-01", "ahead"))
+        for date, status in [("2026-06-01", "diverged"), ("2026-06-01", "behind"), ("2026-04-01", "ahead")]:
+            with self.assertRaises(ValueError):
+                g.verify(entry, old, new, upstream(date, status))
+
     def test_head_discovery_keeps_the_version_prefix(self):
         commit = [{"sha": "a" * 40, "commit": {"committer": {"date": "2027-01-02T00:00:00Z"}}}]
         entry = {"repo": "a/b", "track": "head"}
