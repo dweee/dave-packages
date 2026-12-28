@@ -287,7 +287,8 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
 
     def test_failure_text_cannot_become_markdown(self):
         hostile = "[click](https://evil.invalid) @someone\n```\n# title ![x](https://evil.invalid/p)"
-        text = u.report_block({"demo": hostile}, {"other": {"newVersion": "```\n[v](https://evil.invalid)"}})
+        text = u.report_block({"demo": hostile, "linked": "[click](https://evil.invalid/plain)"},
+                              {"other": {"newVersion": "```\n[v](https://evil.invalid)"}})
         lines = text.split("\n")
         fences = [index for index, line in enumerate(lines) if line.lstrip().startswith("```")]
         self.assertEqual(len(fences), 2, text)
