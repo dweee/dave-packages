@@ -424,7 +424,8 @@ def report_block(failed, reports):
     return note + "```json\n" + json.dumps(value, indent=2) + "\n```\n\n"
 
 
-def publish(proposal):
+def load_proposal(proposal):
+    """Read a data-only proposal and check it against this checkout."""
     _, rules, allowed = configuration()
     if proposal.is_symlink() or proposal.stat().st_size > 16 * 1024 * 1024:
         raise ValueError("Invalid data-only package proposal")
@@ -444,6 +445,16 @@ def publish(proposal):
             raise ValueError("Package pin content hash mismatch")
         validate_change(path, old, new)
         files[path] = new
+    return rules, allowed, value, base, files
+
+
+def verify(proposal, output):
+    """Resolve every generic target from upstream again, with a read-only token.
+
+    This runs apart from publication so that no lookup ever carries a token that
+    can write. A package that does not match is dropped, not the whole proposal.
+    """
+    _, _, value, _, files = load_proposal(proposal)
     failed = dict(value.get("failed", {}))
     reports = dict(value.get("reports", {}))
     for path in sorted(set(files) & set(GENERIC)):
@@ -453,10 +464,23 @@ def publish(proposal):
             # The proposal is data from another job: resolve the target again.
             generic.verify(GENERIC[path], (ROOT / path).read_text(), files[path].decode())
         except Exception as error:
-            del files[path]
+            del value["files"][path]
             reports.pop(name, None)
             failed[name] = forge.failure_detail(error)
             print(f"::warning::Package {name} dropped before publication: {failed[name]}", file=sys.stderr)
+    output.write_text(json.dumps(dict(value, failed=failed, reports=reports), indent=2) + "\n")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            stream.write("sha256=" + digest(output.read_bytes()) + "\n")
+
+
+def publish(proposal, expected=None):
+    """Publish a verified proposal; `expected` is the digest the verify job reported."""
+    if expected is not None and (proposal.is_symlink() or digest(proposal.read_bytes()) != expected):
+        raise ValueError("Proposal is not the one the verify job checked")
+    rules, allowed, value, base, files = load_proposal(proposal)
+    failed = value.get("failed", {})
+    reports = value.get("reports", {})
     if not files:
         print("All package pins are unchanged")
         return None
@@ -539,18 +563,26 @@ def publish(proposal):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "publish"])
+    parser.add_argument("action", choices=["prepare", "verify", "publish"])
     parser.add_argument("--proposal", type=Path, required=True)
+    parser.add_argument("--output", type=Path, help="Where verify writes the checked proposal")
+    parser.add_argument("--expect-sha256", help="Digest of the checked proposal, required to publish")
     parser.add_argument("--snapshots", type=Path, help="Reuse an already frozen target set for reproducible preparation")
     parser.add_argument("--handler", default="all", help="Prepare one registered handler, or all")
     args = parser.parse_args()
     try:
         if args.action == "prepare":
             prepare(args.proposal, args.snapshots, args.handler)
+        elif args.snapshots or args.handler != "all":
+            raise ValueError("Snapshots apply only to preparation")
+        elif args.action == "verify":
+            if not args.output:
+                raise ValueError("verify needs --output")
+            verify(args.proposal, args.output)
         else:
-            if args.snapshots or args.handler != "all":
-                raise ValueError("Snapshots apply only to preparation")
-            publish(args.proposal)
+            if not args.expect_sha256:
+                raise ValueError("publish needs the digest of a verified proposal")
+            publish(args.proposal, args.expect_sha256)
     except Exception as error:
         print("Package update failed: " + forge.failure_detail(error), file=sys.stderr)
         return 1

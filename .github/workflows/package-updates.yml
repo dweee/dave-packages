@@ -84,8 +84,46 @@ jobs:
           path: ${{ runner.temp }}/package-update-proposal.json
           if-no-files-found: error
           retention-days: 2
-  publish:
+  # Looks the proposed targets up again with a token that cannot write. The
+  # publish job holds write permissions and therefore does no lookups.
+  verify:
     needs: prepare
+    if: ${{ needs.prepare.outputs.changed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha256: ${{ steps.verify.outputs.sha256 }}
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download data-only proposal from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package-update-proposal --dir "$RUNNER_TEMP/package-proposal"
+      - name: Check the proposal against upstream
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 ci/package-updates.py verify
+          --proposal "$RUNNER_TEMP/package-proposal/package-update-proposal.json"
+          --output "$RUNNER_TEMP/package-update-verified.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-update-verified
+          path: ${{ runner.temp }}/package-update-verified.json
+          if-no-files-found: error
+          retention-days: 2
+  publish:
+    needs: [prepare, verify]
     if: ${{ needs.prepare.outputs.changed == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -101,16 +139,18 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Download data-only proposal from this run
+      - name: Download the verified proposal from this run
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package-update-proposal --dir "$RUNNER_TEMP/package-proposal"
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package-update-verified --dir "$RUNNER_TEMP/package-proposal"
       - name: Reuse the routine branch and PR through ordinary guards
         env:
           AUTOMATION_TOKEN: ${{ secrets.UPDATE_TOKEN || github.token }}
-          # Read-only upstream metadata, to check the proposal against it.
-          GH_TOKEN: ${{ github.token }}
-        run: python3 ci/package-updates.py publish --proposal "$RUNNER_TEMP/package-proposal/package-update-proposal.json"
+          VERIFIED_SHA256: ${{ needs.verify.outputs.sha256 }}
+        run: >-
+          python3 ci/package-updates.py publish
+          --proposal "$RUNNER_TEMP/package-proposal/package-update-verified.json"
+          --expect-sha256 "$VERIFIED_SHA256"
   report-failures:
     # The PR carries the pins that did update; the run still ends red.
     needs: prepare

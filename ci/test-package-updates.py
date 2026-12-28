@@ -285,6 +285,19 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
         self.assertFalse((self.root / "stray").exists())
         self.assertIn('"broken"', u.report_block(value["failed"], {}))
 
+    def test_lookups_never_run_with_the_publication_token(self):
+        workflow = (SOURCE / ".github/workflows/package-updates.yml").read_text()
+        publish = workflow[workflow.index("\n  publish:\n"):workflow.index("\n  report-failures:\n")]
+        self.assertNotIn("GH_TOKEN: ${{ github.token }}\n          # Read-only", publish)
+        self.assertNotIn("package-updates.py verify", publish)
+        self.assertIn("needs: [prepare, verify]", publish)
+        verify = workflow[workflow.index("\n  verify:\n"):workflow.index("\n  publish:\n")]
+        self.assertNotIn("write", verify.split("steps:")[0])
+        proposal = self.proposal()
+        with patch.object(u.generic, "api", side_effect=AssertionError("publication looked up upstream")), \
+                self.assertRaises(ValueError):
+            u.publish(proposal, "0" * 64)
+
     def test_failure_text_cannot_become_markdown(self):
         hostile = "[click](https://evil.invalid) @someone\n```\n# title ![x](https://evil.invalid/p)"
         text = u.report_block({"demo": hostile, "linked": "[click](https://evil.invalid/plain)"},
@@ -365,7 +378,9 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
                 value["reports"]["demo"] = {"newVersion": "x"}
                 proposal.write_text(json.dumps(value))
                 self.pr = None
-                head = u.publish(proposal)
+                checked = Path(self.temporary.name) / "verified.json"
+                u.verify(proposal, checked)
+                head = u.publish(checked, u.digest(checked.read_bytes()))
                 published = self.g("show", head + ":" + entry["file"])
                 self.assertEqual(published, (new if label == "agrees" else old).strip())
                 # The other package is published either way.

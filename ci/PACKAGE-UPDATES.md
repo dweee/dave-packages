@@ -66,7 +66,7 @@ branch `head`), and how hashes are recomputed:
 - `nix-update`: source and dependency hashes through
   `nix-update --version=skip` for the flake package `attr`.
 
-Before publishing, the publisher resolves each generic target from upstream
+Before publication, a read-only `verify` job resolves each generic target from upstream
 again and requires the proposed file to be exactly that edit; a package whose
 upstream moved is dropped and retried next run. Hashes cannot be re-derived
 there and are verified by the PR's builds. Release versions are ordered with

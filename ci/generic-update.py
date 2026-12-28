@@ -15,7 +15,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from urllib.request import Request, urlopen
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,11 +68,22 @@ def current_version(text):
     return found[0]
 
 
+class GitHubOnly(HTTPRedirectHandler):
+    """urllib forwards the Authorization header on redirects; never to another origin."""
+
+    def redirect_request(self, request, fp, code, message, headers, url):
+        target = urlsplit(url)
+        if (target.scheme, target.netloc) != ("https", "api.github.com"):
+            raise ValueError("Refusing a redirect away from https://api.github.com")
+        return super().redirect_request(request, fp, code, message, headers, url)
+
+
 def api(path):
     headers = {"User-Agent": "package-updater", "Accept": "application/vnd.github+json"}
     if os.environ.get("GH_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    with urlopen(Request("https://api.github.com" + path, headers=headers), timeout=45) as response:
+    opener = build_opener(GitHubOnly())
+    with opener.open(Request("https://api.github.com" + path, headers=headers), timeout=45) as response:
         return json.loads(response.read(8 * 1024 * 1024))
 
 

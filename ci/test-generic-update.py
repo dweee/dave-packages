@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Regressions for the generic pin handler; no network, no Nix."""
+import email.message
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+import urllib.request
+import urllib.response
 from unittest import mock
 
 sys.dont_write_bytecode = True
@@ -98,6 +102,34 @@ class GenericUpdate(unittest.TestCase):
             self.assertEqual((report["oldVersion"], report["newVersion"], report["changed"]), ("1.0", "1.1", True))
             self.assertEqual(path.read_text(), text.replace("1.0", "1.1").replace(OLD, NEW))
             self.assertFalse(g.apply(entry, {"version": "1.1", "rev": None})["changed"])
+
+    def test_the_token_never_follows_a_redirect_to_another_origin(self):
+        def answer(location):
+            seen = []
+
+            def https_open(handler, request):
+                seen.append((request.full_url, request.get_header("Authorization")))
+                headers = email.message.Message()
+                body = io.BytesIO(b"{}")
+                code = 200
+                if len(seen) == 1:
+                    headers["Location"] = location
+                    code = 302
+                response = urllib.response.addinfourl(body, headers, request.full_url, code)
+                response.msg = "Found"
+                return response
+
+            with mock.patch.object(urllib.request.HTTPSHandler, "https_open", https_open), \
+                    mock.patch.dict(g.os.environ, {"GH_TOKEN": "secret"}):
+                try:
+                    g.api("/repos/a/b")
+                except ValueError:
+                    pass
+            return seen
+
+        for location in ["https://evil.invalid/x", "http://api.github.com/x", "https://api.github.com:8443/x"]:
+            self.assertEqual(len(answer(location)), 1, location)
+        self.assertEqual(len(answer("https://api.github.com/repositories/1")), 2)
 
     def test_mask_keeps_code_changes_visible(self):
         entry = {"hashes": "github"}
