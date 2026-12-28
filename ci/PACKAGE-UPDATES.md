@@ -77,12 +77,22 @@ SemVer precedence, so `2.0.0-rc.1` is below `2.0.0`.
 Public closure, Horizon evaluation and GeoIP fetch gates run inside their
 handler: a failing gate drops only that handler's pins.
 
-Those gates see `prepare`'s tree only, and `publish` runs no Nix. The `gate` job
-therefore checks the committed pins again, read-only, on pull requests and on the
-run dispatched for the update branch: it recomputes GeoIP and generic hashes
-(including dependency hashes through `nix-update`) and runs the gates for
-changed pins. It does not recompute the other handlers' hashes. Update PRs are
-never merged automatically.
+Those gates see `prepare`'s tree only, and `publish` runs no Nix. The
+`package-gate` job therefore checks the committed pins again, read-only, on every
+pull request (succeeding at once when no checked pin changed) and on dispatched
+update branches: it recomputes GeoIP and generic hashes (including dependency
+hashes through `nix-update`) and runs the GeoIP, Horizon and Lightning gates for
+changed pins. It does not recompute CodexBar, YAAS, Black Glass, Lightning,
+Horizon or Retro Rewind hashes, and Retro Rewind is only built on main.
+
+**The `package-gate` result for the exact head must be green before merging.**
+Update PRs are never merged automatically.
+
+A dispatched check run does not satisfy a branch ruleset. For the input-update PR
+the updater runs `test` and `package-gate` on the exact head and records each
+real result as a commit status (`requiredStatusChecks` in `ci/channels.json`).
+The package-update PR gets its checks when a person approves its pending
+`pull_request` workflow runs ("Approve workflows to run" on the PR).
 
 The publisher accepts changes to literal `version`, `rev`, `tag` and hash
 fields (and the templated `url`) only. A new version that needs a recipe change

@@ -78,7 +78,7 @@
       "kind": "must-match",
       "file": "pkgs/pumpkin-java-multiversion/",
       "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it.",
-      "pins": 1
+      "pins": 2
     },
     {
       "kind": "must-match",
@@ -313,6 +313,11 @@
       "kind": "unwatched",
       "file": "pkgs/lightning/default.nix",
       "reason": "The revision comes from pin.json, maintained by the lightning handler."
+    },
+    {
+      "kind": "must-match",
+      "file": "pkgs/pumpkin/default.nix",
+      "reason": "Pumpkin moves together with its three plugins; the server jar follows pumpkin-data's MC_VERSION."
     }
   ]
 }

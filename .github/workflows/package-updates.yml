@@ -42,13 +42,17 @@ jobs:
           python3 ci/test-geoip-update.py
           python3 ci/test-lightning-update.py
           python3 ci/test-wiicompiled-update.py
-  # Checks the pins as committed: on a pull request, and on the run publish
-  # dispatches for the update branch. prepare's gates saw only its own tree, and
-  # publish runs no Nix. It recomputes GeoIP and generic hashes and re-runs the
-  # GeoIP, Horizon and Lightning gates for changed pins. Hashes of the other
-  # handlers are only checked by the native builds. These PRs are never merged
-  # automatically, and must stay that way.
-  gate:
+  # Checks the pins as committed. The name is meant to be a required status
+  # check, so it reports on every pull request: with no changed pins it succeeds
+  # without installing Nix. It also runs when dispatched for an update branch;
+  # that check run does not satisfy a ruleset by itself. prepare's gates saw only
+  # its own tree and publish runs no Nix, so this recomputes GeoIP and generic
+  # hashes and re-runs the GeoIP, Horizon and Lightning gates for changed pins.
+  # It does not recompute CodexBar, YAAS, Black Glass, Lightning, Horizon or
+  # Retro Rewind hashes (Retro Rewind is only built on main). Update PRs are
+  # never merged automatically, and must stay that way.
+  package-gate:
+    name: package-gate
     if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
