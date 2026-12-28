@@ -106,15 +106,15 @@ jobs:
       changed: ${{ steps.export.outputs.changed }}
   publish_inputs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     needs: inputs
     if: ${{ github.ref == 'refs/heads/main' && needs.inputs.outputs.changed == 'true' }}
-    environment: updater
     permissions:
       contents: read
       actions: write
+    environment: updater
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:

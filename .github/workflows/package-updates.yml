@@ -20,7 +20,9 @@ concurrency:
   group: maintained-package-updates-${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') && github.ref || 'scheduled' }}
   cancel-in-progress: false
 jobs:
-  test:
+  # Not named `test`: that is the required PR automation check, and rulesets
+  # match a check by its name alone.
+  handler-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -88,7 +90,7 @@ jobs:
           nix develop --no-update-lock-file --no-write-lock-file .#package-updates --command \
             python3 ci/package-updates.py gate --check $HANDLERS
   prepare:
-    needs: test
+    needs: handler-tests
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120

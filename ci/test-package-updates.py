@@ -336,6 +336,17 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
         self.assertNotIn("secrets.", job)
         self.assertIn("github.event_name == 'pull_request'", job)
 
+    def test_each_required_check_name_belongs_to_one_pull_request_workflow(self):
+        owners = {"test": [], "package-gate": []}
+        for path in sorted((SOURCE / ".github/workflows").glob("*.yml")):
+            text = path.read_text()
+            if not re.search(r"(?m)^  pull_request:", text):
+                continue
+            for name in owners:
+                if re.search(rf"(?m)^  {name}:$|^    name: ['\"]?{name}['\"]?$", text):
+                    owners[name].append(path.name)
+        self.assertEqual(owners, {"test": ["pr-checks.yml"], "package-gate": ["package-updates.yml"]})
+
     def test_only_the_publish_jobs_can_read_the_updater_app_key(self):
         workflows = SOURCE / ".github/workflows"
         users = {path.name: path.read_text() for path in sorted(workflows.glob("*.yml"))
