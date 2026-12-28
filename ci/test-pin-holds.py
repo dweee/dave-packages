@@ -90,8 +90,10 @@ class PinHolds(unittest.TestCase):
                 continue
             text = (ROOT / name).read_text(errors="replace")
             for repo, ref in m.discover(text):
-                if "$" not in ref:
+                if re.fullmatch(r"[\w.+-]+", ref):
                     state["readPins"].append((name, repo))
+                else:
+                    state["manualReview"].append(name)
             for entry in m.unreadable(text):
                 state["unreadable"].append({"file": name, **entry})
                 state["manualReview"].append(name)
