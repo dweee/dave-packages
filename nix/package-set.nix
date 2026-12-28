@@ -328,6 +328,9 @@ let
     qobuzify = final.callPackage ../pkgs/qobuzify { };
     codexbar-cli = final.callPackage ../pkgs/codexbar/cli.nix { };
     codexbar-plasmoid = final.callPackage ../pkgs/codexbar/plasmoid.nix { };
+    ha-hub-plasmoid = final.callPackage ../pkgs/ha-plasmoids/ha-hub.nix { };
+    home-assistant-plasmoid = final.callPackage ../pkgs/ha-plasmoids/home-assistant-plasmoid.nix { };
+    plasma-homeassistant = final.callPackage ../pkgs/ha-plasmoids/plasma-homeassistant.nix { };
     photogimp = final.callPackage ../pkgs/photogimp { };
     modcheck = final.callPackage ../pkgs/mcsr/modcheck.nix { };
     paceman-tracker = final.callPackage ../pkgs/mcsr/paceman.nix { };
