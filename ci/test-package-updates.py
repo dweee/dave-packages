@@ -293,6 +293,15 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
             with self.assertRaises(ValueError):
                 u.validate_change("pkgs/x.nix", before, before.replace(b'"cp"', b'"rm"'))
 
+    def test_every_registered_handler_name_is_a_valid_phase(self):
+        # A name the shared logger refuses would abort the whole run, not one handler.
+        policy = json.loads((Path(__file__).resolve().parent / "package-updates.json").read_text())
+        names = [name for section in policy.values() if isinstance(section, dict) for name in section]
+        self.assertIn("icloud3", names)
+        for name in names:
+            with self.subTest(name=name):
+                u.forge.phase("discover-" + name)
+
     def test_a_failing_gate_drops_only_its_handler(self):
         geoip, other = "pkgs/byparr/geoip.json", PIN
         for name, target in [("geoip", geoip), ("codexbar", other)]:
