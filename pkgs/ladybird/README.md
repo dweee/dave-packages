@@ -4,11 +4,13 @@ This Linux override keeps Ladybird's Landlock and seccomp sandboxes enabled.
 The compositor loads the Fontconfig rules before filesystem confinement, so
 system and user hinting preferences remain available during text rasterization.
 GPU initialization stays after Landlock: the package grants read-only access to
-library directories in its exact Mesa closure and to the corresponding Vulkan
-manifests. The launcher adds that Mesa share directory to `XDG_DATA_DIRS`,
-matching loader discovery to those permissions. Explicit `VK_*` driver choices
-remain authoritative; this package does not add permissions for an arbitrary
-external driver closure.
+library directories, `share/libdrm` (`amdgpu.ids`), and `share/drirc.d` in its
+exact Mesa and (on `x86_64-linux`) `intel-media-driver` closure, plus the
+corresponding Vulkan manifests. The launcher adds that Mesa share directory to
+`XDG_DATA_DIRS` and appends the matching `lib/dri` VA-API directories to
+`LIBVA_DRIVERS_PATH`, matching loader discovery to those permissions. Explicit
+`VK_*` and `LIBVA_DRIVERS_PATH` choices remain authoritative; this package does
+not add permissions for an arbitrary external driver closure.
 
 The package is currently exposed on x86_64-linux and uses the source and
 third-party dependencies of the pinned nixpkgs Ladybird package. It does not

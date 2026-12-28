@@ -1,18 +1,26 @@
 {
   lib,
+  stdenv,
   rustc,
   fetchpatch,
   ladybird,
   mesa,
+  intel-media-driver,
   closureInfo,
   symlinkJoin,
   makeWrapper,
   callPackage,
 }:
 let
-  # Drivers dlopen dependencies after Landlock is installed. Keep the permitted
-  # library directories tied to this exact driver closure, rather than /nix/store.
-  gpuClosure = closureInfo { rootPaths = [ mesa ]; };
+  vaapiDrivers = [
+    mesa
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isx86_64 [ intel-media-driver ];
+  # Drivers dlopen dependencies and read immutable data files (libdrm/amdgpu.ids,
+  # drirc.d) after Landlock is installed. Keep permitted paths tied to this exact
+  # driver closure, rather than /nix/store.
+  gpuClosure = closureInfo { rootPaths = vaapiDrivers; };
+  vaapiDriversPath = lib.makeSearchPath "lib/dri" vaapiDrivers;
   patched = ladybird.overrideAttrs (old: {
     patches =
       (old.patches or [ ])
@@ -29,6 +37,11 @@ let
         --replace-fail '@nixMesaShare@' '${mesa}/share'
       while IFS= read -r dependency; do
         printf '    TRY(add_landlock_path_if_exists(paths, "%s/lib"sv, LandlockPath::Access::ReadOnly));\n' "$dependency"
+        for subdir in share/libdrm share/drirc.d; do
+          if [ -d "$dependency/$subdir" ]; then
+            printf '    TRY(add_landlock_path_if_exists(paths, "%s/%s"sv, LandlockPath::Access::ReadOnly));\n' "$dependency" "$subdir"
+          fi
+        done
       done < ${gpuClosure}/store-paths > Libraries/LibSandbox/NixGpuRuntimePaths.inc
     '';
   });
@@ -37,11 +50,13 @@ let
     paths = [ patched ];
     nativeBuildInputs = [ makeWrapper ];
     postBuild = ''
-      # Match Vulkan's discovery to the immutable manifests allowed by the patch.
-      # Explicit VK_DRIVER_FILES / VK_ICD_FILENAMES remain authoritative.
+      # Match Vulkan and VA-API discovery to the immutable manifests and driver
+      # directories allowed by the patch. Explicit VK_DRIVER_FILES,
+      # VK_ICD_FILENAMES, and LIBVA_DRIVERS_PATH remain authoritative.
       rm "$out/bin/Ladybird"
       makeWrapper ${patched}/bin/Ladybird "$out/bin/Ladybird" \
-        --prefix XDG_DATA_DIRS : ${mesa}/share
+        --prefix XDG_DATA_DIRS : ${mesa}/share \
+        --suffix LIBVA_DRIVERS_PATH : "${vaapiDriversPath}"
     '';
     passthru = (ladybird.passthru or { }) // {
       unwrapped = patched;

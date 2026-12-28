@@ -33,11 +33,11 @@
       inputs.uv2nix.follows = "uv2nix";
     };
     openlogi-src = {
-      url = "github:dweee/OpenLogi/3b07ad814e495fa1463f648656e4c7d4c44d590c";
+      url = "github:dweee/OpenLogi/3d1d89527919cb07b60ebc98a3a0df18e484d492";
       flake = false;
     };
     handy-src = {
-      url = "github:cjpais/Handy/a822741f9c697b6f6a00c557e4817bf59ae70867";
+      url = "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955";
       flake = false;
     };
     # Preserve the toolchain used to build Handy 0.10.0.

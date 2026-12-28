@@ -36,13 +36,24 @@ openlogi.overrideAttrs (old: {
     LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
     OPENLOGI_THEMES_DIR = "${themes}/themes";
     RUST_MIN_STACK = "16777216";
-    # The upstream single-unit fat LTO profile also applies to every
-    # workspace test binary when buildRustPackage runs release checks.
+    # Avoid single-unit fat LTO on the large GPUI binaries.
     CARGO_PROFILE_RELEASE_LTO = "off";
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS = "16";
-    # Keep the GPUI desktop and its release test binary within runner memory.
     CARGO_PROFILE_RELEASE_OPT_LEVEL = "1";
   };
+  # Compiling GPUI crates side by side exhausts a 16 GiB builder.
+  preBuild =
+    (old.preBuild or "")
+    + lib.optionalString stdenv.hostPlatform.isLinux ''
+      if [ "$NIX_BUILD_CORES" -gt 2 ]; then export NIX_BUILD_CORES=2; fi
+    '';
+  # The desktop crate's tests find elements by debug selectors, which GPUI only
+  # records with debug assertions.
+  cargoCheckType = "debug";
+  preCheck = (old.preCheck or "") + ''
+    export CARGO_PROFILE_DEV_DEBUG=0
+    export CARGO_PROFILE_TEST_DEBUG=0
+  '';
   postPatch = ''
     grep -Fq 'longbridge/gpui-kit?tag=v0.8.1#${themes.rev}' Cargo.lock
     substituteInPlace .cargo/config.toml --replace-fail 'runner = ".cargo/run-macos.sh"' ""

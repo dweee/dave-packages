@@ -274,7 +274,9 @@ let
       let
         pumpkinPkgs = inputs.pumpkin-nixpkgs.legacyPackages.${system};
       in
-      pumpkinPkgs.pumpkin.overrideAttrs (old: {
+      (final.callPackage ../pkgs/pumpkin {
+        inherit (pumpkinPkgs) aws-lc cacert pumpkin rustPlatform rustfmt;
+      }).overrideAttrs (old: {
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pumpkinPkgs.pkg-config ];
         # zstd-sys probes the system library with pkg-config's static mode.
         buildInputs = (old.buildInputs or [ ]) ++ [
@@ -328,6 +330,9 @@ let
     qobuzify = final.callPackage ../pkgs/qobuzify { };
     codexbar-cli = final.callPackage ../pkgs/codexbar/cli.nix { };
     codexbar-plasmoid = final.callPackage ../pkgs/codexbar/plasmoid.nix { };
+    ha-hub-plasmoid = final.callPackage ../pkgs/ha-plasmoids/ha-hub.nix { };
+    home-assistant-plasmoid = final.callPackage ../pkgs/ha-plasmoids/home-assistant-plasmoid.nix { };
+    plasma-homeassistant = final.callPackage ../pkgs/ha-plasmoids/plasma-homeassistant.nix { };
     photogimp = final.callPackage ../pkgs/photogimp { };
     modcheck = final.callPackage ../pkgs/mcsr/modcheck.nix { };
     paceman-tracker = final.callPackage ../pkgs/mcsr/paceman.nix { };
