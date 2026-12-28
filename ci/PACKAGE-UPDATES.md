@@ -88,11 +88,8 @@ Horizon or Retro Rewind hashes, and Retro Rewind is only built on main.
 **The `package-gate` result for the exact head must be green before merging.**
 Update PRs are never merged automatically.
 
-A dispatched check run does not satisfy a branch ruleset. For the input-update PR
-the updater runs `test` and `package-gate` on the exact head and records each
-real result as a commit status (`requiredStatusChecks` in `ci/channels.json`).
-The package-update PR gets its checks when a person approves its pending
-`pull_request` workflow runs ("Approve workflows to run" on the PR).
+Both update PRs are opened by the updater GitHub App, so `test` and
+`package-gate` run on them as ordinary pull request checks, without approval.
 
 The publisher accepts changes to literal `version`, `rev`, `tag` and hash
 fields (and the templated `url`) only. A new version that needs a recipe change
@@ -140,10 +137,10 @@ with credentials confined to temporary Git configuration. Preparation never
 receives that write identity, and the publisher never evaluates candidate Nix
 or executes candidate package code.
 
-The existing `UPDATE_TOKEN` fallback must have repository contents, pull-request
-and Actions permissions for publication and explicit native-check dispatch.
-Without it, the repository's workflow token needs the corresponding permitted
-operations. No caller extracts credentials or bypasses repository protections.
+Publication uses the updater GitHub App, whose key is in the main-only `updater`
+environment (see `updaterApp` in CHANNELS.md), so the PR's checks start without
+approval. The workflow token only downloads the proposal and dispatches checks
+that have no pull_request trigger. No caller extracts credentials or bypasses repository protections.
 
 Source changes and handler implementations belong in ordinary reviewed source
 PRs. The routine branch accepts only the explicitly classified generated pin

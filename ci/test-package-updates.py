@@ -336,6 +336,21 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
         self.assertNotIn("secrets.", job)
         self.assertIn("github.event_name == 'pull_request'", job)
 
+    def test_only_the_publish_jobs_can_read_the_updater_app_key(self):
+        workflows = SOURCE / ".github/workflows"
+        users = {path.name: path.read_text() for path in sorted(workflows.glob("*.yml"))
+                 if "UPDATER_APP" in path.read_text() or "environment: updater" in path.read_text()}
+        self.assertEqual(sorted(users), ["package-updates.yml", "scheduled-updates.yml"])
+        for name, workflow in users.items():
+            self.assertEqual(workflow.count("secrets.UPDATER_APP_PRIVATE_KEY"), 1, name)
+            self.assertEqual(workflow.count("environment: updater"), 1, name)
+        workflow = users["package-updates.yml"]
+        publish = workflow[workflow.index("\n  publish:\n"):workflow.index("\n  report-failures:\n")]
+        self.assertIn("secrets.UPDATER_APP_PRIVATE_KEY", publish)
+        self.assertIn("environment: updater", publish)
+        self.assertIn("    permissions:\n      contents: read\n      actions: write\n    env:", publish)
+        self.assertNotIn("nix-action", publish)
+
     def test_package_gate_is_a_unique_name_that_every_pull_request_reports(self):
         workflows = SOURCE / ".github/workflows"
         owners = [path.name for path in sorted(workflows.glob("*.yml"))

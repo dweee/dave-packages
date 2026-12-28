@@ -1355,6 +1355,7 @@
   "repository": "dweee/dave-packages",
   "branch": "main",
   "remote": "https://github.com/dweee/dave-packages.git",
+  "updaterApp": true,
   "requiredStatusChecks": [
     {
       "context": "package-gate",

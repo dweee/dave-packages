@@ -90,13 +90,22 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: python3 ci/update-inputs.py
+    - name: Mint the updater App token
+      id: app
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+      with:
+        client-id: ${{ vars.UPDATER_APP_CLIENT_ID }}
+        private-key: ${{ secrets.UPDATER_APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-pull-requests: write
+        permission-checks: read
+        permission-statuses: read
     - name: Open a review PR for changed pins
       env:
-        AUTOMATION_TOKEN: ${{ secrets.UPDATE_TOKEN || github.token }}
+        AUTOMATION_TOKEN: ${{ steps.app.outputs.token }}
         AUTOMATION_STATUS_TOKEN: ${{ github.token }}
       run: python3 ci/automation-forge.py inputs
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
       actions: write
-      statuses: write
+    environment: updater

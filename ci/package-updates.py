@@ -584,8 +584,7 @@ def publish(proposal, expected=None):
             "**The `package-gate` result for this exact head must be green before merging.** It re-runs the "
             "GeoIP, Horizon and Lightning gates and recomputes GeoIP and generic pin hashes. It does not "
             "recompute CodexBar, YAAS, Black Glass, Lightning, Horizon or Retro Rewind hashes; Retro Rewind "
-            "is not built before merging (its workflow runs on main). To get the required checks on this "
-            "bot PR, use \"Approve workflows to run\" on it. Never merged automatically. "
+            "is not built before merging (its workflow runs on main). Never merged automatically. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
             "No activation is performed.\n\n" + report_block(failed, reports) + MARKER)
     if current:
