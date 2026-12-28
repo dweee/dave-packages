@@ -33,11 +33,11 @@
       inputs.uv2nix.follows = "uv2nix";
     };
     openlogi-src = {
-      url = "github:dweee/OpenLogi/3b07ad814e495fa1463f648656e4c7d4c44d590c";
+      url = "github:dweee/OpenLogi/6463b80a808242d1d2fe1d7fb652c3c96f3f372f";
       flake = false;
     };
     handy-src = {
-      url = "github:cjpais/Handy/a822741f9c697b6f6a00c557e4817bf59ae70867";
+      url = "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955";
       flake = false;
     };
     # Preserve the toolchain used to build Handy 0.10.0.
@@ -99,7 +99,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     kuna-src = {
-      url = "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2";
+      url = "github:Noelo-Lab/kuna/5e8f99d69ea16ba9064c5769cb9459dafd8e8de0";
       flake = false;
     };
     slskd-mcp = {
@@ -139,16 +139,15 @@
       url = "github:4evy/pared/26c34ec7df3d39924650b852e8d8aab57874e9ee";
       inputs.nixpkgs.follows = "pared-nixpkgs";
     };
-    # Held at the 0.36.0-dev.14 release (b3c8852); 0.36.0-dev.16, dev.17 and the "maps" head are newer.
-    # pkgs/patchbay checks the built tool and modkit jars against the sha256 values of the dev.9 and
-    # dev.14 RELEASE-MANIFEST.json, so a source move is only valid together with the newer manifest's
-    # hashes, which only a full build can confirm. Move source and hashes in one reviewed change.
+    # Held at the 0.36.0-dev.17 release. pkgs/patchbay checks the built tool and modkit jars against
+    # that release's RELEASE-MANIFEST.json, so a source move is only valid together with the newer
+    # manifest's hashes, which only a full build can confirm. Move source and hashes together.
     patchbay-src = {
-      url = "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1";
+      url = "github:shaboogen-dev/Patchbay/2dd780331657a2ef41c326143e8c8a7c836c5cd4";
       flake = false;
     };
     rbxport = {
-      url = "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13";
+      url = "github:chrisle/rbxport/54a81211c634cdeb2b263f94e4947c443046d513";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     gdb-mcp = {

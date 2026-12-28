@@ -480,11 +480,19 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.ha-hub-plasmoid",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.ha-mcp",
         "visibility": "public"
       },
       {
         "attribute": "packages.x86_64-linux.handy",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.home-assistant-plasmoid",
         "visibility": "public"
       },
       {
@@ -673,6 +681,10 @@
       },
       {
         "attribute": "packages.x86_64-linux.photogimp",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.plasma-homeassistant",
         "visibility": "public"
       },
       {
@@ -974,11 +986,19 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.ha-hub-plasmoid",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.ha-mcp",
         "visibility": "public"
       },
       {
         "attribute": "packages.aarch64-linux.handy",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.home-assistant-plasmoid",
         "visibility": "public"
       },
       {
@@ -1143,6 +1163,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.photogimp",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.plasma-homeassistant",
         "visibility": "public"
       },
       {

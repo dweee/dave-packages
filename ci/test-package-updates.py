@@ -293,6 +293,69 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
             with self.assertRaises(ValueError):
                 u.validate_change("pkgs/x.nix", before, before.replace(b'"cp"', b'"rm"'))
 
+    def test_a_failing_gate_drops_only_its_handler(self):
+        geoip, other = "pkgs/byparr/geoip.json", PIN
+        for name, target in [("geoip", geoip), ("codexbar", other)]:
+            script = self.root / f"pkgs/{name}/update.py"
+            script.parent.mkdir(parents=True, exist_ok=True)
+            script.write_text("import pathlib,sys\n"
+                              f"f=pathlib.Path({target!r})\n"
+                              "if '--write-snapshot' in sys.argv: pathlib.Path(sys.argv[-1]).write_text('{}')\n"
+                              "if '--apply' in sys.argv:\n    f.write_text(f.read_text().replace('1.0.0', '2.0.0'))\n    print('{}')\n")
+        (self.root / geoip).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / geoip).write_text('"1.0.0"\n')
+        self.g("add", ".")
+        self.g("commit", "-qm", "fixture gated handlers")
+        policy = {"handlers": {"codexbar-cli": {"script": "pkgs/codexbar/update.py", "files": [PIN]},
+                               "geoip": {"script": "pkgs/geoip/update.py", "files": [geoip]}}}
+        self.config_mock.return_value = policy, self.rules, {PIN, geoip}
+        missing_asset = [["false"]]
+        with patch.object(u, "gate_commands", side_effect=lambda name: missing_asset if name == "geoip" else []), \
+                patch.object(u, "validate_change"):
+            value = u.prepare(Path(self.temporary.name) / "prepared.json")
+        self.assertEqual(set(value["files"]), {PIN})
+        self.assertEqual(set(value["failed"]), {"geoip"})
+        self.assertEqual((self.root / geoip).read_text(), '"1.0.0"\n')
+
+    def test_publisher_checks_generic_pins_against_upstream(self):
+        entry = {"file": "pkgs/demo/default.nix", "repo": "o/demo", "track": "release", "prefix": "v",
+                 "hashes": "github"}
+        old = ('{\n  version = "2.0.0";\n  src = { tag = "v2.0.0";\n    rev = "' + "a" * 40 + '";\n'
+               '    hash = "sha256-' + "A" * 43 + '="; };\n}\n')
+        new = old.replace("2.0.0", "2.1.0").replace("A" * 43, "B" * 43)
+        path = self.root / entry["file"]
+        path.parent.mkdir(parents=True)
+        path.write_text(old)
+        self.g("add", ".")
+        self.g("commit", "-qm", "fixture generic pin")
+        self.g("push", "-q", "origin", "HEAD:refs/heads/main")
+        self.base = self.g("rev-parse", "HEAD")
+        self.config_mock.return_value = {}, self.rules, {PIN, entry["file"]}
+        upstream = patch.object(u.generic, "api", return_value={"tag_name": "v2.1.0"})
+        cases = {"downgrade": new.replace("2.1.0", "1.9.0"),
+                 "unrelated revision": new.replace("a" * 40, "c" * 40),
+                 "upstream moved": new.replace("2.1.0", "2.0.5")}
+        for label, content in {**cases, "agrees": new}.items():
+            with self.subTest(label), patch.dict(u.GENERIC, {entry["file"]: entry}), \
+                    patch.dict(u.GENERIC_NAMES, {entry["file"]: "demo"}), upstream:
+                proposal = self.proposal()
+                value = json.loads(proposal.read_text())
+                value["files"][entry["file"]] = {
+                    "oldSHA256": u.digest(old.encode()), "newSHA256": u.digest(content.encode()),
+                    "content": base64.b64encode(content.encode()).decode()}
+                value["reports"]["demo"] = {"newVersion": "x"}
+                proposal.write_text(json.dumps(value))
+                self.pr = None
+                head = u.publish(proposal)
+                published = self.g("show", head + ":" + entry["file"])
+                self.assertEqual(published, (new if label == "agrees" else old).strip())
+                # The other package is published either way.
+                self.assertEqual(self.g("show", head + ":" + PIN), pins("3.0.0").decode().strip())
+                body = [data for method, endpoint, data in self.calls if method == "POST" and endpoint.endswith("/pulls")][-1]["body"]
+                self.assertEqual("`demo`" in body, label != "agrees")
+                self.g("reset", "-q", "--hard", self.base)
+                self.g("push", "-q", "origin", ":refs/heads/" + u.BRANCH)
+
 
 class GuardTests(unittest.TestCase):
     def test_actual_handler_registry_has_disjoint_scoped_files(self):

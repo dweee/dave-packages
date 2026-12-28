@@ -20,7 +20,7 @@
       "source": "github:NixOS/nixpkgs/40aa5a0e9ff16a78d4b5d5c39e72f0382cb44061"
     },
     "handy-src": {
-      "source": "github:cjpais/Handy/a822741f9c697b6f6a00c557e4817bf59ae70867"
+      "source": "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955"
     },
     "hookshot-src": {
       "source": "git+https://github.com/ItsNotRexed/Hookshot.git?ref=main"
@@ -32,7 +32,7 @@
       "source": "git+https://github.com/dweee/kopuz.git?ref=tested"
     },
     "kuna-src": {
-      "source": "github:Noelo-Lab/kuna/0c40f261a2bded047370847429a86d0673647ba2"
+      "source": "github:Noelo-Lab/kuna/5e8f99d69ea16ba9064c5769cb9459dafd8e8de0"
     },
     "llama-cpp-inkling": {
       "source": "github:ggml-org/llama.cpp/29b52d398b294509746ec0a3f28948a3107c0213"
@@ -80,7 +80,7 @@
       "source": "github:NixOS/nixpkgs/04906337b6d53e8bb0eaf0470ae9f070a4d4eb55"
     },
     "patchbay-src": {
-      "source": "github:shaboogen-dev/Patchbay/b3c88526599eb680dee25050070cbcaa38b3eab1"
+      "source": "github:shaboogen-dev/Patchbay/2dd780331657a2ef41c326143e8c8a7c836c5cd4"
     },
     "prowlarr-mcp": {
       "source": "github:arr-mcps/prowlarr-mcp"
@@ -95,7 +95,7 @@
       "source": "github:pyproject-nix/pyproject.nix"
     },
     "rbxport": {
-      "source": "github:chrisle/rbxport/243aa6bd1b1ae8efc9666aeacc52662b6e2c5f13"
+      "source": "github:chrisle/rbxport/54a81211c634cdeb2b263f94e4947c443046d513"
     },
     "rekordbox-mcp": {
       "source": "git+https://github.com/dweee/rekordbox-mcp.git?ref=tested"
