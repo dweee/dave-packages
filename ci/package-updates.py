@@ -581,9 +581,11 @@ def publish(proposal, expected=None):
                 git("-c", "credential.helper=", "push", rules["remote"], new_head + ":refs/heads/" + BRANCH, env=env)
                 head = new_head
     body = ("Deterministic package discovery and coordinated source/hash regeneration. "
-            "The gate job of this workflow re-runs the GeoIP, Horizon and Lightning gates and recomputes the "
-            "hashes of GeoIP and generic pins on this branch; other handlers' hashes are only checked by "
-            "native builds. Never merged automatically. "
+            "**The `package-gate` result for this exact head must be green before merging.** It re-runs the "
+            "GeoIP, Horizon and Lightning gates and recomputes GeoIP and generic pin hashes. It does not "
+            "recompute CodexBar, YAAS, Black Glass, Lightning, Horizon or Retro Rewind hashes; Retro Rewind "
+            "is not built before merging (its workflow runs on main). To get the required checks on this "
+            "bot PR, use \"Approve workflows to run\" on it. Never merged automatically. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
             "No activation is performed.\n\n" + report_block(failed, reports) + MARKER)
     if current:

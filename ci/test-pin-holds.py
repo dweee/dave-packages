@@ -110,6 +110,15 @@ class PinHolds(unittest.TestCase):
                                 "readPins": pins + extra}, items, {}, {})
             self.assertEqual(value["unclassified"], expected)
 
+    def test_raw_file_pins_count_for_their_directory(self):
+        url = "https://raw.githubusercontent.com/o/r/abc/a.yaml"
+        items = [{"kind": "held", "file": "pkgs/d/", "reason": "r", "pins": 0}]
+        findings, manual, raw, opaque = {}, [], [], []
+        m.collect("pkgs/d/a.nix", f'url = "{url}";\n hash = "sha256-old=";', findings, manual, raw, opaque)
+        state = {"updates": [], "errors": [], "manualReview": manual, "unreadable": opaque,
+                 "readPins": m.read_pins(findings, raw)}
+        self.assertEqual(m.classify(state, items, {}, {})["unclassified"], ["pkgs/d/"])
+
     def test_directory_declarations_count_exactly(self):
         state = self.tree()
         for item in m.declarations():
@@ -126,7 +135,7 @@ class PinHolds(unittest.TestCase):
                 continue
             m.collect(name, (ROOT / name).read_text(errors="replace"), findings, manual, raw, opaque)
         return {"updates": [], "errors": [], "manualReview": manual, "unreadable": opaque,
-                "readPins": [(pin["file"], repo, pin["pin"]) for repo, pins in findings.items() for pin in pins]}
+                "readPins": m.read_pins(findings, raw)}
 
     def test_the_tree_has_no_unexplained_fetcher(self):
         state = self.tree()

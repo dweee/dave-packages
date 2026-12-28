@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -329,11 +330,80 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
 
     def test_the_gate_job_is_read_only(self):
         workflow = (SOURCE / ".github/workflows/package-updates.yml").read_text()
-        job = workflow[workflow.index("\n  gate:\n"):workflow.index("\n  prepare:\n")]
+        job = workflow[workflow.index("\n  package-gate:\n"):workflow.index("\n  prepare:\n")]
         self.assertIn("    permissions:\n      contents: read\n    env:", job)
         self.assertIn("persist-credentials: false", job)
         self.assertNotIn("secrets.", job)
         self.assertIn("github.event_name == 'pull_request'", job)
+
+    def test_package_gate_is_a_unique_name_that_every_pull_request_reports(self):
+        workflows = SOURCE / ".github/workflows"
+        owners = [path.name for path in sorted(workflows.glob("*.yml"))
+                  if re.search(r"(?m)^  package-gate:$|^ +name: package-gate$", path.read_text())]
+        self.assertEqual(owners, ["package-updates.yml"])
+        workflow = (workflows / "package-updates.yml").read_text()
+        self.assertIn("\n    name: package-gate\n", workflow)
+        # No path or branch filter: an unrelated PR must get a result, not wait.
+        self.assertIn("\n  pull_request:\npermissions:", workflow)
+        job = workflow[workflow.index("\n  package-gate:\n"):workflow.index("\n  prepare:\n")]
+        self.assertIn("if: ${{ github.event_name == 'pull_request' || ", job)
+        self.assertNotIn("needs:", job)
+
+    def test_input_update_gets_the_gate_status_only_from_a_job_that_ran(self):
+        rules = {"forge": "github", "repository": "o/r", "branch": "main",
+                 "requiredStatusChecks": [{"context": "package-gate", "workflow": "package-updates.yml"}]}
+        head = "a" * 40
+        live = {"state": "open", "body": u.forge.INPUT_MARKER, "base": {"ref": "main"},
+                "head": {"ref": u.forge.INPUT_BRANCH, "sha": head, "repo": {"full_name": "o/r"}}}
+        for gate_conclusion, expected in [("success", ["test", "package-gate"]), ("skipped", ["test"]),
+                                          ("failure", ["test"]), (None, ["test"])]:
+            posted = []
+
+            def api(rules_, method, endpoint, data=None, token=None):
+                if method == "POST":
+                    posted.append(data["context"])
+                    return {}
+                if "/workflows/" in endpoint:
+                    cancelled = {"id": 1, "conclusion": "cancelled"}
+                    done = {"id": 2 if "pr-checks" in endpoint else 3, "conclusion": "success"}
+                    return {"workflow_runs": [dict(run, head_sha=head, head_branch=u.forge.INPUT_BRANCH,
+                                                   event="workflow_dispatch", status="completed")
+                                              for run in (cancelled, done)]}
+                if "/jobs" in endpoint:
+                    jobs = [{"name": "test", "head_sha": head, "conclusion": "success"}]
+                    if "/runs/3/" in endpoint:
+                        jobs = [] if gate_conclusion is None else [
+                            {"name": "package-gate", "head_sha": head, "conclusion": gate_conclusion}]
+                    return {"jobs": jobs}
+                return live
+
+            with self.subTest(gate_conclusion), patch.object(u.forge, "api", side_effect=api), \
+                    patch.dict(os.environ, {"AUTOMATION_STATUS_TOKEN": "fixture"}):
+                try:
+                    u.forge.publish_input_status(rules, "/repos/o/r", 1, head, timeout=0)
+                except ValueError:
+                    pass
+                self.assertEqual(posted, expected)
+
+    def test_a_run_that_never_ran_does_not_suppress_the_dispatch(self):
+        for conclusion, dispatched in [("cancelled", True), ("startup_failure", True), ("skipped", True),
+                                       ("failure", False), ("success", False), (None, False)]:
+            posted = []
+
+            def api(rules, method, endpoint, data=None):
+                if method == "POST":
+                    posted.append(endpoint)
+                    return {}
+                return {"workflow_runs": [{"id": 1, "conclusion": conclusion}]}
+
+            self.dispatch_patch.stop()
+            try:
+                with self.subTest(conclusion), patch.object(u.forge, "api", side_effect=api):
+                    u.forge.dispatch_input_checks({"forge": "github", "inputCheckWorkflows": []},
+                                                  "/repos/o/r", {"head": {"ref": "b", "sha": "a" * 40}})
+                    self.assertEqual(bool(posted), dispatched)
+            finally:
+                self.dispatch_patch.start()
 
     def test_an_unapproved_pull_request_run_does_not_suppress_the_dispatch(self):
         posted = []

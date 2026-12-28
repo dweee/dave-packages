@@ -1307,6 +1307,12 @@
   "repository": "dweee/dave-packages",
   "branch": "main",
   "remote": "https://github.com/dweee/dave-packages.git",
+  "requiredStatusChecks": [
+    {
+      "context": "package-gate",
+      "workflow": "package-updates.yml"
+    }
+  ],
   "inputCheckWorkflows": [
     "release-channels.yml",
     "darwin-actions.yml",
