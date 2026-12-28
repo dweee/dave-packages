@@ -17,10 +17,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: maintained-package-updates-${{ github.event_name == 'pull_request' && github.ref || 'scheduled' }}
+  group: maintained-package-updates-${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') && github.ref || 'scheduled' }}
   cancel-in-progress: false
 jobs:
-  test:
+  # Not named `test`: that is the required PR automation check, and rulesets
+  # match a check by its name alone.
+  handler-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -32,6 +34,8 @@ jobs:
       - name: Handler and publication regressions
         run: |
           python3 ci/test-package-updates.py
+          python3 ci/test-generic-update.py
+          python3 ci/test-pin-holds.py
           python3 ci/test-codexbar-update.py
           python3 ci/test-retro-rewind-update.py
           python3 ci/test-yaas-update.py
@@ -40,13 +44,59 @@ jobs:
           python3 ci/test-geoip-update.py
           python3 ci/test-lightning-update.py
           python3 ci/test-wiicompiled-update.py
+  # Checks the pins as committed. The name is meant to be a required status
+  # check, so it reports on every pull request: with no changed pins it succeeds
+  # without installing Nix. It also runs when dispatched for an update branch;
+  # that check run does not satisfy a ruleset by itself. prepare's gates saw only
+  # its own tree and publish runs no Nix, so this recomputes GeoIP and generic
+  # hashes and re-runs the GeoIP, Horizon and Lightning gates for changed pins.
+  # It does not recompute CodexBar, YAAS, Black Glass, Lightning, Horizon or
+  # Retro Rewind hashes (Retro Rewind is only built on main). Update PRs are
+  # never merged automatically, and must stay that way.
+  package-gate:
+    name: package-gate
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select changed pins
+        id: select
+        run: python3 ci/package-updates.py gate --list-since origin/main
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
+        if: ${{ steps.select.outputs.handlers != '' }}
+        with:
+          source-tag: v3.24.1
+          summarize: false
+          kvm: false
+          extra-conf: |
+            experimental-features = nix-command flakes
+            accept-flake-config = false
+            max-jobs = 1
+            cores = 2
+            http2 = false
+      - name: Recompute hashes and run the gates
+        if: ${{ steps.select.outputs.handlers != '' }}
+        env:
+          HANDLERS: ${{ steps.select.outputs.handlers }}
+        run: |
+          nix develop --no-update-lock-file --no-write-lock-file .#package-updates --command \
+            python3 ci/package-updates.py gate --check $HANDLERS
   prepare:
-    needs: test
+    needs: handler-tests
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     outputs:
       changed: ${{ steps.prepare.outputs.changed }}
+      failed: ${{ steps.prepare.outputs.failed }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -74,28 +124,6 @@ jobs:
         run: |
           nix develop --no-update-lock-file --no-write-lock-file .#package-updates --command \
             python3 ci/package-updates.py prepare --handler "$SELECTED_HANDLER" --proposal "$RUNNER_TEMP/package-update-proposal.json"
-      - name: Preserve Horizon recipe and public dependency gates before publication
-        run: |
-          for system in x86_64-linux aarch64-linux aarch64-darwin; do
-            nix eval --json ".#legacyPackages.$system.horizonPackages.packages" \
-              --apply "ps: builtins.mapAttrs (_: p: p.drvPath) (builtins.removeAttrs ps (builtins.filter (n: !(builtins.elem \"$system\" ps.\${n}.meta.platforms)) (builtins.attrNames ps)))" > /dev/null
-          done
-          python3 - <<'PYTHON'
-          import json, subprocess
-          policy = json.load(open('ci/channels.json'))
-          for system, targets in policy['targets'].items():
-              for target in targets:
-                  if target['visibility'] == 'public' and (target['attribute'].rsplit('.', 1)[-1].startswith('horizon') or target['attribute'].rsplit('.', 1)[-1] in {'byparr', 'trawl', 'lightning-matrix-client'}):
-                      subprocess.run(['python3', 'ci/public-closure.py', '.#' + target['attribute']], check=True)
-          for target in ['.#packages.x86_64-linux.byparr.geoipMmdbZip', '.#packages.x86_64-linux.trawl.camoufox-bin.geoip']:
-              subprocess.run(['python3', 'ci/public-closure.py', target], check=True)
-          PYTHON
-      - name: Verify selected public GeoIP asset hashes before publication
-        if: ${{ inputs.handler == 'geoip' || inputs.handler == 'all' || inputs.handler == '' }}
-        run: >-
-          nix build --no-link --no-update-lock-file --no-write-lock-file
-          .#packages.x86_64-linux.byparr.geoipMmdbZip
-          .#packages.x86_64-linux.trawl.camoufox-bin.geoip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ steps.prepare.outputs.changed == 'true' }}
         with:
@@ -103,15 +131,18 @@ jobs:
           path: ${{ runner.temp }}/package-update-proposal.json
           if-no-files-found: error
           retention-days: 2
-  publish:
+  # Looks the proposed targets up again with a token that cannot write. The
+  # publish job holds write permissions and therefore does no lookups.
+  verify:
     needs: prepare
     if: ${{ needs.prepare.outputs.changed == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write
-      pull-requests: write
-      actions: write
+      contents: read
+      actions: read
+    outputs:
+      sha256: ${{ steps.verify.outputs.sha256 }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -124,7 +155,72 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package-update-proposal --dir "$RUNNER_TEMP/package-proposal"
+      - name: Check the proposal against upstream
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 ci/package-updates.py verify
+          --proposal "$RUNNER_TEMP/package-proposal/package-update-proposal.json"
+          --output "$RUNNER_TEMP/package-update-verified.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: package-update-verified
+          path: ${{ runner.temp }}/package-update-verified.json
+          if-no-files-found: error
+          retention-days: 2
+  publish:
+    needs: [prepare, verify]
+    if: ${{ needs.prepare.outputs.changed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The App key is readable only from main. The job token only downloads the
+    # proposal and dispatches checks; every write uses the App.
+    environment: updater
+    permissions:
+      contents: read
+      actions: write
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Download the verified proposal from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name package-update-verified --dir "$RUNNER_TEMP/package-proposal"
+      - name: Mint the updater App token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.UPDATER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.UPDATER_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+          permission-statuses: read
       - name: Reuse the routine branch and PR through ordinary guards
         env:
-          AUTOMATION_TOKEN: ${{ secrets.UPDATE_TOKEN || github.token }}
-        run: python3 ci/package-updates.py publish --proposal "$RUNNER_TEMP/package-proposal/package-update-proposal.json"
+          AUTOMATION_TOKEN: ${{ steps.app.outputs.token }}
+          AUTOMATION_STATUS_TOKEN: ${{ github.token }}
+          VERIFIED_SHA256: ${{ needs.verify.outputs.sha256 }}
+        run: >-
+          python3 ci/package-updates.py publish
+          --proposal "$RUNNER_TEMP/package-proposal/package-update-verified.json"
+          --expect-sha256 "$VERIFIED_SHA256"
+  report-failures:
+    # The PR carries the pins that did update; the run still ends red.
+    needs: prepare
+    if: ${{ needs.prepare.outputs.failed != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail for handlers left out of the proposal
+        env:
+          FAILED_HANDLERS: ${{ needs.prepare.outputs.failed }}
+        run: |
+          echo "::error::Package updaters failed: $FAILED_HANDLERS"
+          exit 1

@@ -93,6 +93,13 @@ Required repository configuration:
   and publishes its success with the GitHub Actions token and Statuses write.
 - Optional `UPDATE_TOKEN` is a repository-scoped app/PAT. With GITHUB_TOKEN,
   GitHub requires approval before the pull_request workflow runs.
+- `updaterApp: true` (GitHub only) opens the input update PR as a GitHub App, so its
+  checks start without approval. It needs a GitHub environment named `updater`,
+  restricted to the source branch, holding the variable `UPDATER_APP_CLIENT_ID` and
+  the secret `UPDATER_APP_PRIVATE_KEY`. Install the App on this repository only, with
+  Contents and Pull requests write, and Checks and Commit statuses read. Do not
+  give it Workflows, Actions or Administration access, or a ruleset bypass. There
+  is no fallback: without the key the updater job fails instead of opening an unchecked PR.
 - Each update is a commit of the current target branch plus the new pins, with
   the previous update head as a parent, so the branch only moves forward and is
   never force-pushed. A candidate whose checks are still pending is left to

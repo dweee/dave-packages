@@ -2,6 +2,10 @@
   "targets": {
     "aarch64-darwin": [
       {
+        "attribute": "packages.aarch64-darwin.amll-player",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.apfs-dedupe",
         "visibility": "public"
       },
@@ -322,6 +326,10 @@
         "visibility": "cache-only"
       },
       {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.synclyrics",
+        "visibility": "cache-only"
+      },
+      {
         "attribute": "packages.aarch64-darwin.horizon",
         "visibility": "public"
       },
@@ -376,11 +384,19 @@
     ],
     "x86_64-linux": [
       {
+        "attribute": "packages.x86_64-linux.amll-player",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.atuin",
         "visibility": "public"
       },
       {
         "attribute": "packages.x86_64-linux.baken",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.bxt-launcher",
         "visibility": "public"
       },
       {
@@ -748,6 +764,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.sung",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.tabrix",
         "visibility": "public"
       },
@@ -788,12 +808,24 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.wizarr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.yaas",
         "visibility": "public"
       },
       {
         "attribute": "packages.x86_64-linux.zed-nix-extension",
         "visibility": "public"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.flaresolverr-go",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.synclyrics",
+        "visibility": "cache-only"
       },
       {
         "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt",
@@ -1190,6 +1222,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.sung",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.tabrix",
         "visibility": "public"
       },
@@ -1226,8 +1262,20 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.wizarr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.zed-nix-extension",
         "visibility": "public"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.flaresolverr-go",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.synclyrics",
+        "visibility": "cache-only"
       },
       {
         "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt",
@@ -1307,6 +1355,13 @@
   "repository": "dweee/dave-packages",
   "branch": "main",
   "remote": "https://github.com/dweee/dave-packages.git",
+  "updaterApp": true,
+  "requiredStatusChecks": [
+    {
+      "context": "package-gate",
+      "workflow": "package-updates.yml"
+    }
+  ],
   "inputCheckWorkflows": [
     "release-channels.yml",
     "darwin-actions.yml",

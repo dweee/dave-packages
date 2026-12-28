@@ -35,7 +35,7 @@ pumpkin.overrideAttrs (
     src = fetchFromGitHub {
       owner = "Pumpkin-MC";
       repo = "Pumpkin";
-      tag = version;
+      tag = "${version}";
       hash = "sha256-M9hWIvx4i0BT7/iZsa3BwtMryrRtH55RCXFMOPSGUWk=";
     };
     cargoDeps = rustPlatform.fetchCargoVendor {

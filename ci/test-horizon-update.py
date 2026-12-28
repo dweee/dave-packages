@@ -184,8 +184,11 @@ class Horizon(unittest.TestCase):
         self.assertNotIn('automation/horizon-', caller)
         self.assertIn('workflow_call:', workflow)
         self.assertIn('ci/package-updates.py publish', workflow)
-        self.assertIn('ci/public-closure.py', workflow)
-        self.assertIn('legacyPackages.$system.horizonPackages.packages', workflow)
+        # The gate runs inside the Horizon handler's own failure boundary.
+        commands = [' '.join(command) for command in pub.gate_commands('horizon')]
+        for system in ('x86_64-linux', 'aarch64-linux', 'aarch64-darwin'):
+            self.assertTrue(any(f'.#legacyPackages.{system}.horizonPackages.packages' in c for c in commands))
+        self.assertTrue(any('ci/public-closure.py' in c and 'horizon' in c for c in commands))
 
 
 if __name__ == '__main__': unittest.main()
