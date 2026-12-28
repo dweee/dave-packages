@@ -60,7 +60,7 @@
       "kind": "external",
       "file": ".github/workflows/",
       "reason": "Dependabot updates the pinned actions (.github/dependabot.yml).",
-      "pins": 6
+      "pins": 7
     },
     {
       "kind": "must-match",
