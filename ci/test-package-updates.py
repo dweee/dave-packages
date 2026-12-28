@@ -370,19 +370,19 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
         head = "a" * 40
         live = {"state": "open", "body": u.forge.INPUT_MARKER, "base": {"ref": "main"},
                 "head": {"ref": u.forge.INPUT_BRANCH, "sha": head, "repo": {"full_name": "o/r"}}}
-        for gate_conclusion, expected in [("success", ["test", "package-gate"]), ("skipped", ["test"]),
-                                          ("failure", ["test"]), (None, ["test"])]:
+        for gate_conclusion, expected in [("success", ["success", "success"]), ("skipped", ["success", "failure"]),
+                                          ("failure", ["success", "failure"]), (None, ["success", "failure"])]:
             posted = []
 
             def api(rules_, method, endpoint, data=None, token=None):
                 if method == "POST":
-                    posted.append(data["context"])
+                    posted.append((data["context"], data["state"]))
                     return {}
                 if "/workflows/" in endpoint:
                     cancelled = {"id": 1, "conclusion": "cancelled"}
                     done = {"id": 2 if "pr-checks" in endpoint else 3, "conclusion": "success"}
                     return {"workflow_runs": [dict(run, head_sha=head, head_branch=u.forge.INPUT_BRANCH,
-                                                   event="workflow_dispatch", status="completed")
+                                                   event="workflow_dispatch", status="completed", run_attempt=1)
                                               for run in (cancelled, done)]}
                 if "/jobs" in endpoint:
                     jobs = [{"name": "test", "head_sha": head, "conclusion": "success"}]
@@ -398,7 +398,7 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
                     u.forge.publish_input_status(rules, "/repos/o/r", 1, head, timeout=0)
                 except ValueError:
                     pass
-                self.assertEqual(posted, expected)
+                self.assertEqual(posted, list(zip(["test", "package-gate"], expected)))
 
     def test_a_run_that_never_ran_does_not_suppress_the_dispatch(self):
         for conclusion, dispatched in [("cancelled", True), ("startup_failure", True), ("skipped", True),

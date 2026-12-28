@@ -567,7 +567,10 @@ def publish(proposal, expected=None):
                 (ROOT / path).write_bytes(content)
             git("add", "--", *files)
             tree = git("write-tree")
-            pushed = not head or git("rev-parse", head + "^{tree}") != tree
+            # A PR whose required runs never started gets them from a fresh push.
+            pushed = (not head or git("rev-parse", head + "^{tree}") != tree
+                      or bool(current and rules.get("updaterApp")
+                              and not forge.pull_request_checks_started(rules, prefix, head)))
             if pushed:
                 parents = ["-p", base]
                 if head and git("merge-base", head, base) != head:

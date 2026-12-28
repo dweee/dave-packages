@@ -88,6 +88,12 @@ Horizon or Retro Rewind hashes, and Retro Rewind is only built on main.
 **The `package-gate` result for the exact head must be green before merging.**
 Update PRs are never merged automatically.
 
+The gate runs the workflow, checker and handler registry of the PR itself. It
+catches a wrong or broken pin; it does not defend against someone with write
+access who edits the gate or removes a package from the registry in the same PR.
+Only the owner has write access, and the publisher accepts pin files only, so an
+update PR that touches `ci/` or `.github/` did not come from the updater.
+
 Both update PRs are opened by the updater GitHub App, so `test` and
 `package-gate` run on them as ordinary pull request checks, without approval.
 
