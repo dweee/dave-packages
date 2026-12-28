@@ -283,7 +283,16 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
         self.assertEqual(set(value["failed"]), {"broken"})
         self.assertEqual((self.root / other).read_text(), "{}\n")
         self.assertFalse((self.root / "stray").exists())
-        self.assertIn("`broken`", u.left_out(value["failed"]))
+        self.assertIn('"broken"', u.report_block(value["failed"], {}))
+
+    def test_failure_text_cannot_become_markdown(self):
+        hostile = "[click](https://evil.invalid) @someone\n```\n# title ![x](https://evil.invalid/p)"
+        text = u.report_block({"demo": hostile}, {"other": {"newVersion": "```\n[v](https://evil.invalid)"}})
+        lines = text.split("\n")
+        fences = [index for index, line in enumerate(lines) if line.lstrip().startswith("```")]
+        self.assertEqual(len(fences), 2, text)
+        outside = lines[:fences[0]] + lines[fences[1] + 1:]
+        self.assertNotIn("evil.invalid", "\n".join(outside))
 
     def test_generic_pin_normalizer_allows_pins_only(self):
         entry = {"hashes": "github"}
@@ -361,7 +370,7 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
                 # The other package is published either way.
                 self.assertEqual(self.g("show", head + ":" + PIN), pins("3.0.0").decode().strip())
                 body = [data for method, endpoint, data in self.calls if method == "POST" and endpoint.endswith("/pulls")][-1]["body"]
-                self.assertEqual("`demo`" in body, label != "agrees")
+                self.assertEqual('"demo": "' in body, label != "agrees")
                 self.g("reset", "-q", "--hard", self.base)
                 self.g("push", "-q", "origin", ":refs/heads/" + u.BRANCH)
 

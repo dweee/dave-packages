@@ -410,14 +410,18 @@ def protect_legacy_pr_family(rules, prs, base, env, label, prefix, legacy_files)
             raise ValueError(f"Preserving existing {label} PR; incorporate its reviewed ancestry before publishing another")
 
 
-def left_out(failed):
-    if not isinstance(failed, dict) or not failed:
-        return ""
-    lines = [f"- `{name}`: {reason}" for name, reason in sorted(failed.items())
-             if re.fullmatch(r"[a-z][a-z0-9-]+", name) and re.fullmatch(r"[ -~]{0,400}", str(reason))
-             and not set("`@<") & set(str(reason))]
-    return ("Left out because their updater failed; these pins are unchanged:\n\n"
-            + "\n".join(lines) + "\n\n")
+def report_block(failed, reports):
+    """The PR text's data, inside one JSON fence so that no Markdown in it is read.
+
+    Failure reasons and versions can carry upstream text. JSON keeps every line
+    break inside a string escaped, so no value can close the fence.
+    """
+    value = {"failed": {name: str(reason)[:400] for name, reason in sorted(failed.items())
+                        if re.fullmatch(r"[a-z][a-z0-9-]+", name)},
+             "reports": reports}
+    note = ("Updaters listed under `failed` were left out; their pins are unchanged.\n\n"
+            if value["failed"] else "")
+    return note + "```json\n" + json.dumps(value, indent=2) + "\n```\n\n"
 
 
 def publish(proposal):
@@ -501,8 +505,7 @@ def publish(proposal):
                 head = new_head
     body = ("Deterministic package discovery and coordinated source/hash regeneration. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
-            "No activation is performed.\n\n" + left_out(failed)
-            + "```json\n" + json.dumps(reports, indent=2) + "\n```\n\n" + MARKER)
+            "No activation is performed.\n\n" + report_block(failed, reports) + MARKER)
     if current:
         # The branch can be updated before GitHub refreshes the PR. Retry
         # only reads of our own previous head, never a write or a third SHA.
