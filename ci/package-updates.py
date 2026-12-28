@@ -232,6 +232,58 @@ def gate(name):
         subprocess.run(command, cwd=ROOT, check=True, stdout=subprocess.DEVNULL, timeout=3600)
 
 
+GATED = ("geoip", "horizon", "lightning")
+GATE_CODE = {"ci/package-updates.py", "ci/public-closure.py", ".github/workflows/package-updates.yml"}
+
+
+def pins_to_check(policy, changed):
+    """Handlers whose proposal can be re-checked and whose files, or checks, changed."""
+    names = []
+    for name, entry in policy["handlers"].items():
+        generic_entry = GENERIC.get(entry["files"][0])
+        if generic_entry is None and name not in GATED:
+            continue  # only their own tests and the native builds check these
+        if (changed & set(entry["files"]) or name in GATED and changed & GATE_CODE
+                # Prefetching a source is cheap: recheck them all when the handler changes.
+                or generic_entry and generic_entry["hashes"] != "nix-update" and "ci/generic-update.py" in changed):
+            names.append(name)
+    return sorted(names)
+
+
+def changed_since(base_ref):
+    base = git("merge-base", base_ref, "HEAD")
+    return set(git("diff", "--no-renames", "--name-only", base, "HEAD").splitlines())
+
+
+def geoip_hashes():
+    for path in sorted((ROOT / "pkgs").glob("*/geoip.json")):
+        pin = json.loads(path.read_text())
+        result = subprocess.run(["nix", "store", "prefetch-file", "--json", pin["url"]], cwd=ROOT,
+                                check=True, text=True, stdout=subprocess.PIPE, timeout=3000)
+        if json.loads(result.stdout)["hash"] != pin["hash"]:
+            raise ValueError("Committed hash differs from upstream: " + str(path.relative_to(ROOT)))
+
+
+def check_pins(names):
+    """Run each handler's gates and hash checks on the checkout; report every failure."""
+    policy, _, _ = configuration()
+    failed = []
+    for name in names:
+        entry = policy["handlers"][name]
+        print("Checking " + name, flush=True)
+        try:
+            if name == "geoip":
+                geoip_hashes()
+            elif entry["files"][0] in GENERIC:
+                generic.check_hashes(GENERIC[entry["files"][0]])
+            gate(name)
+        except Exception as error:
+            failed.append(name)
+            print(f"::error::Pin checks failed for {name}: {forge.failure_detail(error)}", flush=True)
+    if failed:
+        raise ValueError("Pin checks failed: " + " ".join(failed))
+
+
 def run_handler(entry, snapshot, frozen, before, done):
     script = [sys.executable, str(ROOT / entry["script"]), *entry.get("args", [])]
     # Resolve once, then apply that exact snapshot. Discovery cannot chase
@@ -453,6 +505,7 @@ def verify(proposal, output):
 
     This runs apart from publication so that no lookup ever carries a token that
     can write. A package that does not match is dropped, not the whole proposal.
+    Hashes are not looked at here; the gate job checks them on the PR.
     """
     _, _, value, _, files = load_proposal(proposal)
     failed = dict(value.get("failed", {}))
@@ -528,6 +581,9 @@ def publish(proposal, expected=None):
                 git("-c", "credential.helper=", "push", rules["remote"], new_head + ":refs/heads/" + BRANCH, env=env)
                 head = new_head
     body = ("Deterministic package discovery and coordinated source/hash regeneration. "
+            "The gate job of this workflow re-runs the GeoIP, Horizon and Lightning gates and recomputes the "
+            "hashes of GeoIP and generic pins on this branch; other handlers' hashes are only checked by "
+            "native builds. Never merged automatically. "
             "Required native builds, independent review, cache verification and normal channel gates remain separate. "
             "No activation is performed.\n\n" + report_block(failed, reports) + MARKER)
     if current:
@@ -563,15 +619,28 @@ def publish(proposal, expected=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "verify", "publish"])
-    parser.add_argument("--proposal", type=Path, required=True)
+    parser.add_argument("action", choices=["prepare", "verify", "publish", "gate"])
+    parser.add_argument("--proposal", type=Path)
     parser.add_argument("--output", type=Path, help="Where verify writes the checked proposal")
     parser.add_argument("--expect-sha256", help="Digest of the checked proposal, required to publish")
     parser.add_argument("--snapshots", type=Path, help="Reuse an already frozen target set for reproducible preparation")
     parser.add_argument("--handler", default="all", help="Prepare one registered handler, or all")
+    parser.add_argument("--check", nargs="+", help="gate: handlers to check")
+    parser.add_argument("--list-since", help="gate: list handlers to check for changes since this ref")
     args = parser.parse_args()
     try:
-        if args.action == "prepare":
+        if args.action != "gate" and not args.proposal:
+            raise ValueError("This action needs --proposal")
+        if args.action == "gate":
+            if args.list_since:
+                names = " ".join(pins_to_check(configuration()[0], changed_since(args.list_since)))
+                print("handlers=" + names)
+                if os.environ.get("GITHUB_OUTPUT"):
+                    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                        output.write("handlers=" + names + "\n")
+            else:
+                check_pins(args.check or [])
+        elif args.action == "prepare":
             prepare(args.proposal, args.snapshots, args.handler)
         elif args.snapshots or args.handler != "all":
             raise ValueError("Snapshots apply only to preparation")

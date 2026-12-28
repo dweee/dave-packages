@@ -68,12 +68,19 @@ branch `head`), and how hashes are recomputed:
 
 Before publication, a read-only `verify` job resolves each generic target from upstream
 again and requires the proposed file to be exactly that edit; a package whose
-upstream moved is dropped and retried next run. Hashes cannot be re-derived
-there and are verified by the PR's builds. Release versions are ordered with
+upstream moved is dropped and retried next run. Hashes are not checked
+there; see the `gate` job below. Release versions are ordered with
 SemVer precedence, so `2.0.0-rc.1` is below `2.0.0`.
 
 Public closure, Horizon evaluation and GeoIP fetch gates run inside their
 handler: a failing gate drops only that handler's pins.
+
+Those gates see `prepare`'s tree only, and `publish` runs no Nix. The `gate` job
+therefore checks the committed pins again, read-only, on pull requests and on the
+run dispatched for the update branch: it recomputes GeoIP and generic hashes
+(including dependency hashes through `nix-update`) and runs the gates for
+changed pins. It does not recompute the other handlers' hashes. Update PRs are
+never merged automatically.
 
 The publisher accepts changes to literal `version`, `rev`, `tag` and hash
 fields (and the templated `url`) only. A new version that needs a recipe change

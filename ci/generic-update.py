@@ -153,8 +153,8 @@ def verify(entry, old, new, fetch=None):
 
     Version, commit, tag and asset URL are resolved again from upstream metadata
     and applied to the checked-out file. Nothing from the proposal is executed or
-    evaluated. Source and dependency hashes cannot be re-derived without building,
-    so they are not checked here; the PR's native builds verify them.
+    evaluated. Source and dependency hashes are not checked here; check_hashes
+    recomputes them in the PR's gate job.
     """
     fetch = fetch or api
     target = discover(entry, current_version(old), fetch)
@@ -219,6 +219,38 @@ def source_hash(entry, snapshot):
     return json.loads(run("nix", "flake", "prefetch", "--json", f'github:{entry["repo"]}/{ref}'))["hash"]
 
 
+def nix_update(entry):
+    command = ["nix-update", "--flake", entry["attr"], "--version=skip",
+               "--override-filename", entry["file"]]
+    # A nested dependency hash (a frontend's npmDeps) is only seen when named.
+    if "subpackage" in entry:
+        command += ["--subpackage", entry["subpackage"]]
+    return command
+
+
+def check_hashes(entry, hasher=source_hash):
+    """Recompute the file's hashes from upstream and require them unchanged.
+
+    A package build cannot show this: a stale source hash resolves to the cached
+    contents of the previous version. nix-update also covers dependency hashes.
+    """
+    path = ROOT / entry["file"]
+    text = path.read_text()
+    if entry["hashes"] == "nix-update":
+        try:
+            subprocess.run(nix_update(entry), cwd=ROOT, check=True, stdout=sys.stderr, timeout=3000)
+            if path.read_text() != text:
+                raise ValueError("Committed hashes differ from upstream: " + entry["file"])
+        finally:
+            path.write_text(text)
+        return
+    revisions = re.findall(r'(?<![\w.-])rev = "(' + SHA + ')";', text)
+    snapshot = {"version": current_version(text), "rev": revisions[0] if entry["track"] == "head" else None}
+    hashes = re.findall(r'(?<![\w.-])(?:hash|sha256) = "(' + SRI + ')";', text)
+    if len(hashes) != 1 or hasher(entry, snapshot) != hashes[0]:
+        raise ValueError("Committed hash differs from upstream: " + entry["file"])
+
+
 def apply(entry, snapshot, hasher=source_hash):
     path = ROOT / entry["file"]
     text = path.read_text()
@@ -230,8 +262,7 @@ def apply(entry, snapshot, hasher=source_hash):
     if entry["hashes"] == "nix-update":
         path.write_text(updated)
         # stdout is this handler's JSON report; keep nix-update's output on stderr.
-        subprocess.run(["nix-update", "--flake", entry["attr"], "--version=skip",
-                        "--override-filename", entry["file"]],
+        subprocess.run(nix_update(entry),
                        cwd=ROOT, check=True, stdout=sys.stderr, timeout=3000)
     else:
         hashes = re.findall(r'(?<![\w.-])(hash|sha256) = "(' + SRI + ')";', updated)

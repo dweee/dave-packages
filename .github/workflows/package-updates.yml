@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: maintained-package-updates-${{ github.event_name == 'pull_request' && github.ref || 'scheduled' }}
+  group: maintained-package-updates-${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/main') && github.ref || 'scheduled' }}
   cancel-in-progress: false
 jobs:
   test:
@@ -42,6 +42,47 @@ jobs:
           python3 ci/test-geoip-update.py
           python3 ci/test-lightning-update.py
           python3 ci/test-wiicompiled-update.py
+  # Checks the pins as committed: on a pull request, and on the run publish
+  # dispatches for the update branch. prepare's gates saw only its own tree, and
+  # publish runs no Nix. It recomputes GeoIP and generic hashes and re-runs the
+  # GeoIP, Horizon and Lightning gates for changed pins. Hashes of the other
+  # handlers are only checked by the native builds. These PRs are never merged
+  # automatically, and must stay that way.
+  gate:
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select changed pins
+        id: select
+        run: python3 ci/package-updates.py gate --list-since origin/main
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f
+        if: ${{ steps.select.outputs.handlers != '' }}
+        with:
+          source-tag: v3.24.1
+          summarize: false
+          kvm: false
+          extra-conf: |
+            experimental-features = nix-command flakes
+            accept-flake-config = false
+            max-jobs = 1
+            cores = 2
+            http2 = false
+      - name: Recompute hashes and run the gates
+        if: ${{ steps.select.outputs.handlers != '' }}
+        env:
+          HANDLERS: ${{ steps.select.outputs.handlers }}
+        run: |
+          nix develop --no-update-lock-file --no-write-lock-file .#package-updates --command \
+            python3 ci/package-updates.py gate --check $HANDLERS
   prepare:
     needs: test
     if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}

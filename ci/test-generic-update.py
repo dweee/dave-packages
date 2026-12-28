@@ -131,6 +131,28 @@ class GenericUpdate(unittest.TestCase):
             self.assertEqual(len(answer(location)), 1, location)
         self.assertEqual(len(answer("https://api.github.com/repositories/1")), 2)
 
+    def test_a_wrong_hash_is_found(self):
+        entry = {"file": "pkgs/x/default.nix", "repo": "a/b", "track": "release", "prefix": "v",
+                 "hashes": "github"}
+        text = f'{{ version = "1.0"; tag = "v1.0"; hash = "{OLD}"; }}\n'
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(g, "ROOT", Path(directory)):
+            path = Path(directory) / entry["file"]
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+            g.check_hashes(entry, hasher=lambda *_: OLD)
+            with self.assertRaises(ValueError):
+                g.check_hashes(entry, hasher=lambda *_: NEW)
+            # A secondary hash, as nix-update would correct it.
+            text = f'{{ version = "1.0"; hash = "{OLD}"; vendorHash = "{OLD}"; }}\n'
+            path.write_text(text)
+            nix = dict(entry, hashes="nix-update", attr="x")
+            fixes = lambda *a, **k: path.write_text(text.replace('vendorHash = "' + OLD, 'vendorHash = "' + NEW))
+            with mock.patch.object(g.subprocess, "run", side_effect=fixes), self.assertRaises(ValueError):
+                g.check_hashes(nix)
+            self.assertEqual(path.read_text(), text)
+            with mock.patch.object(g.subprocess, "run"):
+                g.check_hashes(nix)
+
     def test_mask_keeps_code_changes_visible(self):
         entry = {"hashes": "github"}
         before = 'version = "1.0";\nbuildPhase = "make";\n'
