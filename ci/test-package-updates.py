@@ -390,6 +390,8 @@ if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
                         jobs = [] if gate_conclusion is None else [
                             {"name": "package-gate", "head_sha": head, "conclusion": gate_conclusion}]
                     return {"jobs": jobs}
+                if "/actions/runs/" in endpoint:
+                    return {"status": "completed", "run_attempt": 1}
                 return live
 
             with self.subTest(gate_conclusion), patch.object(u.forge, "api", side_effect=api), \

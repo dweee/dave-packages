@@ -568,15 +568,16 @@ def publish(proposal, expected=None):
             git("add", "--", *files)
             tree = git("write-tree")
             # A PR whose required runs never started gets them from a fresh push.
-            pushed = (not head or git("rev-parse", head + "^{tree}") != tree
-                      or bool(current and rules.get("updaterApp")
-                              and not forge.pull_request_checks_started(rules, prefix, head)))
+            same_pins = bool(head) and git("rev-parse", head + "^{tree}") == tree
+            restart = same_pins and bool(current) and forge.needs_fresh_push(rules, prefix, head, BRANCH)
+            pushed = not same_pins or restart
             if pushed:
                 parents = ["-p", base]
                 if head and git("merge-base", head, base) != head:
                     parents = ["-p", head, *parents]
                 new_head = git("-c", "user.name=Package updater", "-c", "user.email=package-updater@monke.fail",
-                               "commit-tree", tree, *parents, "-m", "Update maintained package source pins")
+                               "commit-tree", tree, *parents, "-m", "Update maintained package source pins",
+                               *(["-m", forge.RESTART_NOTE] if restart else []))
                 if remote_head(rules, env) != head:
                     raise ValueError("Routine branch advanced; preserving concurrent work")
                 # Like the maintained input publisher, retain the old head and
