@@ -34,7 +34,7 @@ class PinHolds(unittest.TestCase):
         self.assertEqual(value["undeclaredInputs"], [])
 
     def test_stale_pins_are_separated_and_fail(self):
-        items = [{"kind": "held", "file": "pkgs/held/", "reason": "r"},
+        items = [{"kind": "held", "file": "pkgs/held/", "reason": "r", "pins": 1},
                  {"kind": "unwatched", "file": "pkgs/opaque.nix", "reason": "r"}]
         updates = [{"repository": "o/held", "latest": "2", "pins": [{"file": "pkgs/held/a.nix", "pin": "1"}]},
                    {"repository": "o/auto", "latest": "2", "pins": [{"file": "pkgs/auto.nix", "pin": "1"}]},
@@ -78,25 +78,58 @@ class PinHolds(unittest.TestCase):
         entries = [{"file": "pkgs/a.nix", "fetcher": "fetchurl", "line": line} for line in (1, 2)]
         for items, expected in [([{"kind": "unwatched", "file": "pkgs/a.nix", "reason": "r"}], ["pkgs/a.nix"]),
                                 ([{"kind": "unwatched", "file": "pkgs/a.nix", "reason": "r", "unreadable": 2}], []),
-                                ([{"kind": "unwatched", "file": "pkgs/", "reason": "r"}], [])]:
+                                ([{"kind": "unwatched", "file": "pkgs/", "reason": "r", "pins": 2}], []),
+                                ([{"kind": "unwatched", "file": "pkgs/", "reason": "r", "pins": 1}], ["pkgs/"])]:
             state = {"updates": [], "errors": [], "manualReview": ["pkgs/a.nix"], "unreadable": list(entries)}
             self.assertEqual(m.classify(state, items, {}, {})["unclassified"], expected)
 
-    def test_the_tree_has_no_unexplained_fetcher(self):
-        state = {"updates": [], "errors": [], "manualReview": [], "unreadable": [], "readPins": []}
+    def test_a_wrapper_pin_is_read_and_needs_an_owner(self):
+        text = ('''mkGithubComponent {
+  owner = "o";
+  repo = "component";
+  domain = "c";
+  version = "2.2.2";
+  hash = "x";
+}
+{ src = fetchFromGitHub { owner = "o"; repo = "lib"; rev = "v1"; hash = "y"; }; }''')
+        self.assertEqual(m.wrapped(text), [{"fetcher": "wrapper", "line": 2, "repo": "o/component", "ref": "v2.2.2"}])
+        entry = {"file": "pkgs/a.nix", "fetcher": "wrapper", "line": 2, "repo": "o/component"}
+
+        def state():
+            return {"updates": [], "errors": [], "manualReview": ["pkgs/a.nix"], "unreadable": [dict(entry)],
+                    "readPins": [("pkgs/a.nix", "o/component", "v2.2.2")]}
+        self.assertEqual(m.classify(state(), [], {}, {})["unclassified"], ["pkgs/a.nix"])
+        self.assertEqual(m.classify(state(), [], {"pkgs/a.nix": "o/component"}, {})["unclassified"], [])
+        self.assertEqual(m.classify(state(), [], {"pkgs/a.nix": "o/other"}, {})["unclassified"], ["pkgs/a.nix"])
+
+    def test_a_new_pin_beneath_a_directory_declaration_shows_up(self):
+        items = [{"kind": "held", "file": "pkgs/d/", "reason": "r", "pins": 1}]
+        pins = [("pkgs/d/a.nix", "o/a", "v1"), ("pkgs/d/b.nix", "o/a", "v1")]
+        for extra, expected in [([], []), ([("pkgs/d/c.nix", "o/new", "v1")], ["pkgs/d/"])]:
+            value = m.classify({"updates": [], "errors": [], "manualReview": [], "unreadable": [],
+                                "readPins": pins + extra}, items, {}, {})
+            self.assertEqual(value["unclassified"], expected)
+
+    def test_directory_declarations_count_exactly(self):
+        state = self.tree()
+        for item in m.declarations():
+            if item.get("file", "").endswith("/"):
+                with self.subTest(item["file"]):
+                    self.assertEqual(m.directory_pins(state, m.handler_files(), item["file"]), item["pins"])
+
+    def tree(self):
+        """The pins of the checked-out tree, read as the monitor reads them."""
+        findings, manual, raw, opaque = {}, [], [], []
         for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"):
             if not name.endswith((".nix", ".json", ".toml", ".yaml", ".yml")) or name.startswith(("ci/", "docs/")) \
                     or name.endswith(("flake.lock", "package-lock.json", "pnpm-lock.yaml")):
                 continue
-            text = (ROOT / name).read_text(errors="replace")
-            for repo, ref in m.discover(text):
-                if re.fullmatch(r"[\w.+-]+", ref):
-                    state["readPins"].append((name, repo))
-                else:
-                    state["manualReview"].append(name)
-            for entry in m.unreadable(text):
-                state["unreadable"].append({"file": name, **entry})
-                state["manualReview"].append(name)
+            m.collect(name, (ROOT / name).read_text(errors="replace"), findings, manual, raw, opaque)
+        return {"updates": [], "errors": [], "manualReview": manual, "unreadable": opaque,
+                "readPins": [(pin["file"], repo, pin["pin"]) for repo, pins in findings.items() for pin in pins]}
+
+    def test_the_tree_has_no_unexplained_fetcher(self):
+        state = self.tree()
         self.assertEqual(m.classify(state, m.declarations(), m.handler_files(), {})["unclassified"], [])
 
     def test_interpolated_final_attrs_tags_are_read(self):

@@ -92,9 +92,12 @@ purpose: `held`, `must-match` (moves only with something else), `external`
 a pin from the file). Entries name a `file` (a trailing `/` covers a
 directory), optionally a `repository`, or a flake `input`.
 
-An exact-file entry explains one unreadable fetcher; set `unreadable` to the
-number it explains when a file has more. A directory entry covers everything in
-it.
+An exact-file entry explains one unreadable fetcher or wrapped pin; set
+`unreadable` to the number it explains when a file has more. A directory entry
+states in `pins` how many pins beneath it, not owned by a handler, it explains
+(one repository at one ref counts once; each unreadable or wrapped site counts
+once), so a new pin there fails the monitor. A pin passed to a wrapper such as
+`mkGithubComponent` needs a handler or a declaration even while it is current.
 
 The weekly monitor fails on a stale pin that has neither a handler nor a
 declaration (`unwatched` does not excuse one), on a file it cannot read that is

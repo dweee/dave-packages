@@ -59,22 +59,26 @@
     {
       "kind": "external",
       "file": ".github/workflows/",
-      "reason": "Dependabot updates the pinned actions (.github/dependabot.yml)."
+      "reason": "Dependabot updates the pinned actions (.github/dependabot.yml).",
+      "pins": 6
     },
     {
       "kind": "must-match",
       "file": "pkgs/pumpkin-voice/",
-      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it."
+      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it.",
+      "pins": 1
     },
     {
       "kind": "must-match",
       "file": "pkgs/pumpkin-tpsbar/",
-      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it."
+      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it.",
+      "pins": 1
     },
     {
       "kind": "must-match",
       "file": "pkgs/pumpkin-java-multiversion/",
-      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it."
+      "reason": "Plugins are built against exactly the packaged Pumpkin API and move with it.",
+      "pins": 1
     },
     {
       "kind": "must-match",
@@ -84,12 +88,14 @@
     {
       "kind": "must-match",
       "file": "pkgs/wiicompiled/",
-      "reason": "Versions match Aurora's CMake files and move only with the wiicompiled source."
+      "reason": "Versions match Aurora's CMake files and move only with the wiicompiled source.",
+      "pins": 10
     },
     {
       "kind": "must-match",
       "file": "pkgs/mkw-recomp/",
-      "reason": "Versions follow mkw-recomp's own Windows build and setup inputs."
+      "reason": "Versions follow mkw-recomp's own Windows build and setup inputs.",
+      "pins": 27
     },
     {
       "kind": "must-match",
@@ -104,7 +110,8 @@
     {
       "kind": "must-match",
       "file": "pkgs/omamobile/",
-      "reason": "Pinned commit of Omamobile and its widgets; moves with the Omarchy series."
+      "reason": "Pinned commit of Omamobile and its widgets; moves with the Omarchy series.",
+      "pins": 2
     },
     {
       "kind": "must-match",
@@ -125,7 +132,8 @@
     {
       "kind": "must-match",
       "file": "pkgs/ha-mcp/",
-      "reason": "The skill revision documents the packaged ha-mcp."
+      "reason": "The skill revision documents the packaged ha-mcp.",
+      "pins": 1
     },
     {
       "kind": "must-match",
@@ -145,12 +153,14 @@
     {
       "kind": "held",
       "file": "pkgs/matrix-tuwunel/",
-      "reason": "Carries a patch that has to be rebased and tested by hand for each release."
+      "reason": "Carries a patch that has to be rebased and tested by hand for each release.",
+      "pins": 1
     },
     {
       "kind": "held",
       "file": "pkgs/zed-nix-extension/",
-      "reason": "Grammar and extension revisions carry our injection patches."
+      "reason": "Grammar and extension revisions carry our injection patches.",
+      "pins": 2
     },
     {
       "kind": "held",
@@ -160,7 +170,8 @@
     {
       "kind": "held",
       "file": "pkgs/sof-tplg-adl-rt1019/",
-      "reason": "Source-built from stable-v2.2 on purpose; newer SOF uses another topology format."
+      "reason": "Source-built from stable-v2.2 on purpose; newer SOF uses another topology format.",
+      "pins": 1
     },
     {
       "kind": "external",
@@ -180,7 +191,8 @@
     {
       "kind": "external",
       "file": "pkgs/horizon/",
-      "reason": "Pins are in sources.json, maintained by the horizon handler."
+      "reason": "Pins are in sources.json, maintained by the horizon handler.",
+      "pins": 5
     },
     {
       "kind": "unwatched",
@@ -285,6 +297,16 @@
       "kind": "unwatched",
       "file": "pkgs/wasi-sdk/default.nix",
       "reason": "Per-platform downloads chosen in Nix; no updater."
+    },
+    {
+      "kind": "held",
+      "file": "pkgs/homeassistant/components/matter-time-sync.nix",
+      "reason": "Loweack/Matter-Time-Sync was deleted upstream; the fixed hash pins its contents."
+    },
+    {
+      "kind": "unwatched",
+      "file": "pkgs/lightning/default.nix",
+      "reason": "The revision comes from pin.json, maintained by the lightning handler."
     }
   ]
 }
