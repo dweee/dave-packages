@@ -36,6 +36,10 @@
       url = "github:dweee/OpenLogi/3d1d89527919cb07b60ebc98a3a0df18e484d492";
       flake = false;
     };
+    pitchnet = {
+      url = "git+https://github.com/dweee/PitchNet.git?ref=master&rev=efe2b991b471aa3b00f1a4ae2bd33253016559a2&submodules=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     handy-src = {
       url = "github:cjpais/Handy/bd77b22ee33231114da09aff91b37810b9d0e955";
       flake = false;
@@ -217,6 +221,27 @@
             pkgs.patchbay or self.packages.${pkgs.stdenv.hostPlatform.system}.patchbay
           );
         };
+      pitchnetModule =
+        module:
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        let
+          cfg = config.programs.pitchnet;
+          system = pkgs.stdenv.hostPlatform.system;
+        in
+        {
+          imports = [ module ];
+          programs.pitchnet.package = lib.mkDefault (
+            if cfg.rocmSupport then
+              (pkgs.pitchnet-rocm or self.packages.${system}.pitchnet-rocm)
+            else
+              (pkgs.pitchnet or self.packages.${system}.pitchnet)
+          );
+        };
       # Packages, Horizon modules and checks share the same pure package set.
       # A plain function would rebuild the bootstrap/fixed point on every call.
       pkgsBySystem = nixpkgs.lib.genAttrs systems (
@@ -314,6 +339,8 @@
       nixosModules.omarchy-mobile = import ./pkgs/omamobile/module.nix { inherit self; };
       darwinModules.patchbay = patchbayModule ./pkgs/patchbay/modules/system.nix;
       homeManagerModules.patchbay = patchbayModule ./pkgs/patchbay/modules/home-manager.nix;
+      nixosModules.pitchnet = pitchnetModule inputs.pitchnet.nixosModules.default;
+      homeManagerModules.pitchnet = pitchnetModule inputs.pitchnet.homeManagerModules.default;
       # Every Horizon channel and variant, built as `packages` are.
       legacyPackages = nixpkgs.lib.genAttrs systems (system: {
         inherit ((pkgsFor system)) horizonPackages;

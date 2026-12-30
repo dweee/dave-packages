@@ -374,6 +374,8 @@ let
       };
     };
     rekordbox-mcp = inputs.rekordbox-mcp.packages.${system}.rekordbox-mcp;
+    pitchnet = final.callPackage (inputs.pitchnet + "/nix/package.nix") { };
+    pitchnet-rocm = final.callPackage (inputs.pitchnet + "/nix/package.nix") { rocmSupport = true; };
     paneru = inputs.paneru.packages.${system}.paneru;
     paneru-lua = inputs.paneru.packages.${system}.paneru-lua;
     tabrix = inputs.tabrix.packages.${system}.tabrix;
