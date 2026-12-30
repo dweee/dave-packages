@@ -396,6 +396,10 @@
         "visibility": "cache-only"
       },
       {
+        "attribute": "cacheOnlyPackages.x86_64-linux.pitchnet-rocm",
+        "visibility": "cache-only"
+      },
+      {
         "attribute": "cacheOnlyPackages.x86_64-linux.retro-rewind-pack",
         "visibility": "cache-only"
       },
@@ -765,10 +769,6 @@
       },
       {
         "attribute": "packages.x86_64-linux.pitchnet",
-        "visibility": "public"
-      },
-      {
-        "attribute": "packages.x86_64-linux.pitchnet-rocm",
         "visibility": "public"
       },
       {

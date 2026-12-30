@@ -5,6 +5,7 @@
     "ffmpeg-full-rocm",
     "nvidia-580",
     "keyguard",
+    "pitchnet-rocm",
     "stemlab",
     "retro-rewind-pack"
   ],

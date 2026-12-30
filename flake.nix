@@ -237,7 +237,7 @@
           imports = [ module ];
           programs.pitchnet.package = lib.mkDefault (
             if cfg.rocmSupport then
-              (pkgs.pitchnet-rocm or self.packages.${system}.pitchnet-rocm)
+              (pkgs.pitchnet-rocm or self.cacheOnlyPackages.${system}.pitchnet-rocm)
             else
               (pkgs.pitchnet or self.packages.${system}.pitchnet)
           );
@@ -294,7 +294,7 @@
             config.allowUnfree = true;
             overlays = [ overlay ];
           };
-          definitions = import ./nix/cache-only-packages.nix { inherit pkgs; };
+          definitions = import ./nix/cache-only-packages.nix { inherit pkgs inputs; };
         in
         nixpkgs.lib.genAttrs (cacheOnlyPlatforms.${system} or [ ]) (name: definitions.${name})
       );
