@@ -4,19 +4,27 @@
     "ffmpeg-full",
     "ffmpeg-full-rocm",
     "nvidia-580",
+    "jellyfin-ffmpeg-cuda",
+    "fladder",
+    "fladder-web",
     "keyguard",
+    "radicle-desktop",
     "stemlab",
+    "stemlab-rocm",
+    "flaresolverr-go",
     "retro-rewind-pack"
   ],
   "aarch64-linux": [
     "veracrypt",
     "ffmpeg-full",
     "keyguard",
+    "flaresolverr-go",
     "retro-rewind-pack"
   ],
   "aarch64-darwin": [
     "ffmpeg-full",
     "keyguard",
+    "radicle-desktop",
     "spotify",
     "stemlab",
     "retro-rewind-pack"

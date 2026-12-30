@@ -14,7 +14,7 @@
   swift,
   apple-sdk,
   # See runtime-tools.nix: false uses the Mac's xcrun swiftc at runtime.
-  bundleDarwinSwift ? true,
+  bundleDarwinSwift ? false,
 }:
 let
   runtimeTools = callPackage ./runtime-tools.nix { inherit bundleDarwinSwift; };

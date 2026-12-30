@@ -1138,10 +1138,12 @@
         "rust-overlay": "rust-overlay_3",
         "slskd-mcp": "slskd-mcp",
         "sonora": "sonora",
+        "stemlab-rocm-nixpkgs": "stemlab-rocm-nixpkgs",
         "tabrix": "tabrix",
         "uv2nix": "uv2nix",
         "virby": "virby",
-        "wiicompiled": "wiicompiled"
+        "wiicompiled": "wiicompiled",
+        "wizarr-src": "wizarr-src"
       }
     },
     "rust-analyzer-src": {
@@ -1286,6 +1288,22 @@
         "rev": "93b00ff28a8449fa410e2b978a75aea5469dee0b",
         "type": "git",
         "url": "https://github.com/dweee/sonora.git"
+      }
+    },
+    "stemlab-rocm-nixpkgs": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
       }
     },
     "systems": {
@@ -1472,6 +1490,23 @@
         "submodules": true,
         "type": "git",
         "url": "https://github.com/patchzyy/Wiicompiled.git"
+      }
+    },
+    "wizarr-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797871616,
+        "narHash": "sha256-a2jrSaXAtZsIy30kdBEWtaVl1BJCpHEZBK4mUOyowuY=",
+        "owner": "wizarrrr",
+        "repo": "wizarr",
+        "rev": "e7d77999802c0f725e91dade5c5a76696112f254",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wizarrrr",
+        "ref": "v2026.12.2",
+        "repo": "wizarr",
+        "type": "github"
       }
     }
   },

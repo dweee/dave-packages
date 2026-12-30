@@ -164,6 +164,12 @@
       url = "github:basecamp/omarchy/ac2690cd7be4f47e4a255f5e2e78d904d436b068";
       flake = false;
     };
+    wizarr-src = {
+      url = "github:wizarrrr/wizarr/v2026.12.2";
+      flake = false;
+    };
+    # Held ROCm torch pin for stemlab-rocm: Hydra does not always finish torchWithRocm.
+    stemlab-rocm-nixpkgs.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
   };
   outputs =
     inputs@{ self, nixpkgs, ... }:
@@ -266,10 +272,13 @@
         let
           pkgs = import nixpkgs {
             inherit system;
-            config.allowUnfree = true;
+            config = {
+              allowUnfree = true;
+              permittedInsecurePackages = [ "radicle-node-1.11.0" ];
+            };
             overlays = [ overlay ];
           };
-          definitions = import ./nix/cache-only-packages.nix { inherit pkgs; };
+          definitions = import ./nix/cache-only-packages.nix { inherit inputs pkgs; };
         in
         nixpkgs.lib.genAttrs (cacheOnlyPlatforms.${system} or [ ]) (name: definitions.${name})
       );
