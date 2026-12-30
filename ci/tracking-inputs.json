@@ -82,6 +82,9 @@
     "patchbay-src": {
       "source": "github:shaboogen-dev/Patchbay/2dd780331657a2ef41c326143e8c8a7c836c5cd4"
     },
+    "pitchnet": {
+      "source": "git+https://github.com/dweee/PitchNet.git?ref=master&submodules=1"
+    },
     "prowlarr-mcp": {
       "source": "github:arr-mcps/prowlarr-mcp"
     },
