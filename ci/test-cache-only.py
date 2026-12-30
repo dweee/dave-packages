@@ -189,7 +189,7 @@ class CacheOnlyBoundary(unittest.TestCase):
 
     def test_cache_only_selection_and_native_runners(self):
         jobs = matrix.matrix("all")["include"]
-        self.assertEqual(len(jobs), 16)
+        self.assertEqual(len(jobs), 17)
         self.assertEqual({j["runner"] for j in jobs}, {"ubuntu-24.04", "ubuntu-24.04-arm", "macos-15"})
         self.assertEqual(len(matrix.matrix("keyguard")["include"]), 3)
         self.assertEqual(matrix.matrix("spotify")["include"], [

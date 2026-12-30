@@ -374,6 +374,17 @@ let
       };
     };
     rekordbox-mcp = inputs.rekordbox-mcp.packages.${system}.rekordbox-mcp;
+    pitchnet = final.callPackage (inputs.pitchnet + "/nix/package.nix") (
+      lib.optionalAttrs final.stdenv.hostPlatform.isDarwin {
+        # microsoft-gsl's tests fail under Darwin Clang's -Werror,-Wlifetime-safety-intra-tu-suggestions.
+        onnxruntime = final.onnxruntime.override {
+          microsoft-gsl = final.microsoft-gsl.overrideAttrs (_: {
+            cmakeFlags = [ "-DGSL_TEST:BOOL=FALSE" ];
+            doCheck = false;
+          });
+        };
+      }
+    );
     paneru = inputs.paneru.packages.${system}.paneru;
     paneru-lua = inputs.paneru.packages.${system}.paneru-lua;
     tabrix = inputs.tabrix.packages.${system}.tabrix;

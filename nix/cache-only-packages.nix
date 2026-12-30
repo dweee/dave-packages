@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, inputs }:
 {
   inherit (pkgs) veracrypt ffmpeg-full spotify;
   ffmpeg-full-rocm = (import pkgs.path {
@@ -9,6 +9,7 @@
   keyguard = pkgs.callPackage ../pkgs/keyguard/package.nix {
     jetbrains = pkgs.jetbrains // { jdk-no-jcef-21 = pkgs.jetbrains-jdk-patched; };
   };
+  pitchnet-rocm = pkgs.callPackage (inputs.pitchnet + "/nix/package.nix") { rocmSupport = true; };
   stemlab = pkgs.callPackage ../pkgs/stemlab { };
   retro-rewind-pack = pkgs.callPackage ../pkgs/retro-rewind-pack { };
 }
