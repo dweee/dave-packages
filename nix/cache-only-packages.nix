@@ -37,6 +37,7 @@ in
       jdk-no-jcef-21 = pkgs.jetbrains-jdk-patched;
     };
   };
+  pitchnet-rocm = pkgs.callPackage (inputs.pitchnet + "/nix/package.nix") { rocmSupport = true; };
   stemlab = pkgs.callPackage ../pkgs/stemlab { };
   stemlab-rocm = pkgs.callPackage ../pkgs/stemlab {
     rocmSupport = true;

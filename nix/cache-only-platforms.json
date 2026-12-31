@@ -8,6 +8,7 @@
     "fladder",
     "fladder-web",
     "keyguard",
+    "pitchnet-rocm",
     "radicle-desktop",
     "stemlab",
     "stemlab-rocm",

@@ -2,6 +2,26 @@
   "targets": {
     "aarch64-darwin": [
       {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.ffmpeg-full",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.keyguard",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.retro-rewind-pack",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.spotify",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.stemlab",
+        "visibility": "cache-only"
+      },
+      {
         "attribute": "packages.aarch64-darwin.apfs-dedupe",
         "visibility": "public"
       },
@@ -238,6 +258,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-darwin.pitchnet",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-darwin.prismlauncher",
         "visibility": "public"
       },
@@ -379,6 +403,38 @@
       }
     ],
     "x86_64-linux": [
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.ffmpeg-full",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.ffmpeg-full-rocm",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.keyguard",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.nvidia-580",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.pitchnet-rocm",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.retro-rewind-pack",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.stemlab",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
       {
         "attribute": "packages.x86_64-linux.atuin",
         "visibility": "public"
@@ -736,6 +792,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.pitchnet",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.plasma-homeassistant",
         "visibility": "public"
       },
@@ -929,6 +989,22 @@
       }
     ],
     "aarch64-linux": [
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.ffmpeg-full",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.keyguard",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.retro-rewind-pack",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
       {
         "attribute": "packages.aarch64-linux.atuin",
         "visibility": "public"
@@ -1215,6 +1291,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.photogimp",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.pitchnet",
         "visibility": "public"
       },
       {
