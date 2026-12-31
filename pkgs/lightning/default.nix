@@ -5,6 +5,9 @@
   qt6,
   kdePackages,
   bzip2,
+  tesseract,
+  vulkan-headers,
+  removeReferencesTo,
   stdenv,
   buildPackages,
   writeText,
@@ -28,7 +31,14 @@
         // lib.optionalAttrs (name == "karchive") {
           buildInputs = old.buildInputs ++ [bzip2];
         })));
-  upstream = qt6.callPackage "${source}/nix/package.nix" ({version = pin.version;}
+  # Lightning downloads and manages its own .traineddata models at runtime and
+  # never reads nixpkgs' ~1.0 GiB multi-language share/tessdata tree; the
+  # wrapper only requires "eng" to exist.
+  tesseractMinimal = tesseract.override {enableLanguages = ["eng"];};
+  upstream = qt6.callPackage "${source}/nix/package.nix" ({
+      version = pin.version;
+      tesseract = tesseractMinimal;
+    }
     // lib.optionalAttrs isDarwin {
       pipewire = null;
       qt6 = qt6 // {qtwayland = null;};
@@ -53,11 +63,14 @@
     NSCameraUsageDescription = "Lightning needs the camera only if you attach a photo or video you capture.";
   });
 in
-  upstream.overrideAttrs (old:
+  upstream.overrideAttrs (old: let
+    bergamotPrefix = lib.findFirst (p: (p.pname or "") == "bergamot-translator-prefix") null (old.buildInputs or []);
+  in
     {
       # aws-lc-sys uses the installed headers, shared libraries and generated
       # Rust bindings through pkg-config's split-output layout.
       buildInputs = (old.buildInputs or []) ++ [aws-lc sqlite];
+      nativeBuildInputs = (old.nativeBuildInputs or []) ++ lib.optionals (!isDarwin) [removeReferencesTo];
       patches =
         (old.patches or [])
         ++ [
@@ -68,6 +81,22 @@ in
         ];
       passthru = (old.passthru or {}) // {inherit source;};
       meta = old.meta // {platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];};
+    }
+    // lib.optionalAttrs (!isDarwin) {
+      # Bergamot is statically linked; its prefix and CMake compiler/header paths
+      # (gcc compiler out, vulkan-headers) are build-only and leak ~360 MiB into
+      # the runtime closure via XDG_DATA_DIRS wrappers and CMake build strings.
+      postFixup =
+        (old.postFixup or "")
+        + ''
+          while IFS= read -r -d "" f; do
+            remove-references-to \
+              -t ${stdenv.cc.cc} \
+              -t ${vulkan-headers} \
+              ${lib.optionalString (bergamotPrefix != null) "-t ${bergamotPrefix}"} \
+              "$f"
+          done < <(find "$out/bin" -maxdepth 1 -type f -print0)
+        '';
     }
     // lib.optionalAttrs isDarwin {
       nativeBuildInputs = old.nativeBuildInputs ++ [buildPackages.libicns];
