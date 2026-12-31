@@ -129,8 +129,21 @@ class RequiredStatus(unittest.TestCase):
         third = [self.run_(run_attempt=3, status="queued", conclusion=None)]
         posted, error = self.report([[self.run_()], [self.run_()], third, [self.run_(run_attempt=3, conclusion="failure")]],
                                     {2: [("test", "success")], 3: [("test", "failure")]})
-        self.assertEqual(posted, ["success", "pending", "failure"])
+        self.assertEqual(posted, ["success", "failure", "failure"])
         self.assertIn("did not pass", error)
+
+    def test_a_withdrawal_that_times_out_does_not_block_later_publications(self):
+        third = self.run_(run_attempt=3, status="in_progress", conclusion=None)
+        posted, error = self.report([[self.run_()], [self.run_()], [third]], clock=iter([0, 100, 5000]))
+        self.assertIn("Timed out", error)
+        # checks_running() reads these statuses back when the next publication starts.
+        statuses = [{"context": "test", "state": state} for state in reversed(posted)]
+        for check, running in [("in_progress", True), ("completed", False)]:
+            def api(rules, method, endpoint):
+                return statuses if "/statuses?" in endpoint else {"check_runs": [{"status": check}]}
+            with self.subTest(check=check), patch.object(u.forge, "api", side_effect=api):
+                self.assertEqual(u.checks_running(self.RULES, self.HEAD), running)
+        self.assertEqual(posted, ["success", "failure"])
 
     def test_a_result_that_keeps_changing_ends_at_the_same_deadline(self):
         flapping = [[self.run_(run_attempt=number)] for number in range(2, 40)]

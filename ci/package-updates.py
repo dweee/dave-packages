@@ -482,8 +482,10 @@ def publish_test_status(rules, prefix, number, head, *, timeout=1500):
                     if passed:
                         return
                     raise ValueError("The package update test did not pass")
-                # The rerun started during the report itself: withdraw it and wait.
-                post("pending", "A newer attempt is running", run)
+                # The rerun started during the report itself: withdraw it and wait. Not
+                # with `pending`: after a timeout checks_running() would see that for
+                # good and never publish again. The rerun's own check run gates it.
+                post("failure", "Replaced by a newer attempt", run)
         if time.monotonic() >= deadline:
             raise ValueError("Timed out waiting for the package update test")
         time.sleep(20)
