@@ -84,18 +84,30 @@ in
     }
     // lib.optionalAttrs (!isDarwin) {
       # Bergamot is statically linked; its prefix and CMake compiler/header paths
-      # (gcc compiler out, vulkan-headers) are build-only and leak ~360 MiB into
-      # the runtime closure via XDG_DATA_DIRS wrappers and CMake build strings.
+      # (gcc-wrapper, gcc compiler out, vulkan-headers) are build-only and leak
+      # ~360 MiB into the runtime closure via XDG_DATA_DIRS wrappers and CMake
+      # strings in $out/libexec/lightning/.lightning-ai-bergamot-wrapped.
+      disallowedReferences =
+        [
+          stdenv.cc
+          stdenv.cc.cc
+          vulkan-headers
+        ]
+        ++ lib.optional (bergamotPrefix != null) bergamotPrefix;
       postFixup =
         (old.postFixup or "")
         + ''
-          while IFS= read -r -d "" f; do
-            remove-references-to \
-              -t ${stdenv.cc.cc} \
-              -t ${vulkan-headers} \
-              ${lib.optionalString (bergamotPrefix != null) "-t ${bergamotPrefix}"} \
-              "$f"
-          done < <(find "$out/bin" -maxdepth 1 -type f -print0)
+          for dir in "$out/bin" "$out/libexec"; do
+            [ -d "$dir" ] || continue
+            while IFS= read -r -d "" f; do
+              remove-references-to \
+                -t ${stdenv.cc} \
+                -t ${stdenv.cc.cc} \
+                -t ${vulkan-headers} \
+                ${lib.optionalString (bergamotPrefix != null) "-t ${bergamotPrefix}"} \
+                "$f"
+            done < <(find "$dir" -type f -print0)
+          done
         '';
     }
     // lib.optionalAttrs isDarwin {
