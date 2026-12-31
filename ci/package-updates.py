@@ -417,8 +417,55 @@ def publish(proposal):
     checks = dict(rules, inputCheckWorkflows=list(dict.fromkeys(
         [*rules.get("inputCheckWorkflows", []), "package-updates.yml"])))
     forge.dispatch_input_checks(checks, prefix, {"head": {"ref": BRANCH, "sha": head}})
-    print(current.get("html_url", "Routine package PR updated"))
+    print(current.get("html_url", "Routine package PR updated"), flush=True)
+    if os.environ.get("AUTOMATION_STATUS_TOKEN"):
+        publish_test_status(rules, prefix, current["number"], head)
     return head
+
+
+def publish_test_status(rules, prefix, number, head, *, timeout=1500):
+    """Copy the dispatched `test` job's result to the commit status that the ruleset requires.
+
+    GitHub holds the pull_request run of a PR that GITHUB_TOKEN opened until a
+    person approves it, and a dispatched check run does not satisfy a ruleset.
+    """
+    token = os.environ["AUTOMATION_STATUS_TOKEN"]
+    forge.phase("wait-package-check")
+    endpoint = (prefix + "/actions/workflows/pr-checks.yml/runs?head_sha=" + head
+                + "&event=workflow_dispatch&branch=" + BRANCH.replace("/", "%2F") + "&per_page=20")
+
+    def newest():
+        runs = [run for run in forge.api(rules, "GET", endpoint)["workflow_runs"]
+                if run.get("head_sha") == head and run.get("head_branch") == BRANCH
+                and run.get("event") == "workflow_dispatch"]
+        return max(runs, key=lambda run: run["id"], default=None)
+
+    def post(state, description, run):
+        live = forge.api(rules, "GET", prefix + "/pulls/" + str(number))
+        if live.get("state") != "open" or live["head"]["ref"] != BRANCH or live["head"]["sha"] != head:
+            print("The routine PR moved on; not reporting a status for its previous head")
+            return
+        forge.phase("publish-package-check")
+        forge.api(rules, "POST", prefix + "/statuses/" + head, {
+            "context": "test", "state": state, "description": description,
+            "target_url": "https://github.com/" + rules["repository"] + "/actions/runs/" + str(run["id"])}, token=token)
+
+    deadline = time.monotonic() + timeout
+    while True:
+        run = newest()
+        if run and run.get("status") == "completed":
+            break
+        if time.monotonic() >= deadline:
+            raise ValueError("Timed out waiting for the package update test")
+        time.sleep(20)
+    jobs = forge.api(rules, "GET", prefix + "/actions/runs/" + str(run["id"]) + "/attempts/"
+                     + str(run["run_attempt"]) + "/jobs?per_page=100")["jobs"]
+    tests = [job for job in jobs if job.get("name") == "test" and job.get("head_sha") == head]
+    # A skipped or missing job ran nothing and is never reported as success.
+    if run.get("conclusion") != "success" or len(tests) != 1 or tests[0].get("conclusion") != "success":
+        post("failure", "Not passed on the exact package update head", run)
+        raise ValueError("The package update test did not pass")
+    post("success", "Passed on the exact package update head", run)
 
 
 def failure_detail(error):

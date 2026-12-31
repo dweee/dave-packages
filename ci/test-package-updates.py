@@ -47,6 +47,68 @@ class HorizonPins(unittest.TestCase):
                 u.normalized(self.PATH, text.replace(part, "https://example.invalid/", 1).encode())
 
 
+class RequiredStatus(unittest.TestCase):
+    HEAD = "c" * 40
+    RULES = {"repository": "fixture/catalog", "branch": "main", "forge": "github"}
+
+    def report(self, runs, jobs=(("test", "success"),), live_head=None):
+        posted = []
+        answers = iter(runs)
+
+        def api(rules, method, endpoint, data=None, *, token=None):
+            if method == "POST":
+                self.assertEqual((endpoint, token), ("/p/statuses/" + self.HEAD, "status-token"))
+                posted.append(data["state"])
+                return {}
+            if "/workflows/pr-checks.yml/runs?" in endpoint:
+                return {"workflow_runs": next(answers)}
+            if "/jobs" in endpoint:
+                self.assertIn("/actions/runs/7/attempts/2/", endpoint)
+                return {"jobs": [{"name": name, "conclusion": result, "head_sha": self.HEAD} for name, result in jobs]}
+            return {"state": "open", "head": {"ref": u.BRANCH, "sha": live_head or self.HEAD}}
+
+        with patch.object(u.forge, "api", side_effect=api), patch.object(u.time, "sleep"), \
+                patch.dict(os.environ, {"AUTOMATION_STATUS_TOKEN": "status-token"}):
+            try:
+                u.publish_test_status(self.RULES, "/p", 233, self.HEAD)
+            except ValueError as error:
+                return posted, str(error)
+        return posted, None
+
+    def run_(self, **fields):
+        return {"id": 7, "head_sha": self.HEAD, "head_branch": u.BRANCH, "event": "workflow_dispatch",
+                "status": "completed", "conclusion": "success", "run_attempt": 2, **fields}
+
+    def test_every_caller_of_the_workflow_grants_its_permissions(self):
+        # GitHub refuses to start a called workflow that asks for more than its caller has.
+        callers = [path for path in (SOURCE / ".github/workflows").glob("*.yml")
+                   if "uses: ./.github/workflows/package-updates.yml" in path.read_text()]
+        self.assertGreaterEqual(len(callers), 2)
+        for path in callers:
+            with self.subTest(path=path.name):
+                self.assertIn("statuses: write", path.read_text())
+
+    def test_waits_for_the_dispatched_run_and_reports_its_test_job(self):
+        self.assertEqual(self.report([[], [self.run_(status="in_progress", conclusion=None)], [self.run_()]]),
+                         (["success"], None))
+
+    def test_anything_but_a_passed_test_job_is_a_failure(self):
+        for runs, jobs in [([[self.run_(conclusion="failure")]], (("test", "failure"),)),
+                           ([[self.run_()]], (("test", "skipped"),)), ([[self.run_()]], (("other", "success"),)),
+                           # An older success never hides the newest result.
+                           ([[self.run_(id=6), self.run_(conclusion="cancelled")]], (("test", "cancelled"),))]:
+            with self.subTest(runs=runs, jobs=jobs):
+                posted, error = self.report(runs, jobs)
+                self.assertEqual(posted, ["failure"])
+                self.assertIn("did not pass", error)
+
+    def test_other_runs_and_a_moved_head_get_no_status(self):
+        self.assertEqual(self.report([[self.run_()]], live_head="d" * 40), ([], None))
+        others = [self.run_(event="pull_request"), self.run_(head_branch="main"), self.run_(head_sha="d" * 40)]
+        with patch.object(u.time, "monotonic", side_effect=[0, 5000]):
+            self.assertEqual(self.report([others]), ([], "Timed out waiting for the package update test"))
+
+
 class FailureDetail(unittest.TestCase):
     def test_validation_errors_name_what_was_refused(self):
         self.assertEqual(u.failure_detail(ValueError("Invalid Horizon source archive")),
