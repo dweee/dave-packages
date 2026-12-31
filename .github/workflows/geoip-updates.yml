@@ -20,6 +20,11 @@ concurrency:
 jobs:
   refresh:
     if: ${{ inputs.cache_only != true }}
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      statuses: write
     uses: ./.github/workflows/package-updates.yml
     with:
       handler: geoip

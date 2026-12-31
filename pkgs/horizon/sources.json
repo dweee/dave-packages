@@ -3,126 +3,126 @@
     "launcher": {
       "assets": {
         "aarch64-darwin": {
-          "hash": "sha256-/jJzUenhpigPjQ0mVSNImTkGoHWUKOeVG1roan0ZbVU=",
-          "url": "https://dl.playhorizon.dev/launcher@0.2.139/horizon-launcher-macos-arm64.zip"
+          "hash": "sha256-MOSH43WhtUdaOp1kc03diOdz1Wz4yi2/a8dsK9w8h64=",
+          "url": "https://dl.playhorizon.dev/r2/launcher@0.2.168/horizon-launcher-macos-arm64.zip"
         },
         "x86_64-darwin": {
-          "hash": "sha256-RyE0pAyks2zyx6IMWulEp9tqY2rmRQ+MnqVT2jdDoME=",
-          "url": "https://dl.playhorizon.dev/launcher@0.2.139/horizon-launcher-macos-x64.zip"
+          "hash": "sha256-4TNwb22E/LZn7ef+L/HPnpQULa8+y+eNytKsvB7GMe4=",
+          "url": "https://dl.playhorizon.dev/r2/launcher@0.2.168/horizon-launcher-macos-x64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-641R3H7/IXEhcHSIF3AE1WhPputpH9eK1Tc5XNmGXQI=",
-          "url": "https://dl.playhorizon.dev/launcher@0.2.139/horizon-launcher-linux-x86_64.tar.gz"
+          "hash": "sha256-6Re4UmEXTiCcfDnUboMG793tt0Y7nElzMXzGwSsCVjc=",
+          "url": "https://dl.playhorizon.dev/r2/launcher@0.2.168/horizon-launcher-linux-x86_64.tar.gz"
         }
       },
-      "version": "0.2.139"
+      "version": "0.2.168"
     },
     "stable": {
       "game": {
         "aarch64-darwin": {
-          "hash": "sha256-ywgsaAOPPB1WbYSBreFzwHFf1EXhuGBf5OCSWm/ypvE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-arm64.zip"
+          "hash": "sha256-7ktokFqnkPNjCYYQ/hLZStxh9Giz0u0XYhPaeLe9Srk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-arm64.zip"
         },
         "x86_64-darwin": {
-          "hash": "sha256-J4HBzktXG2CQA2PjUGUqOkPU789kUvdH2B9yThYKfPU=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-x64.zip"
+          "hash": "sha256-n2owkgDlM88zbGrLVuiITCuzZ/+B+p/OJEiNcg3MFfk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-x64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-1gCAWn4TMUPJ1tKkvFUA1S1Xt1dxCeFlmdsw5KTFGIE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-linux-x86_64.tar.gz"
+          "hash": "sha256-ryfo0fl/yOYGC1P5pLB+03EWafd2TIG054CBbk/GkAM=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-linux-x86_64.tar.gz"
         }
       },
-      "rev": "0342a42bd8279d6d5ba4b06ef6f3271b797f5667",
+      "rev": "b7fad5b4222906033b3a3621924169e9256b1eee",
       "server": {
         "aarch64-darwin": {
-          "hash": "sha256-ywgsaAOPPB1WbYSBreFzwHFf1EXhuGBf5OCSWm/ypvE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-arm64.zip"
+          "hash": "sha256-7ktokFqnkPNjCYYQ/hLZStxh9Giz0u0XYhPaeLe9Srk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-arm64.zip"
         },
         "x86_64-darwin": {
-          "hash": "sha256-J4HBzktXG2CQA2PjUGUqOkPU789kUvdH2B9yThYKfPU=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-x64.zip"
+          "hash": "sha256-n2owkgDlM88zbGrLVuiITCuzZ/+B+p/OJEiNcg3MFfk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-x64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-Y7LjbO7aQ5VN9F+EhpElNR4FyPfUnIdEWLHIKYRJ/CE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-server-linux-x86_64.tar.gz"
+          "hash": "sha256-rYT1HV2V7fp9NHBzmWXFOAGBHutHGdXVHSz5NjVunNY=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-server-linux-x86_64.tar.gz"
         }
       },
-      "tag": "nightly-2026-12-25-0342a42",
-      "version": "0-unstable-2026-12-25"
+      "tag": "nightly-2026-12-31-b7fad5b",
+      "version": "0-unstable-2026-12-31"
     },
     "unstable": {
       "game": {
         "aarch64-darwin": {
-          "hash": "sha256-ywgsaAOPPB1WbYSBreFzwHFf1EXhuGBf5OCSWm/ypvE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-arm64.zip"
+          "hash": "sha256-7ktokFqnkPNjCYYQ/hLZStxh9Giz0u0XYhPaeLe9Srk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-arm64.zip"
         },
         "x86_64-darwin": {
-          "hash": "sha256-J4HBzktXG2CQA2PjUGUqOkPU789kUvdH2B9yThYKfPU=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-x64.zip"
+          "hash": "sha256-n2owkgDlM88zbGrLVuiITCuzZ/+B+p/OJEiNcg3MFfk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-x64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-1gCAWn4TMUPJ1tKkvFUA1S1Xt1dxCeFlmdsw5KTFGIE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-linux-x86_64.tar.gz"
+          "hash": "sha256-ryfo0fl/yOYGC1P5pLB+03EWafd2TIG054CBbk/GkAM=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-linux-x86_64.tar.gz"
         }
       },
-      "rev": "0342a42bd8279d6d5ba4b06ef6f3271b797f5667",
+      "rev": "b7fad5b4222906033b3a3621924169e9256b1eee",
       "server": {
         "aarch64-darwin": {
-          "hash": "sha256-ywgsaAOPPB1WbYSBreFzwHFf1EXhuGBf5OCSWm/ypvE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-arm64.zip"
+          "hash": "sha256-7ktokFqnkPNjCYYQ/hLZStxh9Giz0u0XYhPaeLe9Srk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-arm64.zip"
         },
         "x86_64-darwin": {
-          "hash": "sha256-J4HBzktXG2CQA2PjUGUqOkPU789kUvdH2B9yThYKfPU=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-macos-x64.zip"
+          "hash": "sha256-n2owkgDlM88zbGrLVuiITCuzZ/+B+p/OJEiNcg3MFfk=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-macos-x64.zip"
         },
         "x86_64-linux": {
-          "hash": "sha256-Y7LjbO7aQ5VN9F+EhpElNR4FyPfUnIdEWLHIKYRJ/CE=",
-          "url": "https://dl.playhorizon.dev/nightly-2026-12-25-0342a42/horizon-server-linux-x86_64.tar.gz"
+          "hash": "sha256-rYT1HV2V7fp9NHBzmWXFOAGBHutHGdXVHSz5NjVunNY=",
+          "url": "https://dl.playhorizon.dev/r2/nightly-2026-12-31-b7fad5b/horizon-server-linux-x86_64.tar.gz"
         }
       },
-      "tag": "nightly-2026-12-25-0342a42",
-      "version": "0-unstable-2026-12-25"
+      "tag": "nightly-2026-12-31-b7fad5b",
+      "version": "0-unstable-2026-12-31"
     }
   },
   "game": {
     "head": {
-      "cargoHash": "sha256-7VqV2h2KVMrr6B2QF5XmvDXrfQs7ZcEGGmt46qWJ0cE=",
-      "hash": "sha256-ee0HRQjdpffj3KJB4gkpJcpwAj/mlF+KaNOGMEATcl8=",
-      "rev": "efd7e36a7b6ae6af072b7b52de92f18f09b06365",
-      "version": "0-unstable-2026-12-26"
+      "cargoHash": "sha256-XvI4kiMs2AhipTNLcv1uUX6B98JkdBnWgIRdC6a7mM8=",
+      "hash": "sha256-gMbpC3tu17gnDNIap5hMn9LCd2sD8bg14w4JnWg/YkQ=",
+      "rev": "301d1374b9e8fadcbcb90d97a246bc114d16096b",
+      "version": "0-unstable-2026-12-31"
     },
     "stable": {
-      "cargoHash": "sha256-btGwYlH2AEEhgFQVIx7vr6/yX2QBgqTqCQSVk4RvsPU=",
-      "hash": "sha256-ijX4sNzcwea3Sxwr9ONbCGxGdD7B5LjXxfVEdL6hx9U=",
-      "nightly": "2026-12-25 0342a42",
-      "release": "nightly-2026-12-25",
-      "rev": "0342a42bd8279d6d5ba4b06ef6f3271b797f5667",
-      "url": "https://dl.playhorizon.dev/objects/8a35f8b0dcdcc1e6b74b1c2bf4e35b086c46743ec1e4b8d7c5f54474bea1c7d5",
-      "version": "0-unstable-2026-12-25"
+      "cargoHash": "sha256-XvI4kiMs2AhipTNLcv1uUX6B98JkdBnWgIRdC6a7mM8=",
+      "hash": "sha256-fFtzazoTBuqFR7+WcI60czxudwjYgTkpLn/y9nKN9Ug=",
+      "nightly": "2026-12-31 b7fad5b",
+      "release": "nightly-2026-12-31",
+      "rev": "b7fad5b4222906033b3a3621924169e9256b1eee",
+      "url": "https://dl.playhorizon.dev/r2/objects/7c5b736b3a1306ea8547bf96708eb4733c6e7708d88139292e7ff2f6728df548",
+      "version": "0-unstable-2026-12-31"
     },
     "unstable": {
-      "cargoHash": "sha256-btGwYlH2AEEhgFQVIx7vr6/yX2QBgqTqCQSVk4RvsPU=",
-      "hash": "sha256-ijX4sNzcwea3Sxwr9ONbCGxGdD7B5LjXxfVEdL6hx9U=",
-      "nightly": "2026-12-25 0342a42",
-      "release": "nightly-2026-12-25",
-      "rev": "0342a42bd8279d6d5ba4b06ef6f3271b797f5667",
-      "url": "https://dl.playhorizon.dev/objects/8a35f8b0dcdcc1e6b74b1c2bf4e35b086c46743ec1e4b8d7c5f54474bea1c7d5",
-      "version": "0-unstable-2026-12-25"
+      "cargoHash": "sha256-XvI4kiMs2AhipTNLcv1uUX6B98JkdBnWgIRdC6a7mM8=",
+      "hash": "sha256-fFtzazoTBuqFR7+WcI60czxudwjYgTkpLn/y9nKN9Ug=",
+      "nightly": "2026-12-31 b7fad5b",
+      "release": "nightly-2026-12-31",
+      "rev": "b7fad5b4222906033b3a3621924169e9256b1eee",
+      "url": "https://dl.playhorizon.dev/r2/objects/7c5b736b3a1306ea8547bf96708eb4733c6e7708d88139292e7ff2f6728df548",
+      "version": "0-unstable-2026-12-31"
     }
   },
   "launcher": {
     "head": {
-      "cargoHash": "sha256-/qUHbt+IEnqi5HOcIJHa8IkzBd3L2ZwucxuxvVbVmGA=",
-      "hash": "sha256-ee0HRQjdpffj3KJB4gkpJcpwAj/mlF+KaNOGMEATcl8=",
-      "rev": "efd7e36a7b6ae6af072b7b52de92f18f09b06365",
-      "version": "0.2.139-unstable-2026-12-26"
+      "cargoHash": "sha256-/uSSKBcDQW3rrnlV6fs+gTqcRvlHifnr+/Zyi97Ov3A=",
+      "hash": "sha256-gMbpC3tu17gnDNIap5hMn9LCd2sD8bg14w4JnWg/YkQ=",
+      "rev": "301d1374b9e8fadcbcb90d97a246bc114d16096b",
+      "version": "0.2.168-unstable-2026-12-31"
     },
     "stable": {
-      "cargoHash": "sha256-/qUHbt+IEnqi5HOcIJHa8IkzBd3L2ZwucxuxvVbVmGA=",
-      "hash": "sha256-qhHYyF8hdslEay/MVvMx5eXV1rs6hyRlJsUCyaQNTDI=",
-      "release": "0.2.139",
-      "rev": "b01a75e3f7b058882b88b2cbdbd8b17625e3f732",
-      "version": "0.2.139"
+      "cargoHash": "sha256-/uSSKBcDQW3rrnlV6fs+gTqcRvlHifnr+/Zyi97Ov3A=",
+      "hash": "sha256-Ibfq29vZNfg74/LJzSyqM2UftYMCla/EuMbmnhrB/tY=",
+      "release": "0.2.168",
+      "rev": "7ddf25ddb4ab3e6038c749a7a69b6b75e8961608",
+      "version": "0.2.168"
     }
   },
   "mixins": {
@@ -131,5 +131,5 @@
     "rev": "4b21053b491513f3991272cca1898e39889de06c",
     "version": "0.6.0-unstable-2026-12-12"
   },
-  "updated": "2026-12-26"
+  "updated": "2026-12-31"
 }

@@ -127,7 +127,7 @@ def normalized(path, content):
                 raise ValueError("Invalid Horizon source pin")
         # Nightly source archives come by digest from the signed releases list's objects.
         for pin in [value["game"]["stable"], value["game"]["unstable"]]:
-            if "url" in pin and not re.fullmatch(r"https://dl\.playhorizon\.dev/objects/[0-9a-f]{64}", pin["url"]):
+            if "url" in pin and not re.fullmatch(r"https://dl\.playhorizon\.dev/(?:r2/)?objects/[0-9a-f]{64}", pin["url"]):
                 raise ValueError("Invalid Horizon source archive")
         if any("url" in pin for pin in [*value["launcher"].values(), value["game"]["head"], value["mixins"]]):
             raise ValueError("Invalid Horizon source archive")
@@ -148,7 +148,7 @@ def normalized(path, content):
                 if (not {"url", "hash"} <= set(asset) <= {"url", "hash", "version"}
                         or not DATED.fullmatch(asset.get("version", "0-unstable-2000-01-01"))
                         or not SRI.fullmatch(asset["hash"])
-                        or not re.fullmatch(r"https://dl\.playhorizon\.dev/[A-Za-z0-9_.@+-]+/horizon-[A-Za-z0-9_.-]+", asset["url"])):
+                        or not re.fullmatch(r"https://dl\.playhorizon\.dev/(?:r2/)?[A-Za-z0-9_.@+-]+/horizon-[A-Za-z0-9_.-]+", asset["url"])):
                     raise ValueError("Invalid Horizon binary asset")
         return "<generated Horizon pins>"
     raise ValueError("Unclassified generated pin path")
@@ -417,8 +417,94 @@ def publish(proposal):
     checks = dict(rules, inputCheckWorkflows=list(dict.fromkeys(
         [*rules.get("inputCheckWorkflows", []), "package-updates.yml"])))
     forge.dispatch_input_checks(checks, prefix, {"head": {"ref": BRANCH, "sha": head}})
-    print(current.get("html_url", "Routine package PR updated"))
+    print(current.get("html_url", "Routine package PR updated"), flush=True)
+    if os.environ.get("AUTOMATION_STATUS_TOKEN"):
+        publish_test_status(rules, prefix, current["number"], head)
     return head
+
+
+def publish_test_status(rules, prefix, number, head, *, timeout=1500):
+    """Copy the dispatched `test` job's result to the commit status that the ruleset requires.
+
+    GitHub holds the pull_request run of a PR that GITHUB_TOKEN opened until a
+    person approves it, and a dispatched check run does not satisfy a ruleset.
+    """
+    token = os.environ["AUTOMATION_STATUS_TOKEN"]
+    forge.phase("wait-package-check")
+    endpoint = (prefix + "/actions/workflows/pr-checks.yml/runs?head_sha=" + head
+                + "&event=workflow_dispatch&branch=" + BRANCH.replace("/", "%2F") + "&per_page=20")
+
+    def newest():
+        runs = [run for run in forge.api(rules, "GET", endpoint)["workflow_runs"]
+                if run.get("head_sha") == head and run.get("head_branch") == BRANCH
+                and run.get("event") == "workflow_dispatch"]
+        return max(runs, key=lambda run: run["id"], default=None)
+
+    def result(run):
+        """What identifies one finished attempt; None while it is missing or unfinished."""
+        if not run or run.get("status") != "completed":
+            return None
+        return run["id"], run["run_attempt"], run.get("conclusion")
+
+    def owned():
+        live = forge.api(rules, "GET", prefix + "/pulls/" + str(number))
+        source = live.get("head") or {}
+        return (live.get("state") == "open" and (live.get("base") or {}).get("ref") == rules["branch"]
+                and MARKER in (live.get("body") or "") and source.get("ref") == BRANCH and source.get("sha") == head
+                and ((source.get("repo") or {}).get("full_name") or "").lower() == rules["repository"].lower())
+
+    def post(state, description, run):
+        forge.phase("publish-package-check")
+        forge.api(rules, "POST", prefix + "/statuses/" + head, {
+            "context": "test", "state": state, "description": description,
+            "target_url": "https://github.com/" + rules["repository"] + "/actions/runs/" + str(run["id"])}, token=token)
+
+    deadline = time.monotonic() + timeout
+    while True:
+        run = newest()
+        judged = result(run)
+        if judged:
+            jobs = forge.api(rules, "GET", prefix + "/actions/runs/" + str(run["id"]) + "/attempts/"
+                             + str(run["run_attempt"]) + "/jobs?per_page=100")["jobs"]
+            tests = [job for job in jobs if job.get("name") == "test" and job.get("head_sha") == head]
+            # A skipped or missing job ran nothing and is never reported as success.
+            passed = (run.get("conclusion") == "success" and len(tests) == 1
+                      and tests[0].get("conclusion") == "success")
+            if not owned():
+                print("The routine PR moved on; not reporting a status for its previous head")
+                return
+            # A rerun can start while its predecessor's jobs are read. Ask for the
+            # newest attempt last, so that nothing but the report follows the answer.
+            if result(newest()) == judged:
+                post("success" if passed else "failure",
+                     ("Passed" if passed else "Not passed") + " on the exact package update head", run)
+                if result(newest()) == judged:
+                    if passed:
+                        return
+                    raise ValueError("The package update test did not pass")
+                # The rerun started during the report itself: withdraw it and wait. Not
+                # with `pending`: after a timeout checks_running() would see that for
+                # good and never publish again. The rerun's own check run gates it.
+                post("failure", "Replaced by a newer attempt", run)
+        if time.monotonic() >= deadline:
+            raise ValueError("Timed out waiting for the package update test")
+        time.sleep(20)
+
+
+def failure_detail(error):
+    """The fixed category plus a short, redacted reason that says what to repair."""
+    detail = forge.failure_detail(error)
+    if isinstance(error, subprocess.CalledProcessError):
+        # The arguments can name temporary paths; the updater's last error line is the reason.
+        lines = [line.strip() for line in (error.stderr or "").splitlines() if line.strip()]
+        errors = [line for line in lines if re.match(r"(?:[A-Za-z_.]*(?:Error|Exception)|error|fatal)\b", line)]
+        reason = (errors or lines or ["exit " + str(error.returncode)])[-1]
+    elif isinstance(error, (ValueError, subprocess.TimeoutExpired)):
+        reason = "time limit exceeded" if isinstance(error, subprocess.TimeoutExpired) else str(error)
+    else:
+        return detail
+    reason = channel.redact(" ".join(reason.split()))[:300]
+    return detail + (": " + reason if reason and reason not in detail else "")
 
 
 def main():
@@ -436,7 +522,7 @@ def main():
                 raise ValueError("Snapshots apply only to preparation")
             publish(args.proposal)
     except Exception as error:
-        print("Package update failed: " + forge.failure_detail(error), file=sys.stderr)
+        print("Package update failed: " + failure_detail(error), file=sys.stderr)
         return 1
     return 0
 
