@@ -326,8 +326,14 @@
       homeManagerModules.horizon = horizonModule ./pkgs/horizon/modules/home-manager.nix;
       nixosModules.openlogi = {
         # The fork's module also starts the agent with the graphical session.
-        # Only one module can declare programs.openlogi.enable and .package.
-        disabledModules = [ "programs/openlogi.nix" ];
+        # Only one module can declare programs.openlogi.enable and .package. Newer
+        # OpenLogi sources (AprilNEA/OpenLogi#2587) leave both to nixpkgs' module
+        # when it exists, so disable that one only for a source that does not.
+        disabledModules = nixpkgs.lib.optional (
+          !nixpkgs.lib.hasInfix "modulesPath" (
+            builtins.readFile (inputs.openlogi-src + "/packaging/linux/nixos-module.nix")
+          )
+        ) "programs/openlogi.nix";
         imports = [ (openlogiModule (inputs.openlogi-src + "/packaging/linux/nixos-module.nix")) ];
       };
       darwinModules.openlogi = openlogiModule ./pkgs/openlogi/darwin.nix;
