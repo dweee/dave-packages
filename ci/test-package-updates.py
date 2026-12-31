@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -53,8 +54,9 @@ class Publication(unittest.TestCase):
         self.config_patch = patch.object(u, "configuration", return_value=({}, self.rules, {PIN}))
         self.config_mock = self.config_patch.start()
         self.addCleanup(self.config_patch.stop)
-        for name, kwargs in [("api", {"side_effect": self.api}), ("dispatch_input_checks", {"return_value": None})]:
-            p = patch.object(u.forge, name, **kwargs)
+        api_patch = patch.object(u.forge, "api", side_effect=self.api)
+        self.dispatch_patch = patch.object(u.forge, "dispatch_input_checks", return_value=None)
+        for p in (api_patch, self.dispatch_patch):
             p.start()
             self.addCleanup(p.stop)
 
@@ -253,6 +255,266 @@ print(json.dumps({'changed':old!=new}))
         again = u.prepare(proposal, frozen, handler="codexbar-cli")
         self.assertEqual(again["files"], {})
         self.assertEqual(self.g("status", "--porcelain"), "")
+
+    def test_a_failing_handler_is_left_out_without_blocking_the_others(self):
+        other = "pkgs/blackglass/pin.json"
+        good = self.root / "pkgs/codexbar/update.py"
+        good.write_text("""import argparse,pathlib,json
+p=argparse.ArgumentParser();p.add_argument('--write-snapshot');p.add_argument('--snapshot');p.add_argument('--apply',action='store_true');a=p.parse_args()
+f=pathlib.Path('pkgs/codexbar/cli-pin.json')
+if a.write_snapshot:pathlib.Path(a.write_snapshot).write_text('{}')
+if a.apply:f.write_text(json.dumps(dict(json.loads(f.read_text()),version='2.0.0'))+'\\n');print('{}')
+""")
+        bad = self.root / "pkgs/blackglass/update.py"
+        bad.parent.mkdir(parents=True)
+        bad.write_text("""import pathlib,sys
+if '--apply' in sys.argv:
+    pathlib.Path('pkgs/blackglass/pin.json').write_text('half written')
+    pathlib.Path('stray').write_text('x')
+    sys.exit(1)
+if '--write-snapshot' in sys.argv:pathlib.Path(sys.argv[-1]).write_text('{}')
+""")
+        (self.root / other).write_text("{}\n")
+        self.g("add", ".")
+        self.g("commit", "-qm", "fixture handlers")
+        policy = {"handlers": {"broken": {"script": "pkgs/blackglass/update.py", "files": [other]},
+                               "codexbar-cli": {"script": "pkgs/codexbar/update.py", "files": [PIN]}}}
+        self.config_mock.return_value = policy, self.rules, {PIN, other}
+        value = u.prepare(Path(self.temporary.name) / "prepared.json")
+        self.assertEqual(set(value["files"]), {PIN})
+        self.assertEqual(set(value["failed"]), {"broken"})
+        self.assertEqual((self.root / other).read_text(), "{}\n")
+        self.assertFalse((self.root / "stray").exists())
+        self.assertIn('"broken"', u.report_block(value["failed"], {}))
+
+    def test_lookups_never_run_with_the_publication_token(self):
+        workflow = (SOURCE / ".github/workflows/package-updates.yml").read_text()
+        publish = workflow[workflow.index("\n  publish:\n"):workflow.index("\n  report-failures:\n")]
+        self.assertNotIn("GH_TOKEN: ${{ github.token }}\n          # Read-only", publish)
+        self.assertNotIn("package-updates.py verify", publish)
+        self.assertIn("needs: [prepare, verify]", publish)
+        verify = workflow[workflow.index("\n  verify:\n"):workflow.index("\n  publish:\n")]
+        self.assertNotIn("write", verify.split("steps:")[0])
+        proposal = self.proposal()
+        with patch.object(u.generic, "api", side_effect=AssertionError("publication looked up upstream")), \
+                self.assertRaises(ValueError):
+            u.publish(proposal, "0" * 64)
+
+    def test_the_pull_request_gate_selects_and_reports_every_handler(self):
+        policy, _, _ = self.registry()
+        self.assertEqual(u.pins_to_check(policy, {"pkgs/infrared/default.nix"}), ["infrared"])
+        self.assertEqual(u.pins_to_check(policy, {"pkgs/horizon/sources.json"}), ["horizon"])
+        self.assertEqual(u.pins_to_check(policy, {"README.md", "pkgs/yaas/default.nix"}), [])
+        self.assertLessEqual({"geoip", "horizon", "lightning"},
+                             set(u.pins_to_check(policy, {"ci/package-updates.py"})))
+        ran = []
+
+        def failing(name):
+            ran.append(name)
+            if name == "horizon":
+                raise ValueError("broken")
+
+        with patch.object(u, "configuration", return_value=(policy, None, set())), \
+                patch.object(u, "gate", side_effect=failing), self.assertRaises(ValueError):
+            u.check_pins(["horizon", "lightning"])
+        self.assertEqual(ran, ["horizon", "lightning"])
+
+    def registry(self):
+        """The real handler registry, read from the source checkout."""
+        self.config_patch.stop()
+        try:
+            with patch.object(u, "ROOT", SOURCE):
+                return u.configuration()
+        finally:
+            self.config_patch.start()
+
+    def test_the_gate_job_is_read_only(self):
+        workflow = (SOURCE / ".github/workflows/package-updates.yml").read_text()
+        job = workflow[workflow.index("\n  package-gate:\n"):workflow.index("\n  prepare:\n")]
+        self.assertIn("    permissions:\n      contents: read\n    env:", job)
+        self.assertIn("persist-credentials: false", job)
+        self.assertNotIn("secrets.", job)
+        self.assertIn("github.event_name == 'pull_request'", job)
+
+    def test_package_gate_is_a_unique_name_that_every_pull_request_reports(self):
+        workflows = SOURCE / ".github/workflows"
+        owners = [path.name for path in sorted(workflows.glob("*.yml"))
+                  if re.search(r"(?m)^  package-gate:$|^ +name: package-gate$", path.read_text())]
+        self.assertEqual(owners, ["package-updates.yml"])
+        workflow = (workflows / "package-updates.yml").read_text()
+        self.assertIn("\n    name: package-gate\n", workflow)
+        # No path or branch filter: an unrelated PR must get a result, not wait.
+        self.assertIn("\n  pull_request:\npermissions:", workflow)
+        job = workflow[workflow.index("\n  package-gate:\n"):workflow.index("\n  prepare:\n")]
+        self.assertIn("if: ${{ github.event_name == 'pull_request' || ", job)
+        self.assertNotIn("needs:", job)
+
+    def test_input_update_gets_the_gate_status_only_from_a_job_that_ran(self):
+        rules = {"forge": "github", "repository": "o/r", "branch": "main",
+                 "requiredStatusChecks": [{"context": "package-gate", "workflow": "package-updates.yml"}]}
+        head = "a" * 40
+        live = {"state": "open", "body": u.forge.INPUT_MARKER, "base": {"ref": "main"},
+                "head": {"ref": u.forge.INPUT_BRANCH, "sha": head, "repo": {"full_name": "o/r"}}}
+        for gate_conclusion, expected in [("success", ["success", "success"]), ("skipped", ["success", "failure"]),
+                                          ("failure", ["success", "failure"]), (None, ["success", "failure"])]:
+            posted = []
+
+            def api(rules_, method, endpoint, data=None, token=None):
+                if method == "POST":
+                    posted.append((data["context"], data["state"]))
+                    return {}
+                if "/workflows/" in endpoint:
+                    cancelled = {"id": 1, "conclusion": "cancelled"}
+                    done = {"id": 2 if "pr-checks" in endpoint else 3, "conclusion": "success"}
+                    return {"workflow_runs": [dict(run, head_sha=head, head_branch=u.forge.INPUT_BRANCH,
+                                                   event="workflow_dispatch", status="completed", run_attempt=1)
+                                              for run in (cancelled, done)]}
+                if "/jobs" in endpoint:
+                    jobs = [{"name": "test", "head_sha": head, "conclusion": "success"}]
+                    if "/runs/3/" in endpoint:
+                        jobs = [] if gate_conclusion is None else [
+                            {"name": "package-gate", "head_sha": head, "conclusion": gate_conclusion}]
+                    return {"jobs": jobs}
+                return live
+
+            with self.subTest(gate_conclusion), patch.object(u.forge, "api", side_effect=api), \
+                    patch.dict(os.environ, {"AUTOMATION_STATUS_TOKEN": "fixture"}):
+                try:
+                    u.forge.publish_input_status(rules, "/repos/o/r", 1, head, timeout=0)
+                except ValueError:
+                    pass
+                self.assertEqual(posted, list(zip(["test", "package-gate"], expected)))
+
+    def test_a_run_that_never_ran_does_not_suppress_the_dispatch(self):
+        for conclusion, dispatched in [("cancelled", True), ("startup_failure", True), ("skipped", True),
+                                       ("failure", False), ("success", False), (None, False)]:
+            posted = []
+
+            def api(rules, method, endpoint, data=None):
+                if method == "POST":
+                    posted.append(endpoint)
+                    return {}
+                return {"workflow_runs": [{"id": 1, "conclusion": conclusion}]}
+
+            self.dispatch_patch.stop()
+            try:
+                with self.subTest(conclusion), patch.object(u.forge, "api", side_effect=api):
+                    u.forge.dispatch_input_checks({"forge": "github", "inputCheckWorkflows": []},
+                                                  "/repos/o/r", {"head": {"ref": "b", "sha": "a" * 40}})
+                    self.assertEqual(bool(posted), dispatched)
+            finally:
+                self.dispatch_patch.start()
+
+    def test_an_unapproved_pull_request_run_does_not_suppress_the_dispatch(self):
+        posted = []
+
+        def api(rules, method, endpoint, data=None):
+            if method == "POST":
+                posted.append(endpoint)
+                return {}
+            # Only the bot's unapproved pull_request run exists for this commit.
+            return {"workflow_runs": [] if "event=workflow_dispatch" in endpoint else [{"id": 1}]}
+
+        self.dispatch_patch.stop()
+        try:
+            with patch.object(u.forge, "api", side_effect=api):
+                u.forge.dispatch_input_checks({"forge": "github", "inputCheckWorkflows": ["package-updates.yml"]},
+                                              "/repos/o/r", {"head": {"ref": "b", "sha": "a" * 40}})
+        finally:
+            self.dispatch_patch.start()
+        self.assertTrue(any("package-updates.yml" in endpoint for endpoint in posted), posted)
+
+    def test_failure_text_cannot_become_markdown(self):
+        hostile = "[click](https://evil.invalid) @someone\n```\n# title ![x](https://evil.invalid/p)"
+        text = u.report_block({"demo": hostile, "linked": "[click](https://evil.invalid/plain)"},
+                              {"other": {"newVersion": "```\n[v](https://evil.invalid)"}})
+        lines = text.split("\n")
+        fences = [index for index, line in enumerate(lines) if line.lstrip().startswith("```")]
+        self.assertEqual(len(fences), 2, text)
+        outside = lines[:fences[0]] + lines[fences[1] + 1:]
+        self.assertNotIn("evil.invalid", "\n".join(outside))
+
+    def test_generic_pin_normalizer_allows_pins_only(self):
+        entry = {"hashes": "github"}
+        with patch.dict(u.GENERIC, {"pkgs/x.nix": entry}):
+            before = b'version = "1.0";\ninstallPhase = "cp";\n'
+            u.validate_change("pkgs/x.nix", before, before.replace(b"1.0", b"1.1"))
+            with self.assertRaises(ValueError):
+                u.validate_change("pkgs/x.nix", before, before.replace(b'"cp"', b'"rm"'))
+
+    def test_every_registered_handler_name_is_a_valid_phase(self):
+        # A name the shared logger refuses would abort the whole run, not one handler.
+        policy = json.loads((Path(__file__).resolve().parent / "package-updates.json").read_text())
+        names = [name for section in policy.values() if isinstance(section, dict) for name in section]
+        self.assertIn("icloud3", names)
+        for name in names:
+            with self.subTest(name=name):
+                u.forge.phase("discover-" + name)
+
+    def test_a_failing_gate_drops_only_its_handler(self):
+        geoip, other = "pkgs/byparr/geoip.json", PIN
+        for name, target in [("geoip", geoip), ("codexbar", other)]:
+            script = self.root / f"pkgs/{name}/update.py"
+            script.parent.mkdir(parents=True, exist_ok=True)
+            script.write_text("import pathlib,sys\n"
+                              f"f=pathlib.Path({target!r})\n"
+                              "if '--write-snapshot' in sys.argv: pathlib.Path(sys.argv[-1]).write_text('{}')\n"
+                              "if '--apply' in sys.argv:\n    f.write_text(f.read_text().replace('1.0.0', '2.0.0'))\n    print('{}')\n")
+        (self.root / geoip).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / geoip).write_text('"1.0.0"\n')
+        self.g("add", ".")
+        self.g("commit", "-qm", "fixture gated handlers")
+        policy = {"handlers": {"codexbar-cli": {"script": "pkgs/codexbar/update.py", "files": [PIN]},
+                               "geoip": {"script": "pkgs/geoip/update.py", "files": [geoip]}}}
+        self.config_mock.return_value = policy, self.rules, {PIN, geoip}
+        missing_asset = [["false"]]
+        with patch.object(u, "gate_commands", side_effect=lambda name: missing_asset if name == "geoip" else []), \
+                patch.object(u, "validate_change"):
+            value = u.prepare(Path(self.temporary.name) / "prepared.json")
+        self.assertEqual(set(value["files"]), {PIN})
+        self.assertEqual(set(value["failed"]), {"geoip"})
+        self.assertEqual((self.root / geoip).read_text(), '"1.0.0"\n')
+
+    def test_publisher_checks_generic_pins_against_upstream(self):
+        entry = {"file": "pkgs/demo/default.nix", "repo": "o/demo", "track": "release", "prefix": "v",
+                 "hashes": "github"}
+        old = ('{\n  version = "2.0.0";\n  src = { tag = "v2.0.0";\n    rev = "' + "a" * 40 + '";\n'
+               '    hash = "sha256-' + "A" * 43 + '="; };\n}\n')
+        new = old.replace("2.0.0", "2.1.0").replace("A" * 43, "B" * 43)
+        path = self.root / entry["file"]
+        path.parent.mkdir(parents=True)
+        path.write_text(old)
+        self.g("add", ".")
+        self.g("commit", "-qm", "fixture generic pin")
+        self.g("push", "-q", "origin", "HEAD:refs/heads/main")
+        self.base = self.g("rev-parse", "HEAD")
+        self.config_mock.return_value = {}, self.rules, {PIN, entry["file"]}
+        upstream = patch.object(u.generic, "api", return_value={"tag_name": "v2.1.0"})
+        cases = {"downgrade": new.replace("2.1.0", "1.9.0"),
+                 "unrelated revision": new.replace("a" * 40, "c" * 40),
+                 "upstream moved": new.replace("2.1.0", "2.0.5")}
+        for label, content in {**cases, "agrees": new}.items():
+            with self.subTest(label), patch.dict(u.GENERIC, {entry["file"]: entry}), \
+                    patch.dict(u.GENERIC_NAMES, {entry["file"]: "demo"}), upstream:
+                proposal = self.proposal()
+                value = json.loads(proposal.read_text())
+                value["files"][entry["file"]] = {
+                    "oldSHA256": u.digest(old.encode()), "newSHA256": u.digest(content.encode()),
+                    "content": base64.b64encode(content.encode()).decode()}
+                value["reports"]["demo"] = {"newVersion": "x"}
+                proposal.write_text(json.dumps(value))
+                self.pr = None
+                checked = Path(self.temporary.name) / "verified.json"
+                u.verify(proposal, checked)
+                head = u.publish(checked, u.digest(checked.read_bytes()))
+                published = self.g("show", head + ":" + entry["file"])
+                self.assertEqual(published, (new if label == "agrees" else old).strip())
+                # The other package is published either way.
+                self.assertEqual(self.g("show", head + ":" + PIN), pins("3.0.0").decode().strip())
+                body = [data for method, endpoint, data in self.calls if method == "POST" and endpoint.endswith("/pulls")][-1]["body"]
+                self.assertEqual('"demo": "' in body, label != "agrees")
+                self.g("reset", "-q", "--hard", self.base)
+                self.g("push", "-q", "origin", ":refs/heads/" + u.BRANCH)
 
 
 class GuardTests(unittest.TestCase):

@@ -1,0 +1,11 @@
+# Keeps the SHA-pinned GitHub Actions current; ci/pin-holds.json names this
+# as their updater.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

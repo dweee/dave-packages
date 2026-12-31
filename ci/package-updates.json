@@ -3,31 +3,47 @@
   "handlers": {
     "geoip": {
       "script": "scripts/update-geoip.py",
-      "files": ["pkgs/byparr/geoip.json", "pkgs/trawl/geoip.json"]
+      "files": [
+        "pkgs/byparr/geoip.json",
+        "pkgs/trawl/geoip.json"
+      ]
     },
     "codexbar-cli": {
       "script": "pkgs/codexbar/update.py",
-      "files": ["pkgs/codexbar/cli-pin.json"]
+      "files": [
+        "pkgs/codexbar/cli-pin.json"
+      ]
     },
     "retro-rewind-pack": {
       "script": "pkgs/retro-rewind-pack/update.py",
-      "files": ["pkgs/retro-rewind-pack/pin.json"]
+      "files": [
+        "pkgs/retro-rewind-pack/pin.json"
+      ]
     },
     "yaas": {
       "script": "pkgs/yaas/update.py",
-      "files": ["pkgs/yaas/default.nix", "pkgs/yaas/pubspec.lock.json"]
+      "files": [
+        "pkgs/yaas/default.nix",
+        "pkgs/yaas/pubspec.lock.json"
+      ]
     },
     "blackglass": {
       "script": "pkgs/blackglass/update.py",
-      "files": ["pkgs/blackglass/pin.json"]
+      "files": [
+        "pkgs/blackglass/pin.json"
+      ]
     },
     "lightning": {
       "script": "pkgs/lightning/update.py",
-      "files": ["pkgs/lightning/pin.json"]
+      "files": [
+        "pkgs/lightning/pin.json"
+      ]
     },
     "horizon": {
       "script": "pkgs/horizon/update.py",
-      "files": ["pkgs/horizon/sources.json"]
+      "files": [
+        "pkgs/horizon/sources.json"
+      ]
     }
   },
   "inputHandlers": {
@@ -39,6 +55,179 @@
         "nix/forks.json"
       ],
       "publication": "ci/automation-forge.py inputs"
+    }
+  },
+  "generic": {
+    "apfs-dedupe": {
+      "file": "pkgs/apfs-dedupe/default.nix",
+      "repo": "curlewlabs-com/apfs-dedupe",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "glances": {
+      "file": "pkgs/glances/default.nix",
+      "repo": "nicolargo/glances",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "lg-webos-mqtt": {
+      "file": "pkgs/lg-webos-mqtt/default.nix",
+      "repo": "rorygallagher2024/glasshouse",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "pyrekordbox": {
+      "file": "pkgs/pyrekordbox/default.nix",
+      "repo": "dylanljones/pyrekordbox",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "icloud3": {
+      "file": "pkgs/homeassistant/components/icloud3.nix",
+      "repo": "gcobb321/icloud3",
+      "track": "release",
+      "hashes": "github",
+      "prefix": "v"
+    },
+    "torque-obd": {
+      "file": "pkgs/homeassistant/components/torque-obd.nix",
+      "repo": "JOHLC/Home-Assistant-Torque-OBDII",
+      "track": "head",
+      "hashes": "github"
+    },
+    "waywall": {
+      "file": "pkgs/mcsr/waywall.nix",
+      "repo": "tesselslate/waywall",
+      "track": "head",
+      "hashes": "github"
+    },
+    "stemlab": {
+      "file": "pkgs/stemlab/default.nix",
+      "repo": "808SGN-Labs/stem-separator",
+      "track": "head",
+      "hashes": "github"
+    },
+    "slopbro": {
+      "file": "pkgs/slopbro/default.nix",
+      "repo": "throwaway96/slopbro",
+      "track": "head",
+      "hashes": "github"
+    },
+    "cursaves": {
+      "file": "pkgs/cursaves/default.nix",
+      "repo": "Callum-Ward/cursaves",
+      "track": "head",
+      "hashes": "github"
+    },
+    "cartographer": {
+      "file": "pkgs/cartographer/default.nix",
+      "repo": "LWSS/Cartographer",
+      "track": "head",
+      "hashes": "github"
+    },
+    "paceman-tracker": {
+      "file": "pkgs/mcsr/paceman.nix",
+      "repo": "PaceMan-MCSR/PaceMan-Tracker",
+      "track": "release",
+      "hashes": "url",
+      "prefix": "v",
+      "url": "https://github.com/PaceMan-MCSR/PaceMan-Tracker/releases/download/v{version}/paceman-tracker-{version}.jar"
+    },
+    "modcheck": {
+      "file": "pkgs/mcsr/modcheck.nix",
+      "repo": "tildejustin/modcheck",
+      "track": "release",
+      "hashes": "url",
+      "url": "https://github.com/tildejustin/modcheck/releases/download/{version}/modcheck-{version}.jar"
+    },
+    "bitwig-theme-editor": {
+      "file": "pkgs/bitwig-theme-editor/default.nix",
+      "repo": "Berikai/bitwig-theme-editor",
+      "track": "release",
+      "hashes": "url",
+      "url": "https://github.com/Berikai/bitwig-theme-editor/releases/download/{version}/bitwig-theme-editor-{version}.jar"
+    },
+    "tauon-darwin": {
+      "file": "pkgs/tauon-darwin.nix",
+      "repo": "Taiko2k/Tauon",
+      "track": "release",
+      "hashes": "url",
+      "prefix": "v",
+      "url": "https://github.com/Taiko2k/Tauon/releases/download/v{version}/Tauon.dmg"
+    },
+    "splayer-next": {
+      "file": "pkgs/splayer-next-darwin/default.nix",
+      "repo": "SPlayer-Dev/SPlayer-Next",
+      "track": "release",
+      "hashes": "url",
+      "prefix": "v",
+      "url": "https://github.com/SPlayer-Dev/SPlayer-Next/releases/download/v{version}/SPlayer-Next-{version}-arm64.zip"
+    },
+    "unix-selfauth-helper": {
+      "file": "pkgs/unix-selfauth-helper/package.nix",
+      "repo": "Zirias/unix-selfauth-helper",
+      "track": "release",
+      "hashes": "url",
+      "prefix": "v",
+      "url": "https://github.com/Zirias/unix-selfauth-helper/releases/download/v{version}/unix-selfauth-helper-{version}.tar.xz"
+    },
+    "baken": {
+      "file": "pkgs/dj/baken.nix",
+      "repo": "M-Igashi/baken",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "baken"
+    },
+    "tokscale": {
+      "file": "pkgs/tokscale/default.nix",
+      "repo": "junhoyeo/tokscale",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "tokscale"
+    },
+    "git-twig": {
+      "file": "pkgs/git-twig/default.nix",
+      "repo": "leostera/git-twig",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "git-twig"
+    },
+    "infrared": {
+      "file": "pkgs/infrared/default.nix",
+      "repo": "haveachin/infrared",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "infrared",
+      "prereleases": true
+    },
+    "mermaid-filter": {
+      "file": "pkgs/mermaid-filter/default.nix",
+      "repo": "raghur/mermaid-filter",
+      "track": "release",
+      "hashes": "nix-update",
+      "prefix": "v",
+      "attr": "mermaid-filter"
+    },
+    "eel-extension": {
+      "file": "pkgs/eel-extension/default.nix",
+      "repo": "Faupi/eel",
+      "track": "head",
+      "hashes": "nix-update",
+      "attr": "eel-extension"
+    },
+    "photogimp": {
+      "file": "pkgs/photogimp/default.nix",
+      "repo": "Diolinux/PhotoGIMP",
+      "track": "release",
+      "hashes": "github"
     }
   }
 }

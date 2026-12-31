@@ -50,7 +50,7 @@
       "source": "github:xddxdd/nix-cachyos-kernel"
     },
     "nix-zed-extensions": {
-      "source": "github:SwornSystems/nix-zed-extensions/32545a259f5428f7c4a73d65482a4082f72f9944"
+      "source": "github:SwornSystems/nix-zed-extensions"
     },
     "nixarchy-src": {
       "source": "github:olafkfreund/nixarchy/199b3f69a41c695f2a7ab3cdb38b822b34b19748"
