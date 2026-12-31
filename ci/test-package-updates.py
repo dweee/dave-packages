@@ -22,6 +22,53 @@ def pins(version):
                         "swiftpmDepsHash": "sha256-" + "B" * 43 + "="}, indent=2) + "\n").encode()
 
 
+class HorizonPins(unittest.TestCase):
+    PATH = "pkgs/horizon/sources.json"
+
+    def rehosted(self, prefix):
+        text = (SOURCE / self.PATH).read_text().replace("https://dl.playhorizon.dev/r2/", "https://dl.playhorizon.dev/")
+        self.assertIn("https://dl.playhorizon.dev/objects/", text)
+        return text.replace("https://dl.playhorizon.dev/", prefix).encode()
+
+    def test_both_layouts_of_the_download_host_are_data_changes(self):
+        old = self.rehosted("https://dl.playhorizon.dev/")
+        u.validate_change(self.PATH, old, self.rehosted("https://dl.playhorizon.dev/r2/"))
+
+    def test_other_hosts_and_paths_are_refused(self):
+        for prefix in ["https://dl.playhorizon.dev/r3/", "https://dl.playhorizon.dev/r2/r2/", "https://dl.playhorizon.dev/r2/../",
+                       "http://dl.playhorizon.dev/r2/", "https://dl.playhorizon.dev.example.invalid/r2/",
+                       "https://example.invalid/r2/"]:
+            with self.subTest(prefix=prefix), self.assertRaisesRegex(ValueError, "Invalid Horizon"):
+                u.normalized(self.PATH, self.rehosted(prefix))
+        # Each kind of URL is checked, not only the first one that is read.
+        text = self.rehosted("https://dl.playhorizon.dev/r2/").decode()
+        for part in ["https://dl.playhorizon.dev/r2/objects/", "https://dl.playhorizon.dev/r2/launcher@"]:
+            with self.subTest(part=part), self.assertRaises(ValueError):
+                u.normalized(self.PATH, text.replace(part, "https://example.invalid/", 1).encode())
+
+
+class FailureDetail(unittest.TestCase):
+    def test_validation_errors_name_what_was_refused(self):
+        self.assertEqual(u.failure_detail(ValueError("Invalid Horizon source archive")),
+                         "validation-failed: Invalid Horizon source archive")
+
+    def test_a_failed_updater_reports_its_last_error_without_secrets(self):
+        token = "gh" + "p_" + "a" * 36
+        error = subprocess.CalledProcessError(1, ["python3", "/tmp/private/update.py"], stderr=(
+            "Traceback (most recent call last):\n  File \"update.py\", line 1\n"
+            "RuntimeError: no release at https://user:pass@dl.example/x with " + token + " in /nix/store/" + "a" * 32 + "-x\n"))
+        detail = u.failure_detail(error)
+        self.assertIn("RuntimeError: no release at", detail)
+        for secret in [token, "user:pass", "/tmp/private", "a" * 32]:
+            self.assertNotIn(secret, detail)
+        self.assertLess(len(u.failure_detail(ValueError("x" * 5000))), 400)
+
+    def test_forge_errors_keep_their_fixed_category(self):
+        self.assertEqual(u.failure_detail(OSError("/tmp/private")), u.forge.failure_detail(OSError("/tmp/private")))
+        self.assertIn("exit 7", u.failure_detail(subprocess.CalledProcessError(7, ["x"])))
+        self.assertNotIn("private", u.failure_detail(subprocess.TimeoutExpired(["/tmp/private"], 5)))
+
+
 class Publication(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
