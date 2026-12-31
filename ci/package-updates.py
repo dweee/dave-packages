@@ -127,7 +127,7 @@ def normalized(path, content):
                 raise ValueError("Invalid Horizon source pin")
         # Nightly source archives come by digest from the signed releases list's objects.
         for pin in [value["game"]["stable"], value["game"]["unstable"]]:
-            if "url" in pin and not re.fullmatch(r"https://dl\.playhorizon\.dev/objects/[0-9a-f]{64}", pin["url"]):
+            if "url" in pin and not re.fullmatch(r"https://dl\.playhorizon\.dev/(?:r2/)?objects/[0-9a-f]{64}", pin["url"]):
                 raise ValueError("Invalid Horizon source archive")
         if any("url" in pin for pin in [*value["launcher"].values(), value["game"]["head"], value["mixins"]]):
             raise ValueError("Invalid Horizon source archive")
@@ -148,7 +148,7 @@ def normalized(path, content):
                 if (not {"url", "hash"} <= set(asset) <= {"url", "hash", "version"}
                         or not DATED.fullmatch(asset.get("version", "0-unstable-2000-01-01"))
                         or not SRI.fullmatch(asset["hash"])
-                        or not re.fullmatch(r"https://dl\.playhorizon\.dev/[A-Za-z0-9_.@+-]+/horizon-[A-Za-z0-9_.-]+", asset["url"])):
+                        or not re.fullmatch(r"https://dl\.playhorizon\.dev/(?:r2/)?[A-Za-z0-9_.@+-]+/horizon-[A-Za-z0-9_.-]+", asset["url"])):
                     raise ValueError("Invalid Horizon binary asset")
         return "<generated Horizon pins>"
     raise ValueError("Unclassified generated pin path")
@@ -421,6 +421,22 @@ def publish(proposal):
     return head
 
 
+def failure_detail(error):
+    """The fixed category plus a short, redacted reason that says what to repair."""
+    detail = forge.failure_detail(error)
+    if isinstance(error, subprocess.CalledProcessError):
+        # The arguments can name temporary paths; the updater's last error line is the reason.
+        lines = [line.strip() for line in (error.stderr or "").splitlines() if line.strip()]
+        errors = [line for line in lines if re.match(r"(?:[A-Za-z_.]*(?:Error|Exception)|error|fatal)\b", line)]
+        reason = (errors or lines or ["exit " + str(error.returncode)])[-1]
+    elif isinstance(error, (ValueError, subprocess.TimeoutExpired)):
+        reason = "time limit exceeded" if isinstance(error, subprocess.TimeoutExpired) else str(error)
+    else:
+        return detail
+    reason = channel.redact(" ".join(reason.split()))[:300]
+    return detail + (": " + reason if reason and reason not in detail else "")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["prepare", "publish"])
@@ -436,7 +452,7 @@ def main():
                 raise ValueError("Snapshots apply only to preparation")
             publish(args.proposal)
     except Exception as error:
-        print("Package update failed: " + forge.failure_detail(error), file=sys.stderr)
+        print("Package update failed: " + failure_detail(error), file=sys.stderr)
         return 1
     return 0
 
