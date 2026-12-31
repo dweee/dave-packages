@@ -51,33 +51,42 @@ class RequiredStatus(unittest.TestCase):
     HEAD = "c" * 40
     RULES = {"repository": "fixture/catalog", "branch": "main", "forge": "github"}
 
-    def report(self, runs, jobs=(("test", "success"),), live_head=None):
-        posted = []
-        answers = iter(runs)
+    def run_(self, **fields):
+        return {"id": 7, "head_sha": self.HEAD, "head_branch": u.BRANCH, "event": "workflow_dispatch",
+                "status": "completed", "conclusion": "success", "run_attempt": 2, **fields}
+
+    def report(self, runs, jobs=None, live=None, clock=None):
+        """Script the run listings in order (the last one repeats); returns (statuses, error).
+
+        jobs maps a run attempt to the conclusion of its `test` job.
+        """
+        jobs = jobs or {2: [("test", "success")]}
+        posted, listings = [], list(runs)
+        pr = {"state": "open", "base": {"ref": "main"}, "body": "text\n" + u.MARKER,
+              "head": {"ref": u.BRANCH, "sha": self.HEAD, "repo": {"full_name": "Fixture/Catalog"}}, **(live or {})}
 
         def api(rules, method, endpoint, data=None, *, token=None):
             if method == "POST":
                 self.assertEqual((endpoint, token), ("/p/statuses/" + self.HEAD, "status-token"))
+                self.assertEqual(data["context"], "test")
                 posted.append(data["state"])
                 return {}
             if "/workflows/pr-checks.yml/runs?" in endpoint:
-                return {"workflow_runs": next(answers)}
+                return {"workflow_runs": listings.pop(0) if len(listings) > 1 else listings[0]}
             if "/jobs" in endpoint:
-                self.assertIn("/actions/runs/7/attempts/2/", endpoint)
-                return {"jobs": [{"name": name, "conclusion": result, "head_sha": self.HEAD} for name, result in jobs]}
-            return {"state": "open", "head": {"ref": u.BRANCH, "sha": live_head or self.HEAD}}
+                attempt = int(endpoint.split("/attempts/")[1].split("/")[0])
+                return {"jobs": [{"name": name, "conclusion": result, "head_sha": self.HEAD} for name, result in jobs[attempt]]}
+            return pr
 
+        ticks = iter(clock) if clock else None
         with patch.object(u.forge, "api", side_effect=api), patch.object(u.time, "sleep"), \
+                patch.object(u.time, "monotonic", side_effect=lambda: next(ticks) if ticks else 0), \
                 patch.dict(os.environ, {"AUTOMATION_STATUS_TOKEN": "status-token"}):
             try:
                 u.publish_test_status(self.RULES, "/p", 233, self.HEAD)
             except ValueError as error:
                 return posted, str(error)
         return posted, None
-
-    def run_(self, **fields):
-        return {"id": 7, "head_sha": self.HEAD, "head_branch": u.BRANCH, "event": "workflow_dispatch",
-                "status": "completed", "conclusion": "success", "run_attempt": 2, **fields}
 
     def test_every_caller_of_the_workflow_grants_its_permissions(self):
         # GitHub refuses to start a called workflow that asks for more than its caller has.
@@ -93,20 +102,55 @@ class RequiredStatus(unittest.TestCase):
                          (["success"], None))
 
     def test_anything_but_a_passed_test_job_is_a_failure(self):
-        for runs, jobs in [([[self.run_(conclusion="failure")]], (("test", "failure"),)),
-                           ([[self.run_()]], (("test", "skipped"),)), ([[self.run_()]], (("other", "success"),)),
+        for runs, jobs in [([[self.run_(conclusion="failure")]], [("test", "failure")]),
+                           ([[self.run_()]], [("test", "skipped")]), ([[self.run_()]], [("other", "success")]),
                            # An older success never hides the newest result.
-                           ([[self.run_(id=6), self.run_(conclusion="cancelled")]], (("test", "cancelled"),))]:
+                           ([[self.run_(id=6), self.run_(conclusion="cancelled")]], [("test", "cancelled")])]:
             with self.subTest(runs=runs, jobs=jobs):
-                posted, error = self.report(runs, jobs)
+                posted, error = self.report(runs, {2: jobs})
                 self.assertEqual(posted, ["failure"])
                 self.assertIn("did not pass", error)
 
-    def test_other_runs_and_a_moved_head_get_no_status(self):
-        self.assertEqual(self.report([[self.run_()]], live_head="d" * 40), ([], None))
+    def test_an_attempt_that_starts_while_jobs_are_read_replaces_the_result(self):
+        # Attempt 2 passed. Attempt 3 starts during the /jobs request, then fails.
+        third = [self.run_(run_attempt=3, status="in_progress", conclusion=None)]
+        failed = [self.run_(run_attempt=3, conclusion="failure")]
+        jobs = {2: [("test", "success")], 3: [("test", "failure")]}
+        for listings in ([[self.run_()], third, third, failed], [[self.run_()], failed]):
+            with self.subTest(listings=len(listings)):
+                posted, error = self.report(listings, jobs)
+                self.assertEqual(posted, ["failure"])
+                self.assertIn("did not pass", error)
+        # The same holds for a new run, and for a failure that a rerun repairs.
+        self.assertEqual(self.report([[self.run_()], [self.run_(), self.run_(id=8, run_attempt=3)]],
+                                     {2: [("test", "failure")], 3: [("test", "success")]}), (["success"], None))
+
+    def test_an_attempt_that_starts_during_the_report_withdraws_it(self):
+        third = [self.run_(run_attempt=3, status="queued", conclusion=None)]
+        posted, error = self.report([[self.run_()], [self.run_()], third, [self.run_(run_attempt=3, conclusion="failure")]],
+                                    {2: [("test", "success")], 3: [("test", "failure")]})
+        self.assertEqual(posted, ["success", "pending", "failure"])
+        self.assertIn("did not pass", error)
+
+    def test_a_result_that_keeps_changing_ends_at_the_same_deadline(self):
+        flapping = [[self.run_(run_attempt=number)] for number in range(2, 40)]
+        posted, error = self.report(flapping, {number: [("test", "success")] for number in range(2, 40)},
+                                    clock=iter(range(0, 100000, 400)))
+        self.assertEqual(posted, [])
+        self.assertIn("Timed out", error)
+
+    def test_other_runs_get_no_status(self):
         others = [self.run_(event="pull_request"), self.run_(head_branch="main"), self.run_(head_sha="d" * 40)]
-        with patch.object(u.time, "monotonic", side_effect=[0, 5000]):
-            self.assertEqual(self.report([others]), ([], "Timed out waiting for the package update test"))
+        self.assertEqual(self.report([others], clock=iter([0, 5000, 5000])),
+                         ([], "Timed out waiting for the package update test"))
+
+    def test_only_our_own_open_pr_at_this_head_gets_a_status(self):
+        head = {"ref": u.BRANCH, "sha": self.HEAD, "repo": {"full_name": "fixture/catalog"}}
+        for live in [{"state": "closed"}, {"base": {"ref": "tested"}}, {"body": None}, {"body": "no marker"},
+                     {"head": dict(head, sha="d" * 40)}, {"head": dict(head, ref="other")},
+                     {"head": dict(head, repo=None)}, {"head": dict(head, repo={"full_name": "someone/catalog"})}]:
+            with self.subTest(live=live):
+                self.assertEqual(self.report([[self.run_()]], live=live), ([], None))
 
 
 class FailureDetail(unittest.TestCase):

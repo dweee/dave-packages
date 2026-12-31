@@ -440,11 +440,20 @@ def publish_test_status(rules, prefix, number, head, *, timeout=1500):
                 and run.get("event") == "workflow_dispatch"]
         return max(runs, key=lambda run: run["id"], default=None)
 
-    def post(state, description, run):
+    def result(run):
+        """What identifies one finished attempt; None while it is missing or unfinished."""
+        if not run or run.get("status") != "completed":
+            return None
+        return run["id"], run["run_attempt"], run.get("conclusion")
+
+    def owned():
         live = forge.api(rules, "GET", prefix + "/pulls/" + str(number))
-        if live.get("state") != "open" or live["head"]["ref"] != BRANCH or live["head"]["sha"] != head:
-            print("The routine PR moved on; not reporting a status for its previous head")
-            return
+        source = live.get("head") or {}
+        return (live.get("state") == "open" and (live.get("base") or {}).get("ref") == rules["branch"]
+                and MARKER in (live.get("body") or "") and source.get("ref") == BRANCH and source.get("sha") == head
+                and ((source.get("repo") or {}).get("full_name") or "").lower() == rules["repository"].lower())
+
+    def post(state, description, run):
         forge.phase("publish-package-check")
         forge.api(rules, "POST", prefix + "/statuses/" + head, {
             "context": "test", "state": state, "description": description,
@@ -453,19 +462,31 @@ def publish_test_status(rules, prefix, number, head, *, timeout=1500):
     deadline = time.monotonic() + timeout
     while True:
         run = newest()
-        if run and run.get("status") == "completed":
-            break
+        judged = result(run)
+        if judged:
+            jobs = forge.api(rules, "GET", prefix + "/actions/runs/" + str(run["id"]) + "/attempts/"
+                             + str(run["run_attempt"]) + "/jobs?per_page=100")["jobs"]
+            tests = [job for job in jobs if job.get("name") == "test" and job.get("head_sha") == head]
+            # A skipped or missing job ran nothing and is never reported as success.
+            passed = (run.get("conclusion") == "success" and len(tests) == 1
+                      and tests[0].get("conclusion") == "success")
+            if not owned():
+                print("The routine PR moved on; not reporting a status for its previous head")
+                return
+            # A rerun can start while its predecessor's jobs are read. Ask for the
+            # newest attempt last, so that nothing but the report follows the answer.
+            if result(newest()) == judged:
+                post("success" if passed else "failure",
+                     ("Passed" if passed else "Not passed") + " on the exact package update head", run)
+                if result(newest()) == judged:
+                    if passed:
+                        return
+                    raise ValueError("The package update test did not pass")
+                # The rerun started during the report itself: withdraw it and wait.
+                post("pending", "A newer attempt is running", run)
         if time.monotonic() >= deadline:
             raise ValueError("Timed out waiting for the package update test")
         time.sleep(20)
-    jobs = forge.api(rules, "GET", prefix + "/actions/runs/" + str(run["id"]) + "/attempts/"
-                     + str(run["run_attempt"]) + "/jobs?per_page=100")["jobs"]
-    tests = [job for job in jobs if job.get("name") == "test" and job.get("head_sha") == head]
-    # A skipped or missing job ran nothing and is never reported as success.
-    if run.get("conclusion") != "success" or len(tests) != 1 or tests[0].get("conclusion") != "success":
-        post("failure", "Not passed on the exact package update head", run)
-        raise ValueError("The package update test did not pass")
-    post("success", "Passed on the exact package update head", run)
 
 
 def failure_detail(error):
