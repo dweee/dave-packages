@@ -896,6 +896,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.vtsls",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.waywall",
         "visibility": "public"
       },
@@ -1367,6 +1371,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.tokscale",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.vtsls",
         "visibility": "public"
       },
       {

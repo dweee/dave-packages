@@ -290,6 +290,8 @@
       # Mopidy 4 and its extensions (nix/mopidy-4.nix), including mopidyPackages,
       # for consumers that build Mopidy environments from their own package set.
       overlays.mopidy-4 = import ./nix/mopidy-4.nix;
+      # Finished builds without their dead files, from the consumer's own package set.
+      overlays.runtime-trims = import ./nix/runtime-trims.nix;
       # Deliberately excluded from packages/checks and every public artifact matrix.
       # Only the trusted cache-only workflow evaluates these unfree closures.
       cacheOnlyPackages = nixpkgs.lib.genAttrs systems (
