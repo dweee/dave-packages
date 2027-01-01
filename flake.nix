@@ -37,7 +37,7 @@
       flake = false;
     };
     pitchnet = {
-      url = "git+https://github.com/dweee/PitchNet.git?ref=master&rev=efe2b991b471aa3b00f1a4ae2bd33253016559a2&submodules=1";
+      url = "git+https://github.com/dweee/PitchNet.git?ref=master&rev=a6adb40d2b3fbd98001e3d491e0a0963f0d17404&submodules=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     handy-src = {
