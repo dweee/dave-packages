@@ -1,6 +1,7 @@
 {
   "x86_64-linux": [
     "veracrypt",
+    "veracrypt-console",
     "ffmpeg-full",
     "ffmpeg-full-rocm",
     "nvidia-580",
@@ -17,6 +18,7 @@
   ],
   "aarch64-linux": [
     "veracrypt",
+    "veracrypt-console",
     "ffmpeg-full",
     "keyguard",
     "flaresolverr-go",

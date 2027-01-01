@@ -17,6 +17,7 @@ let
 in
 {
   inherit (pkgs) veracrypt ffmpeg-full spotify fladder;
+  veracrypt-console = pkgs.callPackage ../pkgs/veracrypt-console { };
   fladder-web = (pkgs.fladder.override { targetFlutterPlatform = "web"; }).overrideAttrs (old: {
     # nixpkgs rewrites <base href> to $out for file://; web servers serve at /.
     postInstall = (old.postInstall or "") + ''

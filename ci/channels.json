@@ -436,6 +436,10 @@
         "visibility": "cache-only"
       },
       {
+        "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt-console",
+        "visibility": "cache-only"
+      },
+      {
         "attribute": "packages.x86_64-linux.atuin",
         "visibility": "public"
       },
@@ -986,6 +990,10 @@
       {
         "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt",
         "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt-console",
+        "visibility": "cache-only"
       }
     ],
     "aarch64-linux": [
@@ -1003,6 +1011,10 @@
       },
       {
         "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt-console",
         "visibility": "cache-only"
       },
       {
@@ -1419,6 +1431,10 @@
       },
       {
         "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt-console",
         "visibility": "cache-only"
       }
     ]
