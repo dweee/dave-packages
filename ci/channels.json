@@ -424,6 +424,10 @@
         "visibility": "cache-only"
       },
       {
+        "attribute": "cacheOnlyPackages.x86_64-linux.pitchnet-rocm-gfx1102-gfx1103",
+        "visibility": "cache-only"
+      },
+      {
         "attribute": "cacheOnlyPackages.x86_64-linux.retro-rewind-pack",
         "visibility": "cache-only"
       },

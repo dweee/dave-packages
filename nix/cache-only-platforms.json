@@ -10,6 +10,7 @@
     "fladder-web",
     "keyguard",
     "pitchnet-rocm",
+    "pitchnet-rocm-gfx1102-gfx1103",
     "radicle-desktop",
     "stemlab",
     "stemlab-rocm",
