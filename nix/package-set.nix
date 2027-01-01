@@ -389,6 +389,11 @@ let
     paneru-lua = inputs.paneru.packages.${system}.paneru-lua;
     tabrix = inputs.tabrix.packages.${system}.tabrix;
     tabrix-extension = inputs.tabrix.packages.${system}.tabrix-extension;
+    sung = final.callPackage ../pkgs/sung { };
+    wizarr = final.callPackage ../pkgs/wizarr {
+      inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
+      src = inputs.wizarr-src;
+    };
   }
   // horizon.packages;
 in
