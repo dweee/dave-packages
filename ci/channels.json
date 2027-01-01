@@ -856,6 +856,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.seerr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.slopbro",
         "visibility": "public"
       },
@@ -1347,6 +1351,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.sable-desktop",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.seerr",
         "visibility": "public"
       },
       {
