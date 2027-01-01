@@ -241,8 +241,25 @@
         in
         {
           imports = [ module ];
-          programs.pitchnet.package = lib.mkDefault (
-            if cfg.rocmSupport then
+          options.programs.pitchnet.gpuTargets = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            example = [
+              "gfx1102"
+              "gfx1103"
+            ];
+            description = ''
+              The AMD GPUs to keep ROCm kernels for when rocmSupport is on. Every
+              other GPU's are left out, which saves several GiB. Empty keeps them all.
+            '';
+          };
+          config.programs.pitchnet.package = lib.mkDefault (
+            if cfg.rocmSupport && cfg.gpuTargets != [ ] then
+              (pkgs.pitchnet-rocm-gfx1102-gfx1103
+                or self.cacheOnlyPackages.${system}.pitchnet-rocm-gfx1102-gfx1103
+              ).override
+                { inherit (cfg) gpuTargets; }
+            else if cfg.rocmSupport then
               (pkgs.pitchnet-rocm or self.cacheOnlyPackages.${system}.pitchnet-rocm)
             else
               (pkgs.pitchnet or self.packages.${system}.pitchnet)
