@@ -680,6 +680,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.mermaid-cli",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.mermaid-filter",
         "visibility": "public"
       },
@@ -856,6 +860,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.seerr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.slopbro",
         "visibility": "public"
       },
@@ -897,6 +905,10 @@
       },
       {
         "attribute": "packages.x86_64-linux.trawl",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.vtsls",
         "visibility": "public"
       },
       {
@@ -1202,6 +1214,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.mermaid-cli",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.mermaid-filter",
         "visibility": "public"
       },
@@ -1350,6 +1366,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.seerr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.slopbro",
         "visibility": "public"
       },
@@ -1379,6 +1399,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.tokscale",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.vtsls",
         "visibility": "public"
       },
       {
