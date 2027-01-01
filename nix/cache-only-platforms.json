@@ -1,6 +1,7 @@
 {
   "x86_64-linux": [
     "veracrypt",
+    "veracrypt-console",
     "ffmpeg-full",
     "ffmpeg-full-rocm",
     "nvidia-580",
@@ -9,6 +10,7 @@
     "fladder-web",
     "keyguard",
     "pitchnet-rocm",
+    "pitchnet-rocm-gfx1102-gfx1103",
     "radicle-desktop",
     "stemlab",
     "stemlab-rocm",
@@ -17,6 +19,7 @@
   ],
   "aarch64-linux": [
     "veracrypt",
+    "veracrypt-console",
     "ffmpeg-full",
     "keyguard",
     "flaresolverr-go",

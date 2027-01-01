@@ -312,6 +312,7 @@ let
     bitwig-theme-editor = final.callPackage ../pkgs/bitwig-theme-editor { };
     pyrekordbox = final.python3Packages.callPackage ../pkgs/pyrekordbox { };
     mermaid-filter = final.callPackage ../pkgs/mermaid-filter { };
+    inherit (import ./runtime-trims.nix final prev) seerr mermaid-cli vtsls;
     infrared = final.callPackage ../pkgs/infrared { };
     eel-extension = final.callPackage ../pkgs/eel-extension { };
     slopbro = final.callPackage ../pkgs/slopbro { };

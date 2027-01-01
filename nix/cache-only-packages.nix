@@ -14,9 +14,11 @@ let
   };
   cudaPackages = pkgsCudaPascal.cudaPackages_12_9;
   cudaPtxArch = lib.head cudaPackages.flags.virtualArches;
+  pitchnet-rocm = pkgs.callPackage (inputs.pitchnet + "/nix/package.nix") { rocmSupport = true; };
 in
 {
   inherit (pkgs) veracrypt ffmpeg-full spotify fladder;
+  veracrypt-console = pkgs.callPackage ../pkgs/veracrypt-console { };
   fladder-web = (pkgs.fladder.override { targetFlutterPlatform = "web"; }).overrideAttrs (old: {
     # nixpkgs rewrites <base href> to $out for file://; web servers serve at /.
     postInstall = (old.postInstall or "") + ''
@@ -37,7 +39,14 @@ in
       jdk-no-jcef-21 = pkgs.jetbrains-jdk-patched;
     };
   };
-  pitchnet-rocm = pkgs.callPackage (inputs.pitchnet + "/nix/package.nix") { rocmSupport = true; };
+  inherit pitchnet-rocm;
+  pitchnet-rocm-gfx1102-gfx1103 = pkgs.callPackage ../pkgs/pitchnet/rocm-scoped.nix {
+    inherit pitchnet-rocm;
+    gpuTargets = [
+      "gfx1102"
+      "gfx1103"
+    ];
+  };
   stemlab = pkgs.callPackage ../pkgs/stemlab { };
   stemlab-rocm = pkgs.callPackage ../pkgs/stemlab {
     rocmSupport = true;
