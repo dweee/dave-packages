@@ -10,9 +10,12 @@
   callPackage,
 }: let
   inherit (python313Packages) python;
-  # WebKit on this pin fails auto-patchelf (libmanette). Byparr uses stealth
-  # Firefox + Chromium, not WPE WebKit.
-  playwrightBrowsers = playwright-driver.browsers.override {withWebkit = false;};
+  # WebKit on this pin fails auto-patchelf (libmanette), and Byparr launches its
+  # own patched stealthFirefox via INVPW_BINARY_PATH rather than Playwright's Firefox.
+  playwrightBrowsers = playwright-driver.browsers.override {
+    withFirefox = false;
+    withWebkit = false;
+  };
 
   stealthFirefox = callPackage ./stealth-firefox.nix {};
 
@@ -150,11 +153,17 @@ in
     ];
 
     postInstall = ''
+            # Symlink stealthFirefox entries instead of copying the entire ~619 MiB
+            # browser tree into $out; INVPW_BINARY_PATH already references stealthFirefox
+            # directly, and invisible-core only writes its stamp file into engineDir.
             engineDir="$out/share/byparr/engine/${stealthFirefox.passthru.cacheName}"
             mkdir -p "$engineDir"
-            cp -a ${stealthFirefox}/. "$engineDir/"
-            chmod -R u+w "$engineDir"
-            chmod +x "$engineDir/firefox" "$engineDir/firefox-bin" 2>/dev/null || true
+            (
+              shopt -s dotglob nullglob
+              for entry in ${stealthFirefox}/*; do
+                ln -s "$entry" "$engineDir/"
+              done
+            )
 
             ${python.withPackages (_: [invisible-core])}/bin/python - "$engineDir" <<'PY'
       import platform
@@ -175,16 +184,6 @@ in
             mkdir -p "$out/share/byparr/geoip"
             unzip -qo ${geoipMmdbZip} -d "$out/share/byparr/geoip"
             test -f "$out/share/byparr/geoip/geoip-aio-all.mmdb"
-    '';
-
-    # Keep the patched Firefox tree out of patchelf/strip; it is a prebuilt
-    # dist/bin layout, not something Nix should rewrite.
-    preFixup = ''
-      mv "$out/share/byparr/engine" "$NIX_BUILD_TOP/byparr-engine"
-    '';
-    postFixup = ''
-      mkdir -p "$out/share/byparr"
-      mv "$NIX_BUILD_TOP/byparr-engine" "$out/share/byparr/engine"
     '';
 
     passthru = {
