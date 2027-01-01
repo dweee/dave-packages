@@ -4,11 +4,15 @@
   lib,
   stdenv,
   coreutils,
+  jdk25,
   jdk25_headless,
 }:
 
 {
   headless,
+  # Desktop hosts already carry full jdk25 (e.g. Ghidra); sharing it avoids a
+  # duplicate ~653 MiB jdk25_headless copy while keeping servers headless.
+  jdk ? if headless then jdk25_headless else jdk25,
   # The game program: the server folder names its build horizon-engine.
   game ? if headless then "horizon-engine" else "horizon-client",
   runtimeLibraries ? [ ],
@@ -25,10 +29,10 @@
   # copy of the folder's sources; horizon-server must not update itself.
   makeWrapper "$folder/prepare-wrapper.sh" "$out/bin/horizon-prepare" \
     --set HORIZON_PREPARE_FOLDER "$folder" \
-    --set-default JAVA_HOME ${jdk25_headless.home} \
+    --set-default JAVA_HOME ${jdk.home} \
     --prefix PATH : ${
       lib.makeBinPath [
-        jdk25_headless
+        jdk
         coreutils
       ]
     }

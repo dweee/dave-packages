@@ -1,23 +1,34 @@
 {
   "x86_64-linux": [
     "veracrypt",
+    "veracrypt-console",
     "ffmpeg-full",
     "ffmpeg-full-rocm",
     "nvidia-580",
+    "jellyfin-ffmpeg-cuda",
+    "fladder",
+    "fladder-web",
     "keyguard",
     "pitchnet-rocm",
+    "pitchnet-rocm-gfx1102-gfx1103",
+    "radicle-desktop",
     "stemlab",
+    "stemlab-rocm",
+    "flaresolverr-go",
     "retro-rewind-pack"
   ],
   "aarch64-linux": [
     "veracrypt",
+    "veracrypt-console",
     "ffmpeg-full",
     "keyguard",
+    "flaresolverr-go",
     "retro-rewind-pack"
   ],
   "aarch64-darwin": [
     "ffmpeg-full",
     "keyguard",
+    "radicle-desktop",
     "spotify",
     "stemlab",
     "retro-rewind-pack"

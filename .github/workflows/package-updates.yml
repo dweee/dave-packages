@@ -107,11 +107,13 @@ jobs:
     needs: prepare
     if: ${{ needs.prepare.outputs.changed == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
       actions: write
+      # Only for the required `test` status on the routine PR's own head.
+      statuses: write
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -127,4 +129,5 @@ jobs:
       - name: Reuse the routine branch and PR through ordinary guards
         env:
           AUTOMATION_TOKEN: ${{ secrets.UPDATE_TOKEN || github.token }}
+          AUTOMATION_STATUS_TOKEN: ${{ github.token }}
         run: python3 ci/package-updates.py publish --proposal "$RUNNER_TEMP/package-proposal/package-update-proposal.json"

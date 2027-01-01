@@ -312,6 +312,7 @@ let
     bitwig-theme-editor = final.callPackage ../pkgs/bitwig-theme-editor { };
     pyrekordbox = final.python3Packages.callPackage ../pkgs/pyrekordbox { };
     mermaid-filter = final.callPackage ../pkgs/mermaid-filter { };
+    inherit (import ./runtime-trims.nix final prev) seerr mermaid-cli vtsls;
     infrared = final.callPackage ../pkgs/infrared { };
     eel-extension = final.callPackage ../pkgs/eel-extension { };
     slopbro = final.callPackage ../pkgs/slopbro { };
@@ -389,6 +390,11 @@ let
     paneru-lua = inputs.paneru.packages.${system}.paneru-lua;
     tabrix = inputs.tabrix.packages.${system}.tabrix;
     tabrix-extension = inputs.tabrix.packages.${system}.tabrix-extension;
+    sung = final.callPackage ../pkgs/sung { };
+    wizarr = final.callPackage ../pkgs/wizarr {
+      inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
+      src = inputs.wizarr-src;
+    };
   }
   // horizon.packages;
 in

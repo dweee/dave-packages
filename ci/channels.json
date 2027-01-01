@@ -376,6 +376,30 @@
       {
         "attribute": "packages.aarch64-darwin.zword",
         "visibility": "public"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.ffmpeg-full",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.keyguard",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.radicle-desktop",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.retro-rewind-pack",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.spotify",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-darwin.stemlab",
+        "visibility": "cache-only"
       }
     ],
     "x86_64-linux": [
@@ -400,6 +424,10 @@
         "visibility": "cache-only"
       },
       {
+        "attribute": "cacheOnlyPackages.x86_64-linux.pitchnet-rocm-gfx1102-gfx1103",
+        "visibility": "cache-only"
+      },
+      {
         "attribute": "cacheOnlyPackages.x86_64-linux.retro-rewind-pack",
         "visibility": "cache-only"
       },
@@ -409,6 +437,10 @@
       },
       {
         "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt-console",
         "visibility": "cache-only"
       },
       {
@@ -652,6 +684,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.mermaid-cli",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.mermaid-filter",
         "visibility": "public"
       },
@@ -828,6 +864,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.seerr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.slopbro",
         "visibility": "public"
       },
@@ -852,6 +892,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.sung",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.tabrix",
         "visibility": "public"
       },
@@ -865,6 +909,10 @@
       },
       {
         "attribute": "packages.x86_64-linux.trawl",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.x86_64-linux.vtsls",
         "visibility": "public"
       },
       {
@@ -892,6 +940,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.wizarr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.yaas",
         "visibility": "public"
       },
@@ -902,6 +954,62 @@
       {
         "attribute": "packages.x86_64-linux.zword",
         "visibility": "public"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.ffmpeg-full",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.ffmpeg-full-rocm",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.fladder",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.fladder-web",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.flaresolverr-go",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.jellyfin-ffmpeg-cuda",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.keyguard",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.nvidia-580",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.radicle-desktop",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.retro-rewind-pack",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.stemlab",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.stemlab-rocm",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.x86_64-linux.veracrypt-console",
+        "visibility": "cache-only"
       }
     ],
     "aarch64-linux": [
@@ -919,6 +1027,10 @@
       },
       {
         "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt-console",
         "visibility": "cache-only"
       },
       {
@@ -1106,6 +1218,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.mermaid-cli",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.mermaid-filter",
         "visibility": "public"
       },
@@ -1254,6 +1370,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.seerr",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.slopbro",
         "visibility": "public"
       },
@@ -1270,6 +1390,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.aarch64-linux.sung",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.aarch64-linux.tabrix",
         "visibility": "public"
       },
@@ -1279,6 +1403,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.tokscale",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.vtsls",
         "visibility": "public"
       },
       {
@@ -1312,6 +1440,30 @@
       {
         "attribute": "packages.aarch64-linux.zword",
         "visibility": "public"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.ffmpeg-full",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.flaresolverr-go",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.keyguard",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.retro-rewind-pack",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt",
+        "visibility": "cache-only"
+      },
+      {
+        "attribute": "cacheOnlyPackages.aarch64-linux.veracrypt-console",
+        "visibility": "cache-only"
       }
     ]
   },

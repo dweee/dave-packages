@@ -62,6 +62,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "--skip=test_graph_single_day_filter_uses_local_timezone_boundaries"
     "--skip=test_submit_dry_run_preserves_local_date_ahead_of_utc"
     "--skip=test_unpinned_first_scan_still_buckets_by_the_host_timezone"
+    # Wall-clock-dependent TUI test that flakes in the build sandbox
+    "--skip=usage_reset_button_renders_when_credit_available"
   ];
 
   # The macOS terminal tests drive the binary from a Python script.

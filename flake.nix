@@ -168,6 +168,12 @@
       url = "github:basecamp/omarchy/ac2690cd7be4f47e4a255f5e2e78d904d436b068";
       flake = false;
     };
+    wizarr-src = {
+      url = "github:wizarrrr/wizarr/v2026.12.2";
+      flake = false;
+    };
+    # Held ROCm torch pin for stemlab-rocm: Hydra does not always finish torchWithRocm.
+    stemlab-rocm-nixpkgs.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
   };
   outputs =
     inputs@{ self, nixpkgs, ... }:
@@ -235,8 +241,25 @@
         in
         {
           imports = [ module ];
-          programs.pitchnet.package = lib.mkDefault (
-            if cfg.rocmSupport then
+          options.programs.pitchnet.gpuTargets = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            example = [
+              "gfx1102"
+              "gfx1103"
+            ];
+            description = ''
+              The AMD GPUs to keep ROCm kernels for when rocmSupport is on. Every
+              other GPU's are left out, which saves several GiB. Empty keeps them all.
+            '';
+          };
+          config.programs.pitchnet.package = lib.mkDefault (
+            if cfg.rocmSupport && cfg.gpuTargets != [ ] then
+              (pkgs.pitchnet-rocm-gfx1102-gfx1103
+                or self.cacheOnlyPackages.${system}.pitchnet-rocm-gfx1102-gfx1103
+              ).override
+                { inherit (cfg) gpuTargets; }
+            else if cfg.rocmSupport then
               (pkgs.pitchnet-rocm or self.cacheOnlyPackages.${system}.pitchnet-rocm)
             else
               (pkgs.pitchnet or self.packages.${system}.pitchnet)
@@ -284,6 +307,10 @@
       # Mopidy 4 and its extensions (nix/mopidy-4.nix), including mopidyPackages,
       # for consumers that build Mopidy environments from their own package set.
       overlays.mopidy-4 = import ./nix/mopidy-4.nix;
+      # Finished builds without their dead files (nix/runtime-trims.nix): seerr,
+      # mermaid-cli, vtsls, libreoffice and libreoffice-qt from the consumer's
+      # own package set.
+      overlays.runtime-trims = import ./nix/runtime-trims.nix;
       # Deliberately excluded from packages/checks and every public artifact matrix.
       # Only the trusted cache-only workflow evaluates these unfree closures.
       cacheOnlyPackages = nixpkgs.lib.genAttrs systems (
@@ -291,10 +318,13 @@
         let
           pkgs = import nixpkgs {
             inherit system;
-            config.allowUnfree = true;
+            config = {
+              allowUnfree = true;
+              permittedInsecurePackages = [ "radicle-node-1.11.0" ];
+            };
             overlays = [ overlay ];
           };
-          definitions = import ./nix/cache-only-packages.nix { inherit pkgs inputs; };
+          definitions = import ./nix/cache-only-packages.nix { inherit inputs pkgs; };
         in
         nixpkgs.lib.genAttrs (cacheOnlyPlatforms.${system} or [ ]) (name: definitions.${name})
       );
@@ -326,8 +356,14 @@
       homeManagerModules.horizon = horizonModule ./pkgs/horizon/modules/home-manager.nix;
       nixosModules.openlogi = {
         # The fork's module also starts the agent with the graphical session.
-        # Only one module can declare programs.openlogi.enable and .package.
-        disabledModules = [ "programs/openlogi.nix" ];
+        # Only one module can declare programs.openlogi.enable and .package. Newer
+        # OpenLogi sources (AprilNEA/OpenLogi#2587) leave both to nixpkgs' module
+        # when it exists, so disable that one only for a source that does not.
+        disabledModules = nixpkgs.lib.optional (
+          !nixpkgs.lib.hasInfix "modulesPath" (
+            builtins.readFile (inputs.openlogi-src + "/packaging/linux/nixos-module.nix")
+          )
+        ) "programs/openlogi.nix";
         imports = [ (openlogiModule (inputs.openlogi-src + "/packaging/linux/nixos-module.nix")) ];
       };
       darwinModules.openlogi = openlogiModule ./pkgs/openlogi/darwin.nix;
