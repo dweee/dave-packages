@@ -48,6 +48,23 @@
         "type": "github"
       }
     },
+    "coreinject-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1715433302,
+        "narHash": "sha256-/yjYCyYszRRqax0w83p0Enl8WjIV43Cm++xRkY4Vqng=",
+        "owner": "Sumandora",
+        "repo": "CoreInject",
+        "rev": "5a7b38cdf70022c4f9536add89224323586d3034",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Sumandora",
+        "repo": "CoreInject",
+        "rev": "5a7b38cdf70022c4f9536add89224323586d3034",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1797626930,
@@ -1128,6 +1145,7 @@
       "inputs": {
         "audio": "audio",
         "bun2nix": "bun2nix",
+        "coreinject-src": "coreinject-src",
         "darwin": "darwin",
         "gdb-mcp": "gdb-mcp",
         "ghidra-mcp": "ghidra-mcp",
