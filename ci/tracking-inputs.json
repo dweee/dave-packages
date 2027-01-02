@@ -7,6 +7,9 @@
     "bun2nix": {
       "source": "github:nix-community/bun2nix/c843f477b15f51151f8c6bcc886954699440a6e1"
     },
+    "coreinject-src": {
+      "source": "github:Sumandora/CoreInject"
+    },
     "darwin": {
       "source": "github:nix-darwin/nix-darwin/master"
     },
