@@ -999,18 +999,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1798606248,
-        "narHash": "sha256-2wnNJQLWsPEsaGZFHWA1oxfdHb4ZIIdXrONIfOLj/WU=",
+        "lastModified": 1798804347,
+        "narHash": "sha256-nXyc41V6JVJkd2OxltxRZronSrip55XCN/XFs3VnqP0=",
         "ref": "master",
-        "rev": "efe2b991b471aa3b00f1a4ae2bd33253016559a2",
-        "revCount": 635,
+        "rev": "a6adb40d2b3fbd98001e3d491e0a0963f0d17404",
+        "revCount": 637,
         "submodules": true,
         "type": "git",
         "url": "https://github.com/dweee/PitchNet.git"
       },
       "original": {
         "ref": "master",
-        "rev": "efe2b991b471aa3b00f1a4ae2bd33253016559a2",
+        "rev": "a6adb40d2b3fbd98001e3d491e0a0963f0d17404",
         "submodules": true,
         "type": "git",
         "url": "https://github.com/dweee/PitchNet.git"
