@@ -363,6 +363,7 @@ let
     rea-kuna = final.callPackage ../pkgs/rea-kuna { };
     zword = final.callPackage ../pkgs/zword { };
     gdb-mcp = final.callPackage ../pkgs/gdb-mcp { src = inputs.gdb-mcp; };
+    corecli = final.callPackage ../pkgs/corecli { src = inputs.coreinject-src; };
     # Omamobile on NixOS (pkgs/omamobile/README.md).
     omamobile-shell = final.callPackage ../pkgs/omamobile/shell.nix { };
     omamobile-owl-widgets = final.callPackage ../pkgs/omamobile/owl-widgets.nix { };

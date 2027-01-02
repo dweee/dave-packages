@@ -158,6 +158,10 @@
       url = "github:birdeclipse/gdb-mcp/8ea9afb62a94e3942e50ee5d850c7cad2c7df6b7";
       flake = false;
     };
+    coreinject-src = {
+      url = "github:Sumandora/CoreInject/5a7b38cdf70022c4f9536add89224323586d3034";
+      flake = false;
+    };
     # Omarchy for omarchy-omamobile: nixarchy's package recipes at its tag
     # v4.5.0-4 (not its flake or modules) and the Omarchy release they vendor.
     nixarchy-src = {

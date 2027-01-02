@@ -504,6 +504,10 @@
         "visibility": "public"
       },
       {
+        "attribute": "packages.x86_64-linux.corecli",
+        "visibility": "public"
+      },
+      {
         "attribute": "packages.x86_64-linux.cursaves",
         "visibility": "public"
       },
@@ -1067,6 +1071,10 @@
       },
       {
         "attribute": "packages.aarch64-linux.codexbar-plasmoid",
+        "visibility": "public"
+      },
+      {
+        "attribute": "packages.aarch64-linux.corecli",
         "visibility": "public"
       },
       {
